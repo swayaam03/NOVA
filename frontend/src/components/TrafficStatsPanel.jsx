@@ -2,15 +2,15 @@ import React from 'react';
 
 const TrafficStatsPanel = () => {
     return (
-        <div className="h-24 rounded-3xl bg-card shadow-modern px-8 py-4 flex items-center justify-between">
-            <div className="flex flex-col justify-center">
+        <div className="rounded-3xl bg-card shadow-modern p-6 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-0 h-auto md:h-24">
+            <div className="flex flex-col items-center md:items-start justify-center">
                 <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Total Vehicles</span>
                 <span className="text-3xl font-bold text-gray-900 tracking-tight">154</span>
             </div>
 
-            <div className="w-px h-12 bg-gray-200"></div>
+            <div className="w-full md:w-px h-px md:h-12 bg-gray-200"></div>
 
-            <div className="flex flex-col justify-center">
+            <div className="flex flex-col items-center md:items-start justify-center">
                 <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Max Congestion</span>
                 <div className="flex items-center gap-2">
                     <span className="text-3xl font-bold text-gray-900 tracking-tight">Lane 3</span>
