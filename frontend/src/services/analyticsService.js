@@ -1,0 +1,45 @@
+/**
+ * Frontend Analytics Service to consume Backend Aggregation APIs
+ */
+
+const API_URL = 'http://localhost:5000/api/analytics';
+
+export const fetchAnalyticsOverview = async (token) => {
+    const response = await fetch(`${API_URL}/overview`, {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!response.ok) throw new Error('Failed to fetch analytics overview');
+    return response.json();
+};
+
+export const fetchLaneDistribution = async (token) => {
+    const response = await fetch(`${API_URL}/lane-distribution`, {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!response.ok) throw new Error('Failed to fetch lane distribution');
+    return response.json();
+};
+
+export const fetchOverrideByRole = async (token) => {
+    const response = await fetch(`${API_URL}/override-by-role`, {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!response.ok) throw new Error('Failed to fetch override by role data');
+    return response.json();
+};
+
+export const fetchTrafficTrend = async (token) => {
+    const response = await fetch(`${API_URL}/traffic-trend`, {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    if (!response.ok) throw new Error('Failed to fetch traffic trend data');
+    return response.json();
+};

@@ -1,17 +1,26 @@
 import React from 'react';
+import { NavLink } from 'react-router-dom';
 
 const BottomNavigation = () => {
-    const tabs = ['Dashboard', 'Analytics', 'Logs', 'Settings'];
+    const tabs = [
+        { name: 'Dashboard', path: '/dashboard' },
+        { name: 'Analytics', path: '/analytics' },
+        { name: 'Logs', path: '/logs' },
+        { name: 'Settings', path: '/settings' }
+    ];
 
     return (
         <footer className="w-auto mx-auto h-16 rounded-full bg-card shadow-modern flex items-center px-4 py-2 gap-2 mt-auto border border-gray-100/50">
             {tabs.map((tab, idx) => (
-                <button
-                    key={tab}
-                    className={`px-6 h-full rounded-full flex items-center justify-center font-bold text-sm tracking-wide transition-all ${idx === 0
+                <NavLink
+                    key={tab.name}
+                    to={tab.path}
+                    className={({ isActive }) =>
+                        `px-6 h-full rounded-full flex items-center justify-center font-bold text-sm tracking-wide transition-all ${isActive
                             ? 'bg-gray-900 text-white shadow-md'
                             : 'text-gray-500 hover:text-gray-900 hover:bg-btn-flat'
-                        }`}
+                        }`
+                    }
                 >
                     <div className="flex items-center gap-2">
                         {idx === 0 && (
@@ -35,9 +44,9 @@ const BottomNavigation = () => {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                         )}
-                        <span className="hidden sm:inline-block whitespace-nowrap">{tab}</span>
+                        <span className="hidden sm:inline-block whitespace-nowrap">{tab.name}</span>
                     </div>
-                </button>
+                </NavLink>
             ))}
         </footer>
     );

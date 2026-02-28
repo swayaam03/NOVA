@@ -28,12 +28,12 @@ function App() {
           </Route>
 
           {/* Accessible to Admin and Police only */}
-          <Route element={<ProtectedRoute allowedRoles={['admin', 'police']} />}>
+          <Route element={<ProtectedRoute allowedRoles={['Admin', 'Traffic Police']} />}>
             <Route path="/control" element={<Control />} />
           </Route>
 
           {/* Accessible to Admin only */}
-          <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+          <Route element={<ProtectedRoute allowedRoles={['Admin']} />}>
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/settings" element={<Settings />} />
           </Route>
