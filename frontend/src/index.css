@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-dash-bg: #F5F6F8;
+  --color-card: #FFFFFF;
+  --color-card-dark: #1E1E1E;
+  --color-btn-flat: #F2F3F5;
+  --color-signal-red: #FF3B30;
+  --color-signal-yellow: #FFCC00;
+  --color-signal-green: #34C759;
+
+  --shadow-modern: 0px 8px 30px rgba(0, 0, 0, 0.04);
+  --shadow-modern-hover: 0px 12px 40px rgba(0, 0, 0, 0.08);
+}
+
+body {
+  background-color: var(--color-dash-bg);
+  color: #1C1C1E;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
