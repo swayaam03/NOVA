@@ -1,12 +1,39 @@
 require('dotenv').config();
+const http = require('http');
+const { Server } = require('socket.io');
 const app = require('./app');
 const connectDB = require('./config/db');
+const { startSimulation } = require('./services/simulationService');
 
 // Connect to database
 connectDB();
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+// Create HTTP server wrapping the Express app
+const server = http.createServer(app);
+
+// Initialize Socket.io
+const io = new Server(server, {
+    cors: {
+        origin: '*', // Adjust to specific origins in production
+        methods: ['GET', 'POST']
+    }
+});
+
+// Socket connection handshakes
+io.on('connection', (socket) => {
+    console.log(`[Socket] Client connected: ${socket.id}`);
+
+    socket.on('disconnect', () => {
+        console.log(`[Socket] Client disconnected: ${socket.id}`);
+    });
+});
+
+// Start the real-time simulation broadcast
+startSimulation(io);
+
+// Start server
+server.listen(PORT, () => {
     console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
 });
