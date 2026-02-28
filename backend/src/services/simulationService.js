@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { logManualOverride } = require('./loggingService');
 
 let currentGreenLaneId = null;
 let overrideActive = false;
@@ -36,6 +37,8 @@ const applyManualOverride = (laneId, token, io) => {
         // 3. Clear any existing timer to reset the 10 seconds
         if (overrideTimer) clearTimeout(overrideTimer);
 
+        const startTime = new Date();
+
         // 4. Set Override Flags
         overrideActive = true;
         overrideLaneId = laneId;
@@ -51,6 +54,18 @@ const applyManualOverride = (laneId, token, io) => {
             console.log('Manual override expired. Resuming intelligent auto-algorithm...');
             overrideActive = false;
             overrideLaneId = null;
+
+            const endTime = new Date();
+            const durationSeconds = Math.round((endTime.getTime() - startTime.getTime()) / 1000);
+
+            logManualOverride({
+                laneId,
+                triggeredBy: decoded.id,
+                role: decoded.role,
+                startTime,
+                endTime,
+                durationSeconds
+            });
         }, 10000);
 
     } catch (err) {
