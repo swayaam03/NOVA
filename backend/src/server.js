@@ -3,7 +3,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const app = require('./app');
 const connectDB = require('./config/db');
-const { startSimulation } = require('./services/simulationService');
+const { startSimulation, applyManualOverride } = require('./services/simulationService');
 
 // Connect to database
 connectDB();
@@ -24,6 +24,13 @@ const io = new Server(server, {
 // Socket connection handshakes
 io.on('connection', (socket) => {
     console.log(`[Socket] Client connected: ${socket.id}`);
+
+    socket.on('manualOverride', (data) => {
+        // Forward to the secure simulation manager
+        if (data && data.laneId && data.token) {
+            applyManualOverride(data.laneId, data.token, io);
+        }
+    });
 
     socket.on('disconnect', () => {
         console.log(`[Socket] Client disconnected: ${socket.id}`);

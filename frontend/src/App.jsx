@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { jwtDecode } from 'jwt-decode';
 import socket from './services/socket';
 import TopBar from './components/TopBar';
 import CameraCard from './components/CameraCard';
@@ -15,8 +16,22 @@ function App() {
     ],
     systemStatus: 'OPTIMAL'
   });
+  const [userRole, setUserRole] = useState(null);
+  const [authToken, setAuthToken] = useState(null);
 
   useEffect(() => {
+    // Attempt to decode the stored token to get the user's role
+    const token = localStorage.getItem('token');
+    if (token) {
+      try {
+        const decoded = jwtDecode(token);
+        setUserRole(decoded.role);
+        setAuthToken(token);
+      } catch (err) {
+        console.error('Invalid token found in local storage');
+      }
+    }
+
     socket.on('laneUpdate', (data) => {
       console.log('Received traffic update:', data);
       setTrafficData(data);
@@ -32,6 +47,14 @@ function App() {
 
   // Find highest congestion lane securely
   const maxCongestionLane = [...trafficData.lanes].sort((a, b) => b.count - a.count)[0];
+
+  // Manual Override Handler
+  const handleOverride = (laneId) => {
+    if (authToken) {
+      console.log(`Sending manual override for Lane ${laneId}...`);
+      socket.emit('manualOverride', { laneId, token: authToken });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 p-6 font-sans">
@@ -50,6 +73,8 @@ function App() {
               vehicles={lane.count}
               hasAmbulance={lane.emergency}
               signalState={lane.signal}
+              userRole={userRole}
+              onOverride={() => handleOverride(lane.id)}
             />
           ))}
         </div>

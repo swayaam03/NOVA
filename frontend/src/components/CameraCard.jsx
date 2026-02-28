@@ -1,6 +1,6 @@
 import React from 'react';
 
-const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState }) => {
+const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRole, onOverride }) => {
     const densColor = density === 'LOW' ? 'text-[#34C759] bg-[#34C759]/10'
         : density === 'MEDIUM' ? 'text-[#FFCC00] bg-[#FFCC00]/10'
             : 'text-[#FF3B30] bg-[#FF3B30]/10';
@@ -10,6 +10,20 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState }) => {
             <div className="flex justify-between items-center mb-6">
                 <div className="flex items-center gap-3">
                     <span className="font-black text-gray-800 tracking-tight text-xl">Lane {lane}</span>
+
+                    {/* Authorized Manual Override Button */}
+                    {(userRole === 'admin' || userRole === 'police') && (
+                        <button
+                            onClick={onOverride}
+                            className="ml-2 px-3 py-1 bg-white border border-gray-200 text-[#34C759] hover:bg-[#34C759] hover:text-white hover:border-[#34C759] text-[10px] font-black uppercase tracking-widest rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-1.5 focus:outline-none"
+                            title="Force Green Signal (10s Override)"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clipRule="evenodd" />
+                            </svg>
+                            Force Green
+                        </button>
+                    )}
                 </div>
 
                 {/* Badges */}

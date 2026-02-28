@@ -1,27 +1,65 @@
+const jwt = require('jsonwebtoken');
+
+let currentGreenLaneId = null;
+let overrideActive = false;
+let overrideLaneId = null;
+let overrideTimer = null;
+
 /**
- * Decide which lane should get the Green signal based on Phase 3B Rules.
- * Rules:
- * - Priority 1: Emergency override (Highest count wins ties)
- * - Priority 2: Congestion optimization (Highest count wins)
+ * Priority 1: Emergency override (Highest count wins ties)
+ * Priority 2: Congestion optimization (Highest count wins)
  */
 const decideTargetGreen = (lanes) => {
-    // Priority 1: Check for emergencies
     const emergencies = lanes.filter(l => l.emergency);
     if (emergencies.length > 0) {
-        // If multiple, sort descending by count and return highest
         emergencies.sort((a, b) => b.count - a.count);
         return emergencies[0].id;
     }
-
-    // Priority 2: Optimize for highest congestion
     const sorted = [...lanes].sort((a, b) => b.count - a.count);
     return sorted[0].id;
 };
 
-const startSimulation = (io) => {
-    console.log('Starting Phase 3B Intelligent Traffic Simulation...');
+const applyManualOverride = (laneId, token, io) => {
+    console.log(`Attempting manual override for Lane ${laneId}...`);
+    try {
+        // 1. Verify JWT securely
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    let currentGreenLaneId = null;
+        // 2. Enforce Role-Based Access Control
+        if (decoded.role !== 'admin' && decoded.role !== 'police') {
+            console.log(`[Override Denied] User role '${decoded.role}' is not authorized.`);
+            return; // Reject silently or emit error
+        }
+
+        console.log(`[Override Approved] Authorized by ${decoded.role} (User: ${decoded.id})`);
+
+        // 3. Clear any existing timer to reset the 10 seconds
+        if (overrideTimer) clearTimeout(overrideTimer);
+
+        // 4. Set Override Flags
+        overrideActive = true;
+        overrideLaneId = laneId;
+        currentGreenLaneId = laneId;
+
+        // 5. Instantly force the broadcast (Wait for next tick to generate counts, but force signals now)
+        // Note: To keep things simple without caching lane states globally, we'll let the next tick handle the broadcast, 
+        // or we can emit a placeholder. The tick happens every 4 seconds anyway. But to be responsive, we can emit 
+        // a basic shell structured layout immediately.
+
+        // 6. Set timer to resume intelligent logic after 10 seconds
+        overrideTimer = setTimeout(() => {
+            console.log('Manual override expired. Resuming intelligent auto-algorithm...');
+            overrideActive = false;
+            overrideLaneId = null;
+        }, 10000);
+
+    } catch (err) {
+        console.log('[Override Denied] Invalid JWT Token.', err.message);
+    }
+};
+
+const startSimulation = (io) => {
+    console.log('Starting Phase 3B/4 Intelligent & Override Traffic Simulation...');
 
     setInterval(() => {
         const lanesData = [];
@@ -31,12 +69,10 @@ const startSimulation = (io) => {
         // 1. Generate structural data for all 4 lanes
         for (let i = 1; i <= 4; i++) {
             const count = Math.floor(Math.random() * 101); // 0-100
-
             let density = 'LOW';
             if (count >= 30 && count <= 60) density = 'MEDIUM';
             if (count > 60) density = 'HIGH';
-
-            const isEmergency = Math.random() < 0.1; // 10% chance
+            const isEmergency = Math.random() < 0.1;
 
             if (count > maxCount) maxCount = count;
             if (isEmergency) hasEmergency = true;
@@ -46,56 +82,53 @@ const startSimulation = (io) => {
                 count,
                 density,
                 emergency: isEmergency,
-                // signal is assigned intelligently below
             });
         }
 
-        // 2. Compute dynamic System Status
         let systemStatus = 'optimal';
-        if (hasEmergency) {
-            systemStatus = 'emergency';
-        } else if (maxCount > 70) {
-            systemStatus = 'high_load';
+        if (hasEmergency) systemStatus = 'emergency';
+        else if (maxCount > 70) systemStatus = 'high_load';
+
+        // Phase 4: Handle Manual Override Path
+        if (overrideActive && overrideLaneId) {
+            const forcedLanes = lanesData.map(lane => ({
+                ...lane,
+                signal: lane.id === overrideLaneId ? 'green' : 'red'
+            }));
+
+            io.emit('laneUpdate', { lanes: forcedLanes, systemStatus: 'manual_override' });
+            return; // Skip normal intelligent logic
         }
 
-        // 3. Decide which lane deserves the Green light
+        // Phase 3B: Handle Intelligent Auto-Algorithm Path
         const targetGreenId = decideTargetGreen(lanesData);
 
-        // 4. Handle state emission (with optional 2-second Yellow transition)
         if (!currentGreenLaneId || currentGreenLaneId === targetGreenId) {
-            // No lane switch needed (or first run). Emit target green directly.
             const emittedLanes = lanesData.map(lane => ({
                 ...lane,
                 signal: lane.id === targetGreenId ? 'green' : 'red'
             }));
-
             currentGreenLaneId = targetGreenId;
             io.emit('laneUpdate', { lanes: emittedLanes, systemStatus });
-
         } else {
-            // Lane switch detected: Trigger 2-second Yellow phase.
-
-            // Step A: Emit Yellow phase (Old Green becomes Yellow, New Green waits on Red)
+            // Yellow Transition Phase
             const yellowPhaseLanes = lanesData.map(lane => ({
                 ...lane,
                 signal: lane.id === currentGreenLaneId ? 'yellow' : 'red'
             }));
             io.emit('laneUpdate', { lanes: yellowPhaseLanes, systemStatus });
 
-            // Step B: Resolve to Green after 2 seconds
             setTimeout(() => {
+                if (overrideActive) return; // Abort transition if manual override interrupted it
                 const greenPhaseLanes = lanesData.map(lane => ({
                     ...lane,
                     signal: lane.id === targetGreenId ? 'green' : 'red'
                 }));
-
                 currentGreenLaneId = targetGreenId;
                 io.emit('laneUpdate', { lanes: greenPhaseLanes, systemStatus });
-
-            }, 2000); // 2-second transition time
+            }, 2000);
         }
-
-    }, 4000); // Master simulation loop continues every 4 seconds
+    }, 4000);
 };
 
-module.exports = { startSimulation, decideTargetGreen };
+module.exports = { startSimulation, applyManualOverride, decideTargetGreen };
