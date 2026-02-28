@@ -1,4 +1,6 @@
 const ManualOverrideLog = require('../models/ManualOverrideLog');
+const TrafficSnapshot = require('../models/TrafficSnapshot');
+const EmergencyEvent = require('../models/EmergencyEvent');
 
 const logManualOverride = async (overrideData) => {
     try {
@@ -20,6 +22,53 @@ const logManualOverride = async (overrideData) => {
     }
 };
 
+const saveTrafficSnapshot = async (lanes, activeLane, systemStatus, mode) => {
+    try {
+        const snapshot = new TrafficSnapshot({
+            lanes,
+            activeLane,
+            systemStatus,
+            mode
+        });
+        await snapshot.save();
+        console.log(`[DB Log] Saved traffic snapshot. Active Lane: ${activeLane}`);
+    } catch (error) {
+        console.error('[DB Log Error] Failed to save traffic snapshot:', error.message);
+    }
+};
+
+const logEmergencyStart = async (laneId, vehicleCountAtDetection) => {
+    try {
+        const emergency = new EmergencyEvent({
+            laneId,
+            vehicleCountAtDetection
+        });
+        const savedEvent = await emergency.save();
+        console.log(`[DB Log] Emergency detected on Lane ${laneId}. Started tracking.`);
+        return savedEvent._id; // Return ID for tracking memory map
+    } catch (error) {
+        console.error('[DB Log Error] Failed to log emergency start:', error.message);
+        return null;
+    }
+};
+
+const logEmergencyEnd = async (eventId, resolvedBy = 'ai') => {
+    try {
+        if (!eventId) return;
+
+        await EmergencyEvent.findByIdAndUpdate(eventId, {
+            clearedAt: new Date(),
+            resolvedBy
+        });
+        console.log(`[DB Log] Emergency ${eventId} resolved by ${resolvedBy}. Cleared.`);
+    } catch (error) {
+        console.error('[DB Log Error] Failed to log emergency end:', error.message);
+    }
+};
+
 module.exports = {
-    logManualOverride
+    logManualOverride,
+    saveTrafficSnapshot,
+    logEmergencyStart,
+    logEmergencyEnd
 };

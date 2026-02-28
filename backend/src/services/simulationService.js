@@ -1,10 +1,14 @@
 const jwt = require('jsonwebtoken');
-const { logManualOverride } = require('./loggingService');
+const { logManualOverride, saveTrafficSnapshot, logEmergencyStart, logEmergencyEnd } = require('./loggingService');
 
 let currentGreenLaneId = null;
+let previousGreenLaneId = null; // Track to prevent duplicate snapshots
 let overrideActive = false;
 let overrideLaneId = null;
 let overrideTimer = null;
+
+// Track active emergencies: Map of laneId -> emergencyEventId
+const activeEmergencies = new Map();
 
 /**
  * Priority 1: Emergency override (Highest count wins ties)
@@ -104,6 +108,24 @@ const startSimulation = (io) => {
         if (hasEmergency) systemStatus = 'emergency';
         else if (maxCount > 70) systemStatus = 'high_load';
 
+        // 2. Track Emergency Events (Phase 7)
+        lanesData.forEach(async (lane) => {
+            const isCurrentlyTracked = activeEmergencies.has(lane.id);
+
+            if (lane.emergency && !isCurrentlyTracked) {
+                // Emergency started
+                const eventId = await logEmergencyStart(lane.id, lane.count);
+                if (eventId) activeEmergencies.set(lane.id, eventId);
+            } else if (!lane.emergency && isCurrentlyTracked) {
+                // Emergency ended explicitly or organically
+                const eventId = activeEmergencies.get(lane.id);
+                // Assume AI resolved it if no manual override was actively addressing exactly this lane just now
+                const resolvedBy = (overrideActive && overrideLaneId === lane.id) ? 'manual' : 'ai';
+                await logEmergencyEnd(eventId, resolvedBy);
+                activeEmergencies.delete(lane.id);
+            }
+        });
+
         // Phase 4: Handle Manual Override Path
         if (overrideActive && overrideLaneId) {
             const forcedLanes = lanesData.map(lane => ({
@@ -112,6 +134,12 @@ const startSimulation = (io) => {
             }));
 
             io.emit('laneUpdate', { lanes: forcedLanes, systemStatus: 'manual_override' });
+
+            // Log snapshot if lane actively changed due to manual override starting
+            if (previousGreenLaneId !== overrideLaneId) {
+                saveTrafficSnapshot(forcedLanes, overrideLaneId, 'manual_override', 'manual');
+                previousGreenLaneId = overrideLaneId;
+            }
             return; // Skip normal intelligent logic
         }
 
@@ -125,6 +153,11 @@ const startSimulation = (io) => {
             }));
             currentGreenLaneId = targetGreenId;
             io.emit('laneUpdate', { lanes: emittedLanes, systemStatus });
+
+            if (previousGreenLaneId !== currentGreenLaneId) {
+                saveTrafficSnapshot(emittedLanes, currentGreenLaneId, systemStatus, 'intelligent');
+                previousGreenLaneId = currentGreenLaneId;
+            }
         } else {
             // Yellow Transition Phase
             const yellowPhaseLanes = lanesData.map(lane => ({
@@ -141,6 +174,11 @@ const startSimulation = (io) => {
                 }));
                 currentGreenLaneId = targetGreenId;
                 io.emit('laneUpdate', { lanes: greenPhaseLanes, systemStatus });
+
+                if (previousGreenLaneId !== currentGreenLaneId) {
+                    saveTrafficSnapshot(greenPhaseLanes, currentGreenLaneId, systemStatus, 'intelligent');
+                    previousGreenLaneId = currentGreenLaneId;
+                }
             }, 2000);
         }
     }, 4000);
