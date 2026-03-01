@@ -1,28 +1,15 @@
 const jwt = require('jsonwebtoken');
 const { logManualOverride, saveTrafficSnapshot, logEmergencyStart, logEmergencyEnd } = require('./loggingService');
+const { setMode, getMode, MANUAL_OVERRIDE_MODE, EMERGENCY_MODE, AI_MODE } = require('./modeManager');
+const { evaluateLanes } = require('./decisionEngine');
 
 let currentGreenLaneId = null;
 let previousGreenLaneId = null; // Track to prevent duplicate snapshots
-let overrideActive = false;
 let overrideLaneId = null;
 let overrideTimer = null;
 
 // Track active emergencies: Map of laneId -> emergencyEventId
 const activeEmergencies = new Map();
-
-/**
- * Priority 1: Emergency override (Highest count wins ties)
- * Priority 2: Congestion optimization (Highest count wins)
- */
-const decideTargetGreen = (lanes) => {
-    const emergencies = lanes.filter(l => l.emergency);
-    if (emergencies.length > 0) {
-        emergencies.sort((a, b) => b.count - a.count);
-        return emergencies[0].id;
-    }
-    const sorted = [...lanes].sort((a, b) => b.count - a.count);
-    return sorted[0].id;
-};
 
 const applyManualOverride = (laneId, token, io) => {
     console.log(`Attempting manual override for Lane ${laneId}...`);
@@ -44,19 +31,14 @@ const applyManualOverride = (laneId, token, io) => {
         const startTime = new Date();
 
         // 4. Set Override Flags
-        overrideActive = true;
+        setMode(MANUAL_OVERRIDE_MODE, { action: 'start' });
         overrideLaneId = laneId;
         currentGreenLaneId = laneId;
 
-        // 5. Instantly force the broadcast (Wait for next tick to generate counts, but force signals now)
-        // Note: To keep things simple without caching lane states globally, we'll let the next tick handle the broadcast, 
-        // or we can emit a placeholder. The tick happens every 4 seconds anyway. But to be responsive, we can emit 
-        // a basic shell structured layout immediately.
-
-        // 6. Set timer to resume intelligent logic after 10 seconds
+        // 5. Set timer to resume intelligent logic after 10 seconds
         overrideTimer = setTimeout(() => {
             console.log('Manual override expired. Resuming intelligent auto-algorithm...');
-            overrideActive = false;
+            setMode(MANUAL_OVERRIDE_MODE, { action: 'end' });
             overrideLaneId = null;
 
             const endTime = new Date();
@@ -78,12 +60,11 @@ const applyManualOverride = (laneId, token, io) => {
 };
 
 const startSimulation = (io) => {
-    console.log('Starting Phase 3B/4 Intelligent & Override Traffic Simulation...');
+    console.log('Starting Phase 8 System Mode Architecture Simulation...');
 
-    setInterval(() => {
+    setInterval(async () => {
         const lanesData = [];
         let maxCount = 0;
-        let hasEmergency = false;
 
         // 1. Generate structural data for all 4 lanes
         for (let i = 1; i <= 4; i++) {
@@ -94,7 +75,6 @@ const startSimulation = (io) => {
             const isEmergency = Math.random() < 0.1;
 
             if (count > maxCount) maxCount = count;
-            if (isEmergency) hasEmergency = true;
 
             lanesData.push({
                 id: i,
@@ -104,12 +84,10 @@ const startSimulation = (io) => {
             });
         }
 
-        let systemStatus = 'optimal';
-        if (hasEmergency) systemStatus = 'emergency';
-        else if (maxCount > 70) systemStatus = 'high_load';
+        // 2. Track Emergency Events
+        let previousEmergenciesCount = activeEmergencies.size;
 
-        // 2. Track Emergency Events (Phase 7)
-        lanesData.forEach(async (lane) => {
+        for (const lane of lanesData) {
             const isCurrentlyTracked = activeEmergencies.has(lane.id);
 
             if (lane.emergency && !isCurrentlyTracked) {
@@ -119,43 +97,47 @@ const startSimulation = (io) => {
             } else if (!lane.emergency && isCurrentlyTracked) {
                 // Emergency ended explicitly or organically
                 const eventId = activeEmergencies.get(lane.id);
-                // Assume AI resolved it if no manual override was actively addressing exactly this lane just now
-                const resolvedBy = (overrideActive && overrideLaneId === lane.id) ? 'manual' : 'ai';
+                const currentMode = getMode();
+                const resolvedBy = (currentMode === MANUAL_OVERRIDE_MODE && overrideLaneId === lane.id) ? 'manual' : 'ai';
                 await logEmergencyEnd(eventId, resolvedBy);
                 activeEmergencies.delete(lane.id);
             }
-        });
+        }
 
-        // Phase 4: Handle Manual Override Path
-        if (overrideActive && overrideLaneId) {
-            const forcedLanes = lanesData.map(lane => ({
-                ...lane,
-                signal: lane.id === overrideLaneId ? 'green' : 'red'
-            }));
+        // Manage Emergency Mode State based on tracked emergencies
+        if (previousEmergenciesCount === 0 && activeEmergencies.size > 0) {
+            setMode(EMERGENCY_MODE, { action: 'start' });
+        } else if (previousEmergenciesCount > 0 && activeEmergencies.size === 0) {
+            setMode(EMERGENCY_MODE, { action: 'end' });
+        }
 
-            io.emit('laneUpdate', { lanes: forcedLanes, systemStatus: 'manual_override' });
+        const currentMode = getMode();
+        let systemStatus = 'optimal';
+        if (currentMode === MANUAL_OVERRIDE_MODE) systemStatus = 'manual_override';
+        else if (currentMode === EMERGENCY_MODE) systemStatus = 'emergency';
+        else if (maxCount > 70) systemStatus = 'high_load';
 
-            // Log snapshot if lane actively changed due to manual override starting
+        // 3. Evaluate Decision Engine
+        const evaluatedLanes = evaluateLanes(lanesData, overrideLaneId);
+        const targetGreenLane = evaluatedLanes.find(l => l.signal === 'green');
+        const targetGreenId = targetGreenLane ? targetGreenLane.id : null;
+
+        // Phase 4: Handle Transition / Broadcasting
+        if (currentMode === MANUAL_OVERRIDE_MODE) {
+            io.emit('laneUpdate', { lanes: evaluatedLanes, systemStatus });
             if (previousGreenLaneId !== overrideLaneId) {
-                saveTrafficSnapshot(forcedLanes, overrideLaneId, 'manual_override', 'manual');
+                saveTrafficSnapshot(evaluatedLanes, overrideLaneId, systemStatus, 'manual');
                 previousGreenLaneId = overrideLaneId;
             }
             return; // Skip normal intelligent logic
         }
 
-        // Phase 3B: Handle Intelligent Auto-Algorithm Path
-        const targetGreenId = decideTargetGreen(lanesData);
-
         if (!currentGreenLaneId || currentGreenLaneId === targetGreenId) {
-            const emittedLanes = lanesData.map(lane => ({
-                ...lane,
-                signal: lane.id === targetGreenId ? 'green' : 'red'
-            }));
             currentGreenLaneId = targetGreenId;
-            io.emit('laneUpdate', { lanes: emittedLanes, systemStatus });
+            io.emit('laneUpdate', { lanes: evaluatedLanes, systemStatus });
 
             if (previousGreenLaneId !== currentGreenLaneId) {
-                saveTrafficSnapshot(emittedLanes, currentGreenLaneId, systemStatus, 'intelligent');
+                saveTrafficSnapshot(evaluatedLanes, currentGreenLaneId, systemStatus, currentMode === EMERGENCY_MODE ? 'emergency_ai' : 'intelligent');
                 previousGreenLaneId = currentGreenLaneId;
             }
         } else {
@@ -167,16 +149,19 @@ const startSimulation = (io) => {
             io.emit('laneUpdate', { lanes: yellowPhaseLanes, systemStatus });
 
             setTimeout(() => {
-                if (overrideActive) return; // Abort transition if manual override interrupted it
-                const greenPhaseLanes = lanesData.map(lane => ({
-                    ...lane,
-                    signal: lane.id === targetGreenId ? 'green' : 'red'
-                }));
-                currentGreenLaneId = targetGreenId;
-                io.emit('laneUpdate', { lanes: greenPhaseLanes, systemStatus });
+                const futureMode = getMode();
+                if (futureMode === MANUAL_OVERRIDE_MODE) return; // Abort transition if manual override interrupted it
+
+                // Re-evaluate to ensure we are setting the right green after yellow
+                const finalLanes = evaluateLanes(lanesData, overrideLaneId);
+                const finalGreen = finalLanes.find(l => l.signal === 'green');
+                const finalTargetId = finalGreen ? finalGreen.id : targetGreenId;
+
+                currentGreenLaneId = finalTargetId;
+                io.emit('laneUpdate', { lanes: finalLanes, systemStatus });
 
                 if (previousGreenLaneId !== currentGreenLaneId) {
-                    saveTrafficSnapshot(greenPhaseLanes, currentGreenLaneId, systemStatus, 'intelligent');
+                    saveTrafficSnapshot(finalLanes, currentGreenLaneId, systemStatus, futureMode === EMERGENCY_MODE ? 'emergency_ai' : 'intelligent');
                     previousGreenLaneId = currentGreenLaneId;
                 }
             }, 2000);
@@ -184,4 +169,4 @@ const startSimulation = (io) => {
     }, 4000);
 };
 
-module.exports = { startSimulation, applyManualOverride, decideTargetGreen };
+module.exports = { startSimulation, applyManualOverride };

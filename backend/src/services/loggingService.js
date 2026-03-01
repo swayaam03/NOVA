@@ -2,6 +2,11 @@ const ManualOverrideLog = require('../models/ManualOverrideLog');
 const TrafficSnapshot = require('../models/TrafficSnapshot');
 const EmergencyEvent = require('../models/EmergencyEvent');
 
+const logModeTransition = (oldMode, newMode) => {
+    const timestamp = new Date().toISOString();
+    console.log(`[MODE TRANSITION] ${timestamp}: ${oldMode} -> ${newMode}`);
+};
+
 const logManualOverride = async (overrideData) => {
     try {
         const { laneId, triggeredBy, role, startTime, endTime, durationSeconds } = overrideData;
@@ -70,5 +75,6 @@ module.exports = {
     logManualOverride,
     saveTrafficSnapshot,
     logEmergencyStart,
-    logEmergencyEnd
+    logEmergencyEnd,
+    logModeTransition
 };

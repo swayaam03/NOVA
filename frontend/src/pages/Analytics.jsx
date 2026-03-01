@@ -55,6 +55,11 @@ const Analytics = () => {
         };
 
         loadData();
+
+        // Auto-refresh data every 5 seconds
+        const intervalId = setInterval(loadData, 5000);
+
+        return () => clearInterval(intervalId);
     }, [token, role, navigate]);
 
     if (loading) {
