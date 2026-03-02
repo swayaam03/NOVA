@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema(
         },
         role: {
             type: String,
-            enum: ['Admin', 'Traffic Police', 'Operator'],
+            enum: ['Admin', 'Traffic Police', 'Operator', 'ambulance'],
             default: 'Operator',
         },
     },

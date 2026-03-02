@@ -4,6 +4,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const mlRoutes = require('./routes/mlRoutes');
+const ambulanceRoutes = require('./routes/ambulanceRoutes');
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ml', mlRoutes);
+app.use('/api/ambulance', ambulanceRoutes);
 
 // Root route
 app.get('/', (req, res) => {

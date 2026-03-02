@@ -1,7 +1,9 @@
 const jwt = require('jsonwebtoken');
 const { logManualOverride, saveTrafficSnapshot, logEmergencyStart, logEmergencyEnd } = require('./loggingService');
-const { setMode, getMode, MANUAL_OVERRIDE_MODE, EMERGENCY_MODE, AI_MODE } = require('./modeManager');
+const { setMode, getMode, MANUAL_OVERRIDE_MODE, EMERGENCY_MODE, GREEN_CORRIDOR_MODE, AI_MODE } = require('./modeManager');
 const { evaluateLanes, getMLLaneData, getMLMetrics } = require('./decisionEngine');
+const { getCityGraph, updateCitySignals } = require('./cityGraph');
+const { getCorridorState } = require('./corridorService');
 
 let currentGreenLaneId = null;
 let previousGreenLaneId = null; // Track to prevent duplicate snapshots
@@ -121,13 +123,33 @@ const startSimulation = (io) => {
         const currentMode = getMode();
         let systemStatus = 'optimal';
         if (currentMode === MANUAL_OVERRIDE_MODE) systemStatus = 'manual_override';
+        else if (currentMode === GREEN_CORRIDOR_MODE) systemStatus = 'green_corridor';
         else if (currentMode === EMERGENCY_MODE) systemStatus = 'emergency';
         else if (maxCount > 70) systemStatus = 'high_load';
 
         // 3. Evaluate Decision Engine
         const evaluatedLanes = evaluateLanes(lanesData, overrideLaneId);
-        const targetGreenLane = evaluatedLanes.find(l => l.signal === 'green');
+        let targetGreenLane = evaluatedLanes.find(l => l.signal === 'green');
+
+        // 3.5. Phase 10 City Graph Updates
+        const corridorState = getCorridorState();
+        if (currentMode === GREEN_CORRIDOR_MODE && corridorState.corridorActive) {
+            // Force the target green lane to be the ambulance's next path logically.
+            // (Mocking integration for local Node "E" vs broader array)
+            // Normally we'd map nextIntersection to a specific lane ID (1-4). 
+            targetGreenLane = evaluatedLanes.find(l => l.id === 1); // Mock mapping for single-node View
+        }
+
         const targetGreenId = targetGreenLane ? targetGreenLane.id : null;
+
+        // Update all 16 node signals
+        updateCitySignals(corridorState);
+
+        // Broadcast City Update Payload
+        io.emit('cityUpdate', {
+            intersections: Object.values(getCityGraph()),
+            corridorState
+        });
 
         // Phase 4: Handle Transition / Broadcasting
         const { activeAmbulanceLane } = getMLMetrics();

@@ -29,8 +29,21 @@ const TopBar = () => {
       </div>
 
       <div className="flex items-center gap-6">
-        <div className="hidden md:flex items-center justify-center text-sm font-bold text-gray-600 px-5 py-2.5 rounded-2xl bg-btn-flat shadow-inner border border-gray-100">
-          {time}
+        {/* Right Group: Time, 3D View, Notifications & Profile */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => navigate('/city-view')}
+            className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2 rounded-full font-bold text-sm tracking-wide shadow-md hover:shadow-lg transition-all border border-blue-400/30"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+            3D City View
+          </button>
+
+          <div className="bg-gray-100 rounded-full py-2 px-4 shadow-inner border border-gray-200">
+            <span className="text-sm font-bold text-gray-600">{time}</span>
+          </div>
         </div>
 
         <div className="flex items-center gap-3 relative">

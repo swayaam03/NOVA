@@ -105,6 +105,7 @@ const Signup = () => {
                             <option value="Operator">Operator</option>
                             <option value="Traffic Police">Traffic Police</option>
                             <option value="Admin">Admin</option>
+                            <option value="ambulance">Ambulance (Emergency Services)</option>
                         </select>
                     </div>
 
