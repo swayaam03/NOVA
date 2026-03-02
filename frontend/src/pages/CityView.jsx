@@ -96,6 +96,29 @@ const CityView = () => {
                 road.rotation.z = Math.PI / 2; // Horizontal
             }
 
+            // Central divider (Dashed Line)
+            const dashedMat = new THREE.LineDashedMaterial({
+                color: '#ffffff',
+                linewidth: 2,
+                scale: 1,
+                dashSize: 2,
+                gapSize: 2,
+                transparent: true,
+                opacity: 0.6
+            });
+            const linePoints = [];
+            linePoints.push(new THREE.Vector3(0, 0, -distance / 2));
+            linePoints.push(new THREE.Vector3(0, 0, distance / 2));
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(linePoints);
+            const divider = new THREE.Line(lineGeo, dashedMat);
+            divider.computeLineDistances();
+
+            divider.position.copy(road.position);
+            divider.rotation.copy(road.rotation);
+            divider.position.y += 0.02; // Slightly above road
+
+            cityGroup.add(divider);
+
             // Store reference for corridor highlighting
             sceneRefs.current.roads[`${n1}-${n2}`] = road;
             sceneRefs.current.roads[`${n2}-${n1}`] = road; // bi-directional lookup
@@ -110,13 +133,14 @@ const CityView = () => {
         ground.rotation.x = -Math.PI / 2;
         cityGroup.add(ground);
 
-        // Build Intersections & Custom Signals
+        // Build Intersections, Markings, & Custom Signals
         const poleGeo = new THREE.CylinderGeometry(0.3, 0.3, 5); // Thicker pole
         const poleMat = new THREE.MeshStandardMaterial({ color: '#d8d8d8' });
-        const armGeo = new THREE.CylinderGeometry(0.15, 0.15, 2.5);
+        const armGeo = new THREE.CylinderGeometry(0.15, 0.15, 6); // Longer arm over 2 lanes
         const boxGeo = new THREE.BoxGeometry(1, 2.5, 1);
-        const boxMat = new THREE.MeshStandardMaterial({ color: '#333333', roughness: 0.9 });
+        const boxMat = new THREE.MeshStandardMaterial({ color: '#2f2f2f', roughness: 0.9 });
         const lampGeo = new THREE.SphereGeometry(0.35, 16, 16);
+        const stopLineMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
 
         Object.keys(nodes).forEach(nodeId => {
             const { x, z } = nodes[nodeId];
@@ -129,13 +153,12 @@ const CityView = () => {
 
             sceneRefs.current.intersections[nodeId] = { signalMeshes: [] }; // Array of {red, yellow, green} materials
 
-            // 8 Signal Groups (2 per direction heading INTO intersection)
-            // 'rotY' aligns the signal face to oncoming traffic
+            // 4 Signal Groups (1 struct per direction heading INTO intersection controlling 2 lanes)
             const poleOffsets = [
-                { px: 4, pz: -8, rotY: 0 }, { px: -4, pz: -8, rotY: 0 }, // North
-                { px: 4, pz: 8, rotY: Math.PI }, { px: -4, pz: 8, rotY: Math.PI }, // South
-                { px: 8, pz: 4, rotY: Math.PI / 2 }, { px: 8, pz: -4, rotY: Math.PI / 2 }, // East
-                { px: -8, pz: 4, rotY: -Math.PI / 2 }, { px: -8, pz: -4, rotY: -Math.PI / 2 } // West
+                { px: 8.5, pz: -8.5, rotY: 0 }, // North Approach
+                { px: -8.5, pz: 8.5, rotY: Math.PI }, // South Approach
+                { px: 8.5, pz: 8.5, rotY: Math.PI / 2 }, // East Approach
+                { px: -8.5, pz: -8.5, rotY: -Math.PI / 2 } // West Approach
             ];
 
             poleOffsets.forEach(({ px, pz, rotY }) => {
@@ -148,15 +171,15 @@ const CityView = () => {
                 pole.position.y = 2.5;
                 group.add(pole);
 
-                // Horizontal Arm
+                // Horizontal Arm (extending over both lanes)
                 const arm = new THREE.Mesh(armGeo, poleMat);
-                arm.position.set(-1.25, 4.5, 0);
+                arm.position.set(-3, 4.8, 0);
                 arm.rotation.z = Math.PI / 2;
                 group.add(arm);
 
                 // Housing Box
                 const box = new THREE.Mesh(boxGeo, boxMat);
-                box.position.set(-2, 4.5, 0);
+                box.position.set(-4, 4.8, 0); // Positioned halfway out the arm over the lanes
                 group.add(box);
 
                 // 3 Lamps (Red, Yellow, Green vertically stacked)
@@ -165,18 +188,31 @@ const CityView = () => {
                 const gMat = new THREE.MeshStandardMaterial({ color: '#115511', emissive: '#34c759', emissiveIntensity: 0, roughness: 0.4 });
 
                 const rLight = new THREE.Mesh(lampGeo, rMat);
-                rLight.position.set(-2, 5.3, 0.55); // Front of box
+                rLight.position.set(-4, 5.6, 0.55); // Front of box
                 group.add(rLight);
 
                 const yLight = new THREE.Mesh(lampGeo, yMat);
-                yLight.position.set(-2, 4.5, 0.55);
+                yLight.position.set(-4, 4.8, 0.55);
                 group.add(yLight);
 
                 const gLight = new THREE.Mesh(lampGeo, gMat);
-                gLight.position.set(-2, 3.7, 0.55);
+                gLight.position.set(-4, 4.0, 0.55);
                 group.add(gLight);
 
                 cityGroup.add(group);
+
+                // Draw Stop Line
+                const stopLineGeo = new THREE.PlaneGeometry(8, 0.5);
+                const stopLine = new THREE.Mesh(stopLineGeo, stopLineMat);
+                stopLine.position.set(x + px - 4, 0.08, z + pz + 0.5);
+
+                // Adjusting Stop line local projection based on heading
+                if (rotY === 0) { stopLine.position.set(x + 4, 0.08, z - 8); stopLine.rotation.x = -Math.PI / 2; }
+                if (rotY === Math.PI) { stopLine.position.set(x - 4, 0.08, z + 8); stopLine.rotation.x = -Math.PI / 2; }
+                if (rotY === Math.PI / 2) { stopLine.position.set(x + 8, 0.08, z + 4); stopLine.rotation.x = -Math.PI / 2; stopLine.rotation.z = Math.PI / 2; }
+                if (rotY === -Math.PI / 2) { stopLine.position.set(x - 8, 0.08, z - 4); stopLine.rotation.x = -Math.PI / 2; stopLine.rotation.z = Math.PI / 2; }
+
+                cityGroup.add(stopLine);
 
                 sceneRefs.current.intersections[nodeId].signalMeshes.push({
                     red: rMat, yellow: yMat, green: gMat
@@ -247,13 +283,22 @@ const CityView = () => {
         socket.on('cityUpdate', (data) => {
             const { intersections: backendIntersections, corridorState } = data;
 
-            // 1. Update Signals
+            // 1. Update Signals (Map first 4 array states to 4 poles reducing UI noise)
             backendIntersections.forEach(ix => {
                 const signalMats = sceneRefs.current.intersections[ix.id]?.signalMeshes;
                 if (signalMats && ix.lanes) {
-                    ix.lanes.forEach((laneState, idx) => {
+
+                    // Condensing 8 back-end lanes visually to the 4 Directional Poles
+                    const visualMapping = [
+                        ix.lanes[0], // North
+                        ix.lanes[2], // South
+                        ix.lanes[4], // East
+                        ix.lanes[6]  // West
+                    ];
+
+                    visualMapping.forEach((laneState, idx) => {
                         const lampGroup = signalMats[idx];
-                        if (lampGroup) {
+                        if (lampGroup && laneState) {
                             // Reset all to off
                             lampGroup.red.emissiveIntensity = 0;
                             lampGroup.yellow.emissiveIntensity = 0;
