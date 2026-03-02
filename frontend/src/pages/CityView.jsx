@@ -52,9 +52,13 @@ const CityView = () => {
         dirLight.castShadow = true;
         scene.add(dirLight);
 
-        // Dynamic N x N Grid Coordinates
+        // Dynamic N x N Grid Coordinates Math
         const size = 4;
-        const spacing = 30;
+        const LANE_WIDTH = 2.5;
+        const ROAD_WIDTH = LANE_WIDTH * 4; // 10
+        const BLOCK_SIZE = 60;
+        const INTERSECTION_SPACING = BLOCK_SIZE + ROAD_WIDTH; // 70
+
         const nodes = {};
         const connections = [];
         const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -64,8 +68,8 @@ const CityView = () => {
                 const idx = r * size + c;
                 const id = alphabet[idx];
 
-                const offsetX = (c - (size - 1) / 2) * spacing;
-                const offsetZ = (r - (size - 1) / 2) * spacing;
+                const offsetX = (c - (size - 1) / 2) * INTERSECTION_SPACING;
+                const offsetZ = (r - (size - 1) / 2) * INTERSECTION_SPACING;
                 nodes[id] = { x: offsetX, z: offsetZ };
 
                 if (c < size - 1) connections.push([id, alphabet[r * size + (c + 1)]]);
@@ -80,44 +84,67 @@ const CityView = () => {
         // Build Roads
         const roadMaterialNeutral = new THREE.MeshStandardMaterial({ color: '#e8e8e8', roughness: 0.8 });
 
+        const dashedMat = new THREE.LineDashedMaterial({
+            color: '#ffffff', linewidth: 2, scale: 1, dashSize: 2, gapSize: 2, transparent: true, opacity: 0.6
+        });
+        const solidMat = new THREE.LineBasicMaterial({
+            color: '#facc15', linewidth: 3, transparent: true, opacity: 0.8 // Yellow double lines
+        });
+
         connections.forEach(([n1, n2]) => {
             const p1 = nodes[n1];
             const p2 = nodes[n2];
-            const distance = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.z - p1.z, 2));
+
+            // Subtracting ROAD_WIDTH prevents the road geometry from overlapping into the intersection patches
+            const distance = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.z - p1.z, 2)) - ROAD_WIDTH;
             const centerX = (p1.x + p2.x) / 2;
             const centerZ = (p1.z + p2.z) / 2;
 
-            const roadGeometry = new THREE.PlaneGeometry(16, distance);
+            const roadGeometry = new THREE.PlaneGeometry(ROAD_WIDTH, distance);
             const road = new THREE.Mesh(roadGeometry, roadMaterialNeutral.clone());
 
             road.position.set(centerX, 0.05, centerZ);
             road.rotation.x = -Math.PI / 2;
-            if (p1.z === p2.z) {
-                road.rotation.z = Math.PI / 2; // Horizontal
+
+            const isHorizontal = p1.z === p2.z;
+            if (isHorizontal) road.rotation.z = Math.PI / 2;
+
+            // Draw Accurate Lane Markings
+            const linePoints = [new THREE.Vector3(0, 0, -distance / 2), new THREE.Vector3(0, 0, distance / 2)];
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(linePoints);
+
+            // Double Solid Center Lines
+            const center1 = new THREE.Line(lineGeo, solidMat);
+            center1.position.copy(road.position); center1.rotation.copy(road.rotation);
+            center1.position.y += 0.02;
+
+            const center2 = new THREE.Line(lineGeo, solidMat);
+            center2.position.copy(road.position); center2.rotation.copy(road.rotation);
+            center2.position.y += 0.02;
+
+            // Dashed Divider Lines
+            const dash1 = new THREE.Line(lineGeo, dashedMat); dash1.computeLineDistances();
+            dash1.position.copy(road.position); dash1.rotation.copy(road.rotation);
+            dash1.position.y += 0.02;
+
+            const dash2 = new THREE.Line(lineGeo, dashedMat); dash2.computeLineDistances();
+            dash2.position.copy(road.position); dash2.rotation.copy(road.rotation);
+            dash2.position.y += 0.02;
+
+            // Offsets (Relative to road local rotation)
+            if (isHorizontal) {
+                center1.position.z += 0.4;
+                center2.position.z -= 0.4;
+                dash1.position.z += LANE_WIDTH;
+                dash2.position.z -= LANE_WIDTH;
+            } else {
+                center1.position.x += 0.4;
+                center2.position.x -= 0.4;
+                dash1.position.x += LANE_WIDTH;
+                dash2.position.x -= LANE_WIDTH;
             }
 
-            // Central divider (Dashed Line)
-            const dashedMat = new THREE.LineDashedMaterial({
-                color: '#ffffff',
-                linewidth: 2,
-                scale: 1,
-                dashSize: 2,
-                gapSize: 2,
-                transparent: true,
-                opacity: 0.6
-            });
-            const linePoints = [];
-            linePoints.push(new THREE.Vector3(0, 0, -distance / 2));
-            linePoints.push(new THREE.Vector3(0, 0, distance / 2));
-            const lineGeo = new THREE.BufferGeometry().setFromPoints(linePoints);
-            const divider = new THREE.Line(lineGeo, dashedMat);
-            divider.computeLineDistances();
-
-            divider.position.copy(road.position);
-            divider.rotation.copy(road.rotation);
-            divider.position.y += 0.02; // Slightly above road
-
-            cityGroup.add(divider);
+            cityGroup.add(center1); cityGroup.add(center2); cityGroup.add(dash1); cityGroup.add(dash2);
 
             // Store reference for corridor highlighting
             sceneRefs.current.roads[`${n1}-${n2}`] = road;
@@ -136,7 +163,7 @@ const CityView = () => {
         // Build Intersections, Markings, & Custom Signals
         const poleGeo = new THREE.CylinderGeometry(0.3, 0.3, 5); // Thicker pole
         const poleMat = new THREE.MeshStandardMaterial({ color: '#d8d8d8' });
-        const armGeo = new THREE.CylinderGeometry(0.15, 0.15, 6); // Longer arm over 2 lanes
+        const armGeo = new THREE.CylinderGeometry(0.15, 0.15, ROAD_WIDTH / 1.5); // Extend over lanes dynamically
         const boxGeo = new THREE.BoxGeometry(1, 2.5, 1);
         const boxMat = new THREE.MeshStandardMaterial({ color: '#2f2f2f', roughness: 0.9 });
         const lampGeo = new THREE.SphereGeometry(0.35, 16, 16);
@@ -145,8 +172,8 @@ const CityView = () => {
         Object.keys(nodes).forEach(nodeId => {
             const { x, z } = nodes[nodeId];
 
-            // Center intersection patch
-            const patch = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), roadMaterialNeutral.clone());
+            // Center intersection patch exactly bounding ROAD_WIDTH
+            const patch = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, ROAD_WIDTH), roadMaterialNeutral.clone());
             patch.position.set(x, 0.06, z);
             patch.rotation.x = -Math.PI / 2;
             cityGroup.add(patch);
@@ -154,11 +181,12 @@ const CityView = () => {
             sceneRefs.current.intersections[nodeId] = { signalMeshes: [] }; // Array of {red, yellow, green} materials
 
             // 4 Signal Groups (1 struct per direction heading INTO intersection controlling 2 lanes)
+            const cornerOffset = (ROAD_WIDTH / 2) + 0.5; // Sit just outside the intersection box
             const poleOffsets = [
-                { px: 8.5, pz: -8.5, rotY: 0 }, // North Approach
-                { px: -8.5, pz: 8.5, rotY: Math.PI }, // South Approach
-                { px: 8.5, pz: 8.5, rotY: Math.PI / 2 }, // East Approach
-                { px: -8.5, pz: -8.5, rotY: -Math.PI / 2 } // West Approach
+                { px: cornerOffset, pz: -cornerOffset, rotY: 0 }, // North Approach
+                { px: -cornerOffset, pz: cornerOffset, rotY: Math.PI }, // South Approach
+                { px: cornerOffset, pz: cornerOffset, rotY: Math.PI / 2 }, // East Approach
+                { px: -cornerOffset, pz: -cornerOffset, rotY: -Math.PI / 2 } // West Approach
             ];
 
             poleOffsets.forEach(({ px, pz, rotY }) => {
@@ -171,15 +199,16 @@ const CityView = () => {
                 pole.position.y = 2.5;
                 group.add(pole);
 
-                // Horizontal Arm (extending over both lanes)
+                // Horizontal Arm (extending over both lanes inward)
                 const arm = new THREE.Mesh(armGeo, poleMat);
-                arm.position.set(-3, 4.8, 0);
+                arm.position.set(-LANE_WIDTH, 4.8, 0); // Reach over lanes
                 arm.rotation.z = Math.PI / 2;
                 group.add(arm);
 
                 // Housing Box
                 const box = new THREE.Mesh(boxGeo, boxMat);
-                box.position.set(-4, 4.8, 0); // Positioned halfway out the arm over the lanes
+                const boxXOffset = -(LANE_WIDTH * 1.5); // Suspend above the middle of the 2 inbound lanes
+                box.position.set(boxXOffset, 4.8, 0);
                 group.add(box);
 
                 // 3 Lamps (Red, Yellow, Green vertically stacked)
@@ -188,29 +217,29 @@ const CityView = () => {
                 const gMat = new THREE.MeshStandardMaterial({ color: '#115511', emissive: '#34c759', emissiveIntensity: 0, roughness: 0.4 });
 
                 const rLight = new THREE.Mesh(lampGeo, rMat);
-                rLight.position.set(-4, 5.6, 0.55); // Front of box
+                rLight.position.set(boxXOffset, 5.6, 0.55); // Front of box
                 group.add(rLight);
 
                 const yLight = new THREE.Mesh(lampGeo, yMat);
-                yLight.position.set(-4, 4.8, 0.55);
+                yLight.position.set(boxXOffset, 4.8, 0.55);
                 group.add(yLight);
 
                 const gLight = new THREE.Mesh(lampGeo, gMat);
-                gLight.position.set(-4, 4.0, 0.55);
+                gLight.position.set(boxXOffset, 4.0, 0.55);
                 group.add(gLight);
 
                 cityGroup.add(group);
 
                 // Draw Stop Line
-                const stopLineGeo = new THREE.PlaneGeometry(8, 0.5);
+                const stopLineGeo = new THREE.PlaneGeometry(ROAD_WIDTH / 2, 0.6); // Covers ONLY the 2 inbound lanes
                 const stopLine = new THREE.Mesh(stopLineGeo, stopLineMat);
-                stopLine.position.set(x + px - 4, 0.08, z + pz + 0.5);
 
-                // Adjusting Stop line local projection based on heading
-                if (rotY === 0) { stopLine.position.set(x + 4, 0.08, z - 8); stopLine.rotation.x = -Math.PI / 2; }
-                if (rotY === Math.PI) { stopLine.position.set(x - 4, 0.08, z + 8); stopLine.rotation.x = -Math.PI / 2; }
-                if (rotY === Math.PI / 2) { stopLine.position.set(x + 8, 0.08, z + 4); stopLine.rotation.x = -Math.PI / 2; stopLine.rotation.z = Math.PI / 2; }
-                if (rotY === -Math.PI / 2) { stopLine.position.set(x - 8, 0.08, z - 4); stopLine.rotation.x = -Math.PI / 2; stopLine.rotation.z = Math.PI / 2; }
+                // Position stopline exactly at the intersection threshold `-ROAD_WIDTH/2`
+                const stopThreshold = (ROAD_WIDTH / 2) + 0.3; // Slight gap before box
+                if (rotY === 0) { stopLine.position.set(x + (ROAD_WIDTH / 4), 0.08, z - stopThreshold); stopLine.rotation.x = -Math.PI / 2; }
+                if (rotY === Math.PI) { stopLine.position.set(x - (ROAD_WIDTH / 4), 0.08, z + stopThreshold); stopLine.rotation.x = -Math.PI / 2; }
+                if (rotY === Math.PI / 2) { stopLine.position.set(x + stopThreshold, 0.08, z + (ROAD_WIDTH / 4)); stopLine.rotation.x = -Math.PI / 2; stopLine.rotation.z = Math.PI / 2; }
+                if (rotY === -Math.PI / 2) { stopLine.position.set(x - stopThreshold, 0.08, z - (ROAD_WIDTH / 4)); stopLine.rotation.x = -Math.PI / 2; stopLine.rotation.z = Math.PI / 2; }
 
                 cityGroup.add(stopLine);
 
@@ -220,33 +249,30 @@ const CityView = () => {
             });
         });
 
-        // Build City Zoning & Buildings (9x9 Matrix for 4x4 Intersections)
-        // Even indices (0,2,4,6,8) are Building Blocks.
-        // Odd indices (1,3,5,7) are Intersections.
+        // Build City Zoning & Buildings (9x9 Matrix wrapper around Grid)
         const buildingMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.1, metalness: 0.1 });
         const matrixDims = 9;
-        const cellSize = 15;
 
         for (let r = 0; r < matrixDims; r++) {
             for (let c = 0; c < matrixDims; c++) {
                 if (r % 2 === 0 && c % 2 === 0) {
                     // It's a BUILDING BLOCK Plot
-                    const px = (c - 4) * cellSize;
-                    const pz = (r - 4) * cellSize;
+                    const px = (c - 4) * (INTERSECTION_SPACING / 2);
+                    const pz = (r - 4) * (INTERSECTION_SPACING / 2);
 
-                    // Generate a cluster of buildings inside this plot
-                    for (let i = 0; i < 3 + Math.random() * 2; i++) {
-                        const w = 3 + Math.random() * 5;
-                        const d = 3 + Math.random() * 5;
-                        const h = 8 + Math.random() * 25;
+                    // Generate a cluster of buildings inside this plot safely within BLOCK_SIZE
+                    for (let i = 0; i < 4 + Math.random() * 4; i++) {
+                        const w = 6 + Math.random() * 8;
+                        const d = 6 + Math.random() * 8;
+                        const h = 15 + Math.random() * 40; // Taller skyline
 
                         const bGeo = new THREE.BoxGeometry(w, h, d);
                         const bMesh = new THREE.Mesh(bGeo, buildingMat);
 
-                        // Random offset within the plot (padding ensures no road overlap)
-                        const maxOff = 3;
-                        const ox = (Math.random() - 0.5) * maxOff * 2;
-                        const oz = (Math.random() - 0.5) * maxOff * 2;
+                        // Random offset within the plot keeping buildings out of the road padding
+                        const safeMargin = (BLOCK_SIZE / 2) - Math.max(w, d) - 2;
+                        const ox = (Math.random() - 0.5) * safeMargin * 2;
+                        const oz = (Math.random() - 0.5) * safeMargin * 2;
 
                         bMesh.position.set(px + ox, h / 2, pz + oz);
                         cityGroup.add(bMesh);
