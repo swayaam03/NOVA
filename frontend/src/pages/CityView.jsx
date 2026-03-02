@@ -109,40 +109,31 @@ const CityView = () => {
             const isHorizontal = p1.z === p2.z;
             if (isHorizontal) road.rotation.z = Math.PI / 2;
 
-            // Draw Accurate Lane Markings
-            const linePoints = [new THREE.Vector3(0, 0, -distance / 2), new THREE.Vector3(0, 0, distance / 2)];
+            // Draw Accurate Lane Markings (Y-axis points, rotated by road to lie flat)
+            const linePoints = [new THREE.Vector3(0, -distance / 2, 0), new THREE.Vector3(0, distance / 2, 0)];
             const lineGeo = new THREE.BufferGeometry().setFromPoints(linePoints);
 
             // Double Solid Center Lines
             const center1 = new THREE.Line(lineGeo, solidMat);
             center1.position.copy(road.position); center1.rotation.copy(road.rotation);
-            center1.position.y += 0.02;
+            center1.translateX(0.4);
+            center1.translateZ(0.02);
 
             const center2 = new THREE.Line(lineGeo, solidMat);
             center2.position.copy(road.position); center2.rotation.copy(road.rotation);
-            center2.position.y += 0.02;
+            center2.translateX(-0.4);
+            center2.translateZ(0.02);
 
             // Dashed Divider Lines
             const dash1 = new THREE.Line(lineGeo, dashedMat); dash1.computeLineDistances();
             dash1.position.copy(road.position); dash1.rotation.copy(road.rotation);
-            dash1.position.y += 0.02;
+            dash1.translateX(LANE_WIDTH);
+            dash1.translateZ(0.02);
 
             const dash2 = new THREE.Line(lineGeo, dashedMat); dash2.computeLineDistances();
             dash2.position.copy(road.position); dash2.rotation.copy(road.rotation);
-            dash2.position.y += 0.02;
-
-            // Offsets (Relative to road local rotation)
-            if (isHorizontal) {
-                center1.position.z += 0.4;
-                center2.position.z -= 0.4;
-                dash1.position.z += LANE_WIDTH;
-                dash2.position.z -= LANE_WIDTH;
-            } else {
-                center1.position.x += 0.4;
-                center2.position.x -= 0.4;
-                dash1.position.x += LANE_WIDTH;
-                dash2.position.x -= LANE_WIDTH;
-            }
+            dash2.translateX(-LANE_WIDTH);
+            dash2.translateZ(0.02);
 
             cityGroup.add(center1); cityGroup.add(center2); cityGroup.add(dash1); cityGroup.add(dash2);
 
