@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { logManualOverride, saveTrafficSnapshot, logEmergencyStart, logEmergencyEnd } = require('./loggingService');
 const { setMode, getMode, MANUAL_OVERRIDE_MODE, EMERGENCY_MODE, AI_MODE } = require('./modeManager');
-const { evaluateLanes } = require('./decisionEngine');
+const { evaluateLanes, getMLLaneData } = require('./decisionEngine');
 
 let currentGreenLaneId = null;
 let previousGreenLaneId = null; // Track to prevent duplicate snapshots
@@ -63,25 +63,32 @@ const startSimulation = (io) => {
     console.log('Starting Phase 8 System Mode Architecture Simulation...');
 
     setInterval(async () => {
-        const lanesData = [];
+        let lanesData = [];
         let maxCount = 0;
 
-        // 1. Generate structural data for all 4 lanes
-        for (let i = 1; i <= 4; i++) {
-            const count = Math.floor(Math.random() * 101); // 0-100
-            let density = 'LOW';
-            if (count >= 30 && count <= 60) density = 'MEDIUM';
-            if (count > 60) density = 'HIGH';
-            const isEmergency = Math.random() < 0.1;
-
-            if (count > maxCount) maxCount = count;
-
-            lanesData.push({
-                id: i,
-                count,
-                density,
-                emergency: isEmergency,
+        if (process.env.ML_MODE === 'true') {
+            lanesData = getMLLaneData();
+            lanesData.forEach(lane => {
+                if (lane.count > maxCount) maxCount = lane.count;
             });
+        } else {
+            // 1. Generate structural data for all 4 lanes
+            for (let i = 1; i <= 4; i++) {
+                const count = Math.floor(Math.random() * 101); // 0-100
+                let density = 'LOW';
+                if (count >= 30 && count <= 60) density = 'MEDIUM';
+                if (count > 60) density = 'HIGH';
+                const isEmergency = Math.random() < 0.1;
+
+                if (count > maxCount) maxCount = count;
+
+                lanesData.push({
+                    id: i,
+                    count,
+                    density,
+                    emergency: isEmergency,
+                });
+            }
         }
 
         // 2. Track Emergency Events
