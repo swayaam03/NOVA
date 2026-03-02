@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { logManualOverride, saveTrafficSnapshot, logEmergencyStart, logEmergencyEnd } = require('./loggingService');
 const { setMode, getMode, MANUAL_OVERRIDE_MODE, EMERGENCY_MODE, AI_MODE } = require('./modeManager');
-const { evaluateLanes, getMLLaneData } = require('./decisionEngine');
+const { evaluateLanes, getMLLaneData, getMLMetrics } = require('./decisionEngine');
 
 let currentGreenLaneId = null;
 let previousGreenLaneId = null; // Track to prevent duplicate snapshots
@@ -130,10 +130,11 @@ const startSimulation = (io) => {
         const targetGreenId = targetGreenLane ? targetGreenLane.id : null;
 
         // Phase 4: Handle Transition / Broadcasting
+        const { activeAmbulanceLane } = getMLMetrics();
         if (currentMode === MANUAL_OVERRIDE_MODE) {
-            io.emit('laneUpdate', { lanes: evaluatedLanes, systemStatus });
+            io.emit('laneUpdate', { lanes: evaluatedLanes, systemStatus, activeAmbulanceLane });
             if (previousGreenLaneId !== overrideLaneId) {
-                saveTrafficSnapshot(evaluatedLanes, overrideLaneId, systemStatus, 'manual');
+                saveTrafficSnapshot(evaluatedLanes, overrideLaneId, systemStatus, 'manual', getMLMetrics());
                 previousGreenLaneId = overrideLaneId;
             }
             return; // Skip normal intelligent logic
@@ -141,10 +142,10 @@ const startSimulation = (io) => {
 
         if (!currentGreenLaneId || currentGreenLaneId === targetGreenId) {
             currentGreenLaneId = targetGreenId;
-            io.emit('laneUpdate', { lanes: evaluatedLanes, systemStatus });
+            io.emit('laneUpdate', { lanes: evaluatedLanes, systemStatus, activeAmbulanceLane });
 
             if (previousGreenLaneId !== currentGreenLaneId) {
-                saveTrafficSnapshot(evaluatedLanes, currentGreenLaneId, systemStatus, currentMode === EMERGENCY_MODE ? 'emergency_ai' : 'intelligent');
+                saveTrafficSnapshot(evaluatedLanes, currentGreenLaneId, systemStatus, currentMode === EMERGENCY_MODE ? 'emergency_ai' : 'intelligent', getMLMetrics());
                 previousGreenLaneId = currentGreenLaneId;
             }
         } else {
@@ -153,7 +154,7 @@ const startSimulation = (io) => {
                 ...lane,
                 signal: lane.id === currentGreenLaneId ? 'yellow' : 'red'
             }));
-            io.emit('laneUpdate', { lanes: yellowPhaseLanes, systemStatus });
+            io.emit('laneUpdate', { lanes: yellowPhaseLanes, systemStatus, activeAmbulanceLane });
 
             setTimeout(() => {
                 const futureMode = getMode();
@@ -165,10 +166,10 @@ const startSimulation = (io) => {
                 const finalTargetId = finalGreen ? finalGreen.id : targetGreenId;
 
                 currentGreenLaneId = finalTargetId;
-                io.emit('laneUpdate', { lanes: finalLanes, systemStatus });
+                io.emit('laneUpdate', { lanes: finalLanes, systemStatus, activeAmbulanceLane });
 
                 if (previousGreenLaneId !== currentGreenLaneId) {
-                    saveTrafficSnapshot(finalLanes, currentGreenLaneId, systemStatus, futureMode === EMERGENCY_MODE ? 'emergency_ai' : 'intelligent');
+                    saveTrafficSnapshot(finalLanes, currentGreenLaneId, systemStatus, futureMode === EMERGENCY_MODE ? 'emergency_ai' : 'intelligent', getMLMetrics());
                     previousGreenLaneId = currentGreenLaneId;
                 }
             }, 2000);

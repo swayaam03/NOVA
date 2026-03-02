@@ -23,15 +23,15 @@ const analyzeVideo = async (req, res) => {
             headers: formData.getHeaders(),
         });
 
-        const { vehicleCount, ambulanceDetected, framesProcessed } = response.data;
-        console.log(`ML Analysis Result: Count=${vehicleCount}, Ambulance=${ambulanceDetected}`);
+        const { lanes, ambulanceDetected, ambulanceConfidence, activeAmbulanceLane, framesProcessed, inferenceTimeMs } = response.data;
+        console.log(`ML Analysis Result: inferenceTime=${inferenceTimeMs}ms, ambulanceDetected=${ambulanceDetected}`);
 
         // Clean up the locally uploaded temp file from Node
         fs.unlinkSync(req.file.path);
 
         // Feed into Decision Engine
         if (process.env.ML_MODE === 'true') {
-            processMLInput({ vehicleCount, ambulanceDetected });
+            processMLInput({ lanes, ambulanceDetected, ambulanceConfidence, activeAmbulanceLane, framesProcessed, inferenceTimeMs });
         }
 
         res.status(200).json({

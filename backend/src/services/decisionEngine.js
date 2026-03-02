@@ -7,21 +7,37 @@ let mlLaneData = [
     { id: 4, count: 0, density: 'LOW', emergency: false }
 ];
 
-const processMLInput = ({ vehicleCount, ambulanceDetected }) => {
-    mlLaneData = mlLaneData.map(lane => {
-        // We assign the processed video data to Lane 1, keeping others at 0.
-        if (lane.id === 1) {
-            let density = 'LOW';
-            if (vehicleCount >= 30 && vehicleCount <= 60) density = 'MEDIUM';
-            if (vehicleCount > 60) density = 'HIGH';
-            return { id: 1, count: vehicleCount, density, emergency: ambulanceDetected };
-        } else {
-            return { id: lane.id, count: 0, density: 'LOW', emergency: false };
-        }
+let mlMetrics = {
+    inferenceTimeMs: 0,
+    framesProcessed: 0,
+    activeAmbulanceLane: null
+};
+
+const processMLInput = ({ lanes, ambulanceDetected, ambulanceConfidence, activeAmbulanceLane, framesProcessed, inferenceTimeMs }) => {
+    // Save metrics
+    mlMetrics = {
+        inferenceTimeMs: inferenceTimeMs || 0,
+        framesProcessed: framesProcessed || 0,
+        activeAmbulanceLane: activeAmbulanceLane || null
+    };
+
+    // Process multi-lane array
+    mlLaneData = lanes.map(lane => {
+        let density = 'LOW';
+        if (lane.vehicleCount >= 30 && lane.vehicleCount <= 60) density = 'MEDIUM';
+        if (lane.vehicleCount > 60) density = 'HIGH';
+
+        return {
+            id: lane.laneId,
+            count: lane.vehicleCount,
+            density,
+            emergency: ambulanceDetected && activeAmbulanceLane === lane.laneId
+        };
     });
 };
 
 const getMLLaneData = () => mlLaneData;
+const getMLMetrics = () => mlMetrics;
 
 const applyManualOverride = (lanesData, overrideLaneId) => {
     // Force the overridden lane to green, others to red
@@ -79,5 +95,6 @@ module.exports = {
     applyEmergencyLogic,
     applyCongestionLogic,
     processMLInput,
-    getMLLaneData
+    getMLLaneData,
+    getMLMetrics
 };

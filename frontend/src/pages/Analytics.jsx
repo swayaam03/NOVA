@@ -19,7 +19,14 @@ const Analytics = () => {
     const navigate = useNavigate();
 
     // State arrays
-    const [overview, setOverview] = useState({ totalOverrides: 0, totalEmergencies: 0, avgEmergencyDuration: 0, peakLane: "N/A" });
+    const [overview, setOverview] = useState({
+        totalOverrides: 0,
+        totalEmergencies: 0,
+        avgEmergencyDuration: 0,
+        peakLane: "N/A",
+        avgInferenceTime: 0,
+        totalFramesProcessed: 0
+    });
     const [laneDist, setLaneDist] = useState([]);
     const [roleDist, setRoleDist] = useState([]);
     const [trendData, setTrendData] = useState([]);
@@ -79,12 +86,14 @@ const Analytics = () => {
                 </div>
 
                 <div className="flex-1 flex flex-col gap-6">
-                    {/* TOP: 4 STAT CARDS */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {/* TOP: 6 STAT CARDS */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
                         <StatCard title="Total Overrides" value={overview.totalOverrides} icon="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         <StatCard title="Total Emergencies" value={overview.totalEmergencies} icon="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         <StatCard title="Avg Emer. Duration" value={`${overview.avgEmergencyDuration}s`} icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         <StatCard title="Peak Congestion Lane" value={`Lane ${overview.peakLane}`} icon="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        <StatCard title="Avg ML Inference" value={`${overview.avgInferenceTime} ms`} icon="M13 10V3L4 14h7v7l9-11h-7z" />
+                        <StatCard title="Frames Processed" value={overview.totalFramesProcessed} icon="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                     </div>
 
                     {/* MIDDLE: 2 CHARTS */}

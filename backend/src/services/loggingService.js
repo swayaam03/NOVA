@@ -27,13 +27,15 @@ const logManualOverride = async (overrideData) => {
     }
 };
 
-const saveTrafficSnapshot = async (lanes, activeLane, systemStatus, mode) => {
+const saveTrafficSnapshot = async (lanes, activeLane, systemStatus, mode, mlData = {}) => {
     try {
         const snapshot = new TrafficSnapshot({
             lanes,
             activeLane,
             systemStatus,
-            mode
+            mode,
+            mlInferenceTime: mlData.inferenceTimeMs || 0,
+            framesProcessed: mlData.framesProcessed || 0
         });
         await snapshot.save();
         console.log(`[DB Log] Saved traffic snapshot. Active Lane: ${activeLane}`);

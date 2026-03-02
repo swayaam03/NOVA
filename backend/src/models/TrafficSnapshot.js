@@ -27,6 +27,14 @@ const TrafficSnapshotSchema = new mongoose.Schema({
     timestamp: {
         type: Date,
         default: Date.now
+    },
+    mlInferenceTime: {
+        type: Number,
+        default: 0
+    },
+    framesProcessed: {
+        type: Number,
+        default: 0
     }
 });
 

@@ -35,11 +35,30 @@ exports.getOverview = async (req, res) => {
 
         const peakLane = laneDist.length > 0 ? laneDist[0]._id : "N/A";
 
+        // Metric 5: Average ML Inference time, Frame Processed (Sum)
+        const mlMetricsAgg = await TrafficSnapshot.aggregate([
+            {
+                $group: {
+                    _id: null,
+                    avgInferenceTime: { $avg: { $cond: [{ $gt: ["$mlInferenceTime", 0] }, "$mlInferenceTime", null] } },
+                    totalFramesProcessed: { $sum: "$framesProcessed" }
+                }
+            }
+        ]);
+
+        const avgInferenceTime = mlMetricsAgg.length > 0 && mlMetricsAgg[0].avgInferenceTime
+            ? Math.round(mlMetricsAgg[0].avgInferenceTime)
+            : 0;
+
+        const totalFramesProcessed = mlMetricsAgg.length > 0 ? mlMetricsAgg[0].totalFramesProcessed : 0;
+
         res.json({
             totalOverrides,
             totalEmergencies,
             avgEmergencyDuration,
-            peakLane
+            peakLane,
+            avgInferenceTime,
+            totalFramesProcessed
         });
 
     } catch (err) {

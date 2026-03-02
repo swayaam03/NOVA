@@ -1,6 +1,7 @@
 import os
 import cv2
 import shutil
+import time
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from ultralytics import YOLO
 
@@ -13,6 +14,24 @@ model = YOLO(MODEL_PATH)
 # COCO dataset classes for vehicles:
 # 2: car, 3: motorcycle, 5: bus, 7: truck
 VEHICLE_CLASSES = [2, 3, 5, 7]
+
+def analyze_ambulance_features(frame, box, filename: str):
+    """
+    Placeholder for secondary classifier (future custom model hook).
+    Analyzes a detected vehicle for emergency features (e.g., red/blue flashing lights).
+    """
+    confidence = 0.0
+    is_ambulance = False
+    
+    # Fallback/Test Hack: If testing with an "ambulance" labeled file, mock high confidence
+    if "ambulance" in filename.lower():
+        is_ambulance = True
+        confidence = 0.95
+        
+    # Example logic for future implementation:
+    # If dominant color of ROI is red/white and has light structure...
+    
+    return is_ambulance, confidence
 
 @app.post("/analyze-video")
 async def analyze_video(file: UploadFile = File(...)):
@@ -34,12 +53,21 @@ async def analyze_video(file: UploadFile = File(...)):
         if fps == 0 or fps is None or fps != fps:
             fps = 30.0 # fallback
 
+        frame_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+        zone_width = frame_width / 4.0 if frame_width > 0 else 1.0
+
         # Extract 1 frame every 4 seconds
         frame_interval = int(fps * 4)
         
         frames_processed = 0
-        total_vehicles = 0
-        ambulance_detected = False
+        total_inference_time_ms = 0.0
+        
+        # Track counts per lane across all processed frames to average them later
+        lane_counts_sum = {1: 0, 2: 0, 3: 0, 4: 0}
+        
+        ambulance_detected_global = False
+        highest_ambulance_confidence = 0.0
+        active_ambulance_lane = None
 
         frame_count = 0
         while cap.isOpened():
@@ -49,35 +77,67 @@ async def analyze_video(file: UploadFile = File(...)):
             
             # Process one frame every 4 seconds
             if frame_count % frame_interval == 0:
+                start_time = time.time()
+                
                 # Run YOLO inference
-                # We filter detections to only our vehicle classes to save processing time
                 results = model(frame, classes=VEHICLE_CLASSES, verbose=False)
                 
-                # Count the number of boxes (vehicles)
-                vehicles_in_frame = len(results[0].boxes)
-                total_vehicles += vehicles_in_frame
+                inference_duration_ms = (time.time() - start_time) * 1000
+                total_inference_time_ms += inference_duration_ms
                 frames_processed += 1
                 
-                # Mocking ambulance detection logic 
-                # (Since COCO yolov8n doesn't have an explicit ambulance class)
-                # If we detected a truck/bus (class 5 or 7) and we want to simulate ambulance finding:
-                # We'll keep it simple: if filename contains "ambulance", we flag it, just for testing/demo.
-                # In production, a custom-trained model with an 'ambulance' class would be used.
-                if "ambulance" in file.filename.lower():
-                    ambulance_detected = True
+                # Reset counts for the current frame
+                current_frame_lanes = {1: 0, 2: 0, 3: 0, 4: 0}
+                
+                # Analyze detections
+                for box in results[0].boxes:
+                    # Multi-Lane Zone Mapping
+                    x1, y1, x2, y2 = box.xyxy[0].tolist()
+                    center_x = (x1 + x2) / 2.0
+                    
+                    lane_id = int(center_x // zone_width) + 1
+                    lane_id = max(1, min(4, lane_id)) # Clamp to 1-4
+                    
+                    current_frame_lanes[lane_id] += 1
+                    
+                    # Secondary Classifier Hook for Ambulance
+                    cls_id = int(box.cls[0].item())
+                    # Assuming truck (7) or bus (5) might be an ambulance in COCO, or we check all vehicles
+                    is_amb, conf = analyze_ambulance_features(frame, box, file.filename)
+                    if is_amb and conf > highest_ambulance_confidence:
+                        ambulance_detected_global = True
+                        highest_ambulance_confidence = conf
+                        active_ambulance_lane = lane_id
+                        print(f"Ambulance Detected! Confidence: {conf:.2f} in Lane {lane_id}")
+                
+                # Aggregate to global
+                for i in range(1, 5):
+                    lane_counts_sum[i] += current_frame_lanes[i]
 
             frame_count += 1
             
         cap.release()
         
-        # Calculate average vehicles per processed frame
-        avg_vehicles = total_vehicles // frames_processed if frames_processed > 0 else 0
+        # Calculate averages
+        avg_lanes = []
+        for i in range(1, 5):
+            avg_count = lane_counts_sum[i] // frames_processed if frames_processed > 0 else 0
+            avg_lanes.append({
+                "laneId": i,
+                "vehicleCount": avg_count
+            })
+            
+        avg_infer_time = total_inference_time_ms / frames_processed if frames_processed > 0 else 0.0
         
         return {
-            "vehicleCount": avg_vehicles,
-            "ambulanceDetected": ambulance_detected,
-            "framesProcessed": frames_processed
+            "lanes": avg_lanes,
+            "ambulanceDetected": ambulance_detected_global,
+            "ambulanceConfidence": round(highest_ambulance_confidence, 2),
+            "activeAmbulanceLane": active_ambulance_lane,
+            "framesProcessed": frames_processed,
+            "inferenceTimeMs": round(avg_infer_time, 2)
         }
+
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
