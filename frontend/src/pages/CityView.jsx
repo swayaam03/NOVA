@@ -3,10 +3,22 @@ import { useNavigate } from 'react-router-dom';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import socket from '../services/socket';
+import { useAuth } from '../context/AuthContext';
 
 const CityView = () => {
     const mountRef = useRef(null);
     const navigate = useNavigate();
+    const { role, token } = useAuth(); // GET ROLE
+
+    // Ambulance State
+    const [manualRoute, setManualRoute] = useState([]);
+    const [isAmbulanceMoving, setIsAmbulanceMoving] = useState(false);
+    const [followCamera, setFollowCamera] = useState(false);
+    const [startNode, setStartNode] = useState('A');
+    const [endNode, setEndNode] = useState('P');
+
+    // Track interpolation index in the route
+    const ambulancePathIndexRef = useRef(0);
 
     // To store references to dynamically updated objects
     const sceneRefs = useRef({
@@ -14,6 +26,9 @@ const CityView = () => {
         roads: {}, // { 'A-B': mesh }
         ambulance: null,
         ambulanceTarget: new THREE.Vector3(0, 0, 0),
+        activeRouteMeshes: [],
+        cameraFollowTarget: null,
+        controlsTarget: new THREE.Vector3(0, 0, 0)
     });
 
     useEffect(() => {
@@ -62,6 +77,9 @@ const CityView = () => {
         const nodes = {};
         const connections = [];
         const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+        // Expose nodes to component scope for interpolation lookups
+        sceneRefs.current.nodesData = nodes;
 
         for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {
@@ -172,15 +190,19 @@ const CityView = () => {
             sceneRefs.current.intersections[nodeId] = { signalMeshes: [] }; // Array of {red, yellow, green} materials
 
             // 4 Signal Groups (1 struct per direction heading INTO intersection controlling 2 lanes)
-            const cornerOffset = (ROAD_WIDTH / 2) + 0.5; // Sit just outside the intersection box
+            const offset = (ROAD_WIDTH / 2) + 2; // Precise user-defined offset
+
+            // True Far-Left Corners for Left-Hand Drive
+            // Traffic drives on the left half of the road. Pole sits on the far-left corner relative to the approaching traffic.
+            // RotY faces parallel to the stop line instead of targeting oncoming traffic
             const poleOffsets = [
-                { px: cornerOffset, pz: -cornerOffset, rotY: 0 }, // North Approach
-                { px: -cornerOffset, pz: cornerOffset, rotY: Math.PI }, // South Approach
-                { px: cornerOffset, pz: cornerOffset, rotY: Math.PI / 2 }, // East Approach
-                { px: -cornerOffset, pz: -cornerOffset, rotY: -Math.PI / 2 } // West Approach
+                { dir: 'S', px: -offset, pz: -offset, rotY: -Math.PI / 2 }, // South Approach (from +Z heading -Z)
+                { dir: 'N', px: offset, pz: offset, rotY: Math.PI / 2 },    // North Approach (from -Z heading +Z)
+                { dir: 'E', px: -offset, pz: offset, rotY: 0 },             // East Approach (from +X heading -X)
+                { dir: 'W', px: offset, pz: -offset, rotY: -Math.PI }       // West Approach (from -X heading +X)
             ];
 
-            poleOffsets.forEach(({ px, pz, rotY }) => {
+            poleOffsets.forEach(({ dir, px, pz, rotY }) => {
                 const group = new THREE.Group();
                 group.position.set(x + px, 0, z + pz);
                 group.rotation.y = rotY;
@@ -190,16 +212,12 @@ const CityView = () => {
                 pole.position.y = 2.5;
                 group.add(pole);
 
-                // Horizontal Arm (extending over both lanes inward)
-                const arm = new THREE.Mesh(armGeo, poleMat);
-                arm.position.set(-LANE_WIDTH, 4.8, 0); // Reach over lanes
-                arm.rotation.z = Math.PI / 2;
-                group.add(arm);
-
-                // Housing Box
+                // Housing Box (Attached directly to the top/side of the pole)
                 const box = new THREE.Mesh(boxGeo, boxMat);
-                const boxXOffset = -(LANE_WIDTH * 1.5); // Suspend above the middle of the 2 inbound lanes
-                box.position.set(boxXOffset, 4.8, 0);
+                // Center the box natively on the pole's X and Z axis, pushing it slightly up
+                const boxXOffset = 0;
+                const boxY = 3.5;
+                box.position.set(boxXOffset, boxY, 0);
                 group.add(box);
 
                 // 3 Lamps (Red, Yellow, Green vertically stacked)
@@ -208,15 +226,16 @@ const CityView = () => {
                 const gMat = new THREE.MeshStandardMaterial({ color: '#115511', emissive: '#34c759', emissiveIntensity: 0, roughness: 0.4 });
 
                 const rLight = new THREE.Mesh(lampGeo, rMat);
-                rLight.position.set(boxXOffset, 5.6, 0.55); // Front of box
+                rLight.position.set(boxXOffset, boxY + 0.8, 0.55); // Front of box, top
                 group.add(rLight);
 
                 const yLight = new THREE.Mesh(lampGeo, yMat);
-                yLight.position.set(boxXOffset, 4.8, 0.55);
+                yLight.position.set(boxXOffset, boxY, 0.55); // Middle
                 group.add(yLight);
 
                 const gLight = new THREE.Mesh(lampGeo, gMat);
-                gLight.position.set(boxXOffset, 4.0, 0.55);
+                gLight.position.set(boxXOffset, boxY - 0.8, 0.55); // Bottom
+                group.add(gLight);
                 group.add(gLight);
 
                 cityGroup.add(group);
@@ -225,12 +244,12 @@ const CityView = () => {
                 const stopLineGeo = new THREE.PlaneGeometry(ROAD_WIDTH / 2, 0.6); // Covers ONLY the 2 inbound lanes
                 const stopLine = new THREE.Mesh(stopLineGeo, stopLineMat);
 
-                // Position stopline exactly at the intersection threshold `-ROAD_WIDTH/2`
-                const stopThreshold = (ROAD_WIDTH / 2) + 0.3; // Slight gap before box
-                if (rotY === 0) { stopLine.position.set(x + (ROAD_WIDTH / 4), 0.08, z - stopThreshold); stopLine.rotation.x = -Math.PI / 2; }
-                if (rotY === Math.PI) { stopLine.position.set(x - (ROAD_WIDTH / 4), 0.08, z + stopThreshold); stopLine.rotation.x = -Math.PI / 2; }
-                if (rotY === Math.PI / 2) { stopLine.position.set(x + stopThreshold, 0.08, z + (ROAD_WIDTH / 4)); stopLine.rotation.x = -Math.PI / 2; stopLine.rotation.z = Math.PI / 2; }
-                if (rotY === -Math.PI / 2) { stopLine.position.set(x - stopThreshold, 0.08, z - (ROAD_WIDTH / 4)); stopLine.rotation.x = -Math.PI / 2; stopLine.rotation.z = Math.PI / 2; }
+                // Position stopline exactly at the intersection threshold `-ROAD_WIDTH/2` on the LEFT half of the road
+                const stopThreshold = (ROAD_WIDTH / 2) + 0.3; // Slight gap before intersection box
+                if (dir === 'S') { stopLine.position.set(x - (ROAD_WIDTH / 4), 0.08, z + stopThreshold); stopLine.rotation.x = -Math.PI / 2; }
+                if (dir === 'N') { stopLine.position.set(x + (ROAD_WIDTH / 4), 0.08, z - stopThreshold); stopLine.rotation.x = -Math.PI / 2; }
+                if (dir === 'E') { stopLine.position.set(x + stopThreshold, 0.08, z + (ROAD_WIDTH / 4)); stopLine.rotation.x = -Math.PI / 2; stopLine.rotation.z = Math.PI / 2; }
+                if (dir === 'W') { stopLine.position.set(x - stopThreshold, 0.08, z - (ROAD_WIDTH / 4)); stopLine.rotation.x = -Math.PI / 2; stopLine.rotation.z = Math.PI / 2; }
 
                 cityGroup.add(stopLine);
 
@@ -276,12 +295,23 @@ const CityView = () => {
         const ambGroup = new THREE.Group();
         const ambBody = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 4), new THREE.MeshStandardMaterial({ color: '#ffffff' }));
         ambBody.position.y = 1;
+
+        // Red Stripe
+        const ambStripeGeo = new THREE.BoxGeometry(2.05, 0.4, 4.05);
+        const ambStripeMat = new THREE.MeshStandardMaterial({ color: '#ee1111', roughness: 0.6 });
+        const ambStripe = new THREE.Mesh(ambStripeGeo, ambStripeMat);
+        ambStripe.position.y = 0.8;
+        ambGroup.add(ambStripe); // Attach stripe
+
         ambGroup.add(ambBody);
 
         const ambLightMat = new THREE.MeshStandardMaterial({ color: '#ff0000', emissive: '#ff0000', emissiveIntensity: 2 });
         const ambLight = new THREE.Mesh(new THREE.BoxGeometry(1, 0.4, 0.8), ambLightMat);
         ambLight.position.y = 2.2;
         ambGroup.add(ambLight);
+
+        // Dummy object for smooth rotation tracking
+        sceneRefs.current.ambDummy = new THREE.Object3D();
 
         // Hide initially until active position is known
         ambGroup.visible = false;
@@ -306,11 +336,13 @@ const CityView = () => {
                 if (signalMats && ix.lanes) {
 
                     // Condensing 8 back-end lanes visually to the 4 Directional Poles
+                    // Poles order: North(rot 0), South(rot PI), East(rot PI/2), West(rot -PI/2)
+                    // We must map the matching incoming lanes
                     const visualMapping = [
-                        ix.lanes[0], // North
-                        ix.lanes[2], // South
-                        ix.lanes[4], // East
-                        ix.lanes[6]  // West
+                        ix.lanes[0], // North Approaching
+                        ix.lanes[2], // South Approaching
+                        ix.lanes[4], // East Approaching
+                        ix.lanes[6]  // West Approaching
                     ];
 
                     visualMapping.forEach((laneState, idx) => {
@@ -330,11 +362,15 @@ const CityView = () => {
                 }
             });
 
-            // 2. Ambulance Position & Corridor
+            // If we are NOT manually moving the ambulance (e.g., viewing as admin/police),
+            // OR if corridorState.ambulancePosition is provided (from backend), update target.
+            // BUT since backend no longer auto-updates position, we only rely on socket for initial glow/visibility,
+            // while position interpolation is handled directly in animate loop for the 'ambulance' role.
             if (corridorState && corridorState.corridorActive) {
                 const { route, ambulancePosition } = corridorState;
 
-                if (ambulancePosition && nodes[ambulancePosition]) {
+                // Sync remote viewers or initialize first position
+                if (ambulancePosition && nodes[ambulancePosition] && !isAmbulanceMoving) {
                     const targetNode = nodes[ambulancePosition];
                     const targetVec = new THREE.Vector3(targetNode.x, 0, targetNode.z);
 
@@ -346,11 +382,14 @@ const CityView = () => {
                 }
 
                 // Highlight Route
-                // First reset all roads
-                Object.values(sceneRefs.current.roads).forEach(road => {
-                    road.material.emissive.setHex(0x000000);
-                    road.material.color.set('#e8e8e8');
-                });
+                // First reset all previous roads
+                if (sceneRefs.current.activeRouteMeshes) {
+                    sceneRefs.current.activeRouteMeshes.forEach(road => {
+                        road.material.emissive.setHex(0x000000);
+                        road.material.color.set('#e8e8e8');
+                    });
+                }
+                sceneRefs.current.activeRouteMeshes = [];
 
                 // Then highlight active route segments
                 if (route && route.length > 1) {
@@ -360,7 +399,8 @@ const CityView = () => {
                         if (roadMesh) {
                             roadMesh.material.color.set('#bbf7d0');
                             roadMesh.material.emissive.set('#22c55e');
-                            roadMesh.material.emissiveIntensity = 0.5;
+                            roadMesh.material.emissiveIntensity = 0.5; // Base glow 
+                            sceneRefs.current.activeRouteMeshes.push(roadMesh);
                         }
                     }
                 }
@@ -385,19 +425,93 @@ const CityView = () => {
 
             controls.update();
 
-            // Interpolate Ambulance Position
-            if (ambGroup.visible) {
-                ambGroup.position.lerp(sceneRefs.current.ambulanceTarget, delta * 3);
+            // --- CUSTOM AMBULANCE INTERPOLATION (FRONTEND ONLY) ---
+            if (isAmbulanceMoving && manualRoute.length > 0 && sceneRefs.current.nodesData) {
+                const pIndex = ambulancePathIndexRef.current;
 
-                // Point ambulance towards target
+                // Ensure we haven't reached the end yet
+                if (pIndex < manualRoute.length - 1) {
+                    const nextNodeId = manualRoute[pIndex + 1];
+                    const nextNode = sceneRefs.current.nodesData[nextNodeId];
+                    if (nextNode) {
+                        const targetVec = new THREE.Vector3(nextNode.x, 0, nextNode.z);
+                        sceneRefs.current.ambulanceTarget.copy(targetVec);
+
+                        // Check if we arrived at the next node
+                        if (ambGroup.position.distanceTo(targetVec) < 0.5) {
+                            ambulancePathIndexRef.current += 1; // Increment node
+
+                            // Emit new position to backend for dynamic signal switching
+                            const newCurrNode = manualRoute[ambulancePathIndexRef.current];
+                            const newNextNode = manualRoute[ambulancePathIndexRef.current + 1] || null;
+                            if (newNextNode) {
+                                fetch('http://localhost:5000/api/ambulance/update-position', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                                    body: JSON.stringify({ currentNode: newCurrNode, nextNode: newNextNode })
+                                }).catch(err => console.error("Error updating position", err));
+                            }
+                        }
+                    }
+                } else if (pIndex >= manualRoute.length - 1) {
+                    // Reached final destination
+                    setIsAmbulanceMoving(false);
+                    fetch('http://localhost:5000/api/ambulance/complete-route', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }).catch(err => console.error("Error completing", err));
+                }
+            }
+
+            // Smooth position lerp
+            if (ambGroup.visible) {
+                ambGroup.position.lerp(sceneRefs.current.ambulanceTarget, delta * 3.5);
+
+                // Smooth rotation slerp toward target
                 if (ambGroup.position.distanceTo(sceneRefs.current.ambulanceTarget) > 0.1) {
+                    const dummy = sceneRefs.current.ambDummy;
+                    dummy.position.copy(ambGroup.position);
+
                     const lookAtTarget = new THREE.Vector3().copy(sceneRefs.current.ambulanceTarget);
                     lookAtTarget.y = ambGroup.position.y;
-                    ambGroup.lookAt(lookAtTarget);
+                    dummy.lookAt(lookAtTarget);
+
+                    // Slerp quaternion for butter-smooth cornering
+                    ambGroup.quaternion.slerp(dummy.quaternion, delta * 6);
                 }
 
-                // Pulse ambulance light
-                ambLight.material.emissiveIntensity = 1 + Math.sin(Date.now() * 0.01) * 1;
+                // Rapid pulse ambulance light
+                ambLight.material.emissiveIntensity = 1.5 + Math.sin(Date.now() * 0.015) * 1.5;
+            }
+
+            // --- CAMERA FOLLOW LOGIC ---
+            if (followCamera && ambGroup.visible) {
+                // Calculate position behind and above ambulance
+                const offset = new THREE.Vector3(0, 30, -40);
+
+                // Apply ambulance rotation to offset so camera stays "behind"
+                offset.applyQuaternion(ambGroup.quaternion);
+
+                const targetCameraPos = ambGroup.position.clone().add(offset);
+
+                // Lerp camera position
+                camera.position.lerp(targetCameraPos, delta * 5);
+
+                // Lerp controls target to ambulance
+                sceneRefs.current.controlsTarget.lerp(ambGroup.position, delta * 5);
+                controls.target.copy(sceneRefs.current.controlsTarget);
+            } else if (!followCamera && sceneRefs.current.controlsTarget.length() > 0) {
+                // Reset controls to origin slowly when toggled off
+                sceneRefs.current.controlsTarget.lerp(new THREE.Vector3(0, 0, 0), delta * 2);
+                controls.target.copy(sceneRefs.current.controlsTarget);
+            }
+
+            // Pulse Green Corridor roads
+            if (sceneRefs.current.activeRouteMeshes && sceneRefs.current.activeRouteMeshes.length > 0) {
+                const pulse = 0.5 + Math.sin(Date.now() * 0.005) * 0.3; // Soft breathable pulse
+                sceneRefs.current.activeRouteMeshes.forEach(mesh => {
+                    if (mesh && mesh.material) mesh.material.emissiveIntensity = pulse;
+                });
             }
 
             renderer.render(scene, camera);
@@ -437,6 +551,103 @@ const CityView = () => {
                     <span className="font-black text-gray-900 tracking-tight">NOVA</span>
                 </div>
             </div>
+
+            {/* Ambulance Controls Overlay */}
+            {role === 'ambulance' && (
+                <div className="absolute top-24 left-6 z-10 bg-white/90 backdrop-blur-md p-5 rounded-2xl shadow-xl border border-gray-200 w-80">
+                    <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                            <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3z" />
+                        </svg>
+                        Ambulance Command
+                    </h3>
+
+                    <div className="space-y-4">
+                        <div className="flex items-center gap-2">
+                            <select value={startNode} onChange={(e) => setStartNode(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                                {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").slice(0, 16).map(n => <option key={`start-${n}`} value={n}>Start: {n}</option>)}
+                            </select>
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                            <select value={endNode} onChange={(e) => setEndNode(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                                {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").slice(0, 16).map(n => <option key={`end-${n}`} value={n}>End: {n}</option>)}
+                            </select>
+                        </div>
+
+                        <div className="flex gap-2">
+                            <button
+                                onClick={async () => {
+                                    try {
+                                        const res = await fetch('http://localhost:5000/api/ambulance/get-route', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                                            body: JSON.stringify({ startNode, endNode })
+                                        });
+                                        const data = await res.json();
+                                        if (data.route) setManualRoute(data.route);
+                                    } catch (err) { console.error(err); }
+                                }}
+                                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 rounded-lg text-sm font-semibold transition-colors"
+                            >
+                                Get Route
+                            </button>
+                            <button
+                                onClick={async () => {
+                                    if (manualRoute.length < 2) return alert("Get route first");
+                                    setFollowCamera(true);
+                                    setIsAmbulanceMoving(true);
+                                    ambulancePathIndexRef.current = 0;
+
+                                    // Start the global corridor so others see the green lights
+                                    try {
+                                        await fetch('http://localhost:5000/api/ambulance/start-route', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                                            body: JSON.stringify({ startNode, endNode })
+                                        });
+
+                                        // Immediately broadcast first transition to light up first intersection appropriately
+                                        if (manualRoute.length > 1) {
+                                            await fetch('http://localhost:5000/api/ambulance/update-position', {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                                                body: JSON.stringify({ currentNode: manualRoute[0], nextNode: manualRoute[1] })
+                                            });
+                                        }
+                                    } catch (err) { console.error(err); }
+                                }}
+                                disabled={isAmbulanceMoving}
+                                className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-colors ${isAmbulanceMoving ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-green-500 hover:bg-green-600 text-white'}`}
+                            >
+                                Start
+                            </button>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" checked={followCamera} onChange={(e) => setFollowCamera(e.target.checked)} className="form-checkbox text-red-500 rounded h-4 w-4" />
+                                <span className="text-sm font-medium text-gray-700">Follow Camera</span>
+                            </label>
+
+                            <button
+                                onClick={async () => {
+                                    setIsAmbulanceMoving(false);
+                                    setFollowCamera(false);
+                                    try {
+                                        await fetch('http://localhost:5000/api/ambulance/complete-route', {
+                                            method: 'POST',
+                                            headers: { 'Authorization': `Bearer ${token}` }
+                                        });
+                                    } catch (err) { console.error(err); }
+                                }}
+                                className="text-red-500 hover:text-red-700 text-sm font-bold bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-md transition-colors"
+                            >
+                                Stop Route
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <div className="absolute bottom-6 left-6 z-10 bg-white/90 backdrop-blur-md p-4 rounded-xl shadow-lg border border-gray-200 pointer-events-none text-xs text-gray-500 font-medium space-y-2">
                 <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-[#00ff00]"></div> Active Signal</div>

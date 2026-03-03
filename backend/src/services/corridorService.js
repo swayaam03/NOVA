@@ -8,8 +8,7 @@ let corridorState = {
     ambulancePosition: null,
     nextIntersection: null,
     triggeredBy: null,
-    startTime: null,
-    intervalId: null
+    startTime: null
 };
 
 const getCorridorState = () => corridorState;
@@ -31,8 +30,7 @@ const startCorridor = async (route, triggeredBy) => {
         ambulancePosition: route[0],
         nextIntersection: route[1],
         triggeredBy: triggeredBy,
-        startTime: Date.now(),
-        intervalId: null
+        startTime: Date.now()
     };
 
     // Override ModeManager
@@ -48,34 +46,20 @@ const startCorridor = async (route, triggeredBy) => {
     });
 
     // Simulate Ambulance Movement every 10 seconds for now
-    corridorState.intervalId = setInterval(() => {
-        advanceAmbulance();
-    }, 10000);
+    // Moved to frontend interpolation
 };
 
-const advanceAmbulance = async () => {
+const updateAmbulancePosition = (currentNode, nextNode) => {
     if (!corridorState.corridorActive) return;
 
-    const route = corridorState.route;
-    const currentIndex = route.indexOf(corridorState.ambulancePosition);
+    corridorState.ambulancePosition = currentNode;
+    corridorState.nextIntersection = nextNode || null;
 
-    console.log(`[GREEN CORRIDOR] Ambulance moving from ${corridorState.ambulancePosition} to ${corridorState.nextIntersection}`);
-
-    if (currentIndex >= route.length - 2) {
-        // Reached the end!
-        corridorState.ambulancePosition = route[route.length - 1];
-        corridorState.nextIntersection = null;
-        await clearCorridor();
-    } else {
-        // Still moving
-        corridorState.ambulancePosition = route[currentIndex + 1];
-        corridorState.nextIntersection = route[currentIndex + 2];
-    }
+    console.log(`[GREEN CORRIDOR] Position Updated: Current=${currentNode}, Next=${nextNode}`);
 };
 
 const clearCorridor = async () => {
     console.log(`[GREEN CORRIDOR] Ambulance reached destination. Clearing corridor.`);
-    clearInterval(corridorState.intervalId);
 
     const endTime = Date.now();
     const durationSeconds = Math.round((endTime - corridorState.startTime) / 1000);
@@ -93,8 +77,7 @@ const clearCorridor = async () => {
         ambulancePosition: null,
         nextIntersection: null,
         triggeredBy: null,
-        startTime: null,
-        intervalId: null
+        startTime: null
     };
 
     // Restore Mode to AI
@@ -104,5 +87,6 @@ const clearCorridor = async () => {
 module.exports = {
     getCorridorState,
     startCorridor,
+    updateAmbulancePosition,
     clearCorridor
 };
