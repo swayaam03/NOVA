@@ -97,17 +97,50 @@ const updateCitySignals = (corridorState) => {
             return; // Skip AI ambient logic for this active node
         }
 
-        // Ambient random cycle (for visualization) for all other intersections
-        if (Math.random() > 0.6) {
-            const states = ['red', 'green', 'yellow'];
-            const mainState = states[Math.floor(Math.random() * states.length)];
-            ix.currentSignalState = mainState;
+        // Ambient timer-based cycle (20 seconds total: 4 phases of 5s each (4s green, 1s yellow))
+        const time = Date.now();
+        const cycleLength = 20000;
+        const phaseTime = time % cycleLength;
 
-            // Independent lane variations
-            ix.lanes.forEach((l) => {
-                if (Math.random() > 0.4) l.signal = mainState;
-                else l.signal = 'red';
-            });
+        let nState = 'red';
+        let sState = 'red';
+        let eState = 'red';
+        let wState = 'red';
+
+        if (phaseTime < 4000) {
+            nState = 'green';
+        } else if (phaseTime < 5000) {
+            nState = 'yellow';
+        } else if (phaseTime < 9000) {
+            sState = 'green';
+        } else if (phaseTime < 10000) {
+            sState = 'yellow';
+        } else if (phaseTime < 14000) {
+            eState = 'green';
+        } else if (phaseTime < 15000) {
+            eState = 'yellow';
+        } else if (phaseTime < 19000) {
+            wState = 'green';
+        } else {
+            wState = 'yellow';
+        }
+
+        ix.lanes[0].signal = nState; // N
+        ix.lanes[1].signal = nState; // N
+        ix.lanes[2].signal = sState; // S
+        ix.lanes[3].signal = sState; // S
+
+        ix.lanes[4].signal = eState; // E
+        ix.lanes[5].signal = eState; // E
+        ix.lanes[6].signal = wState; // W
+        ix.lanes[7].signal = wState; // W
+
+        if (nState === 'green' || sState === 'green' || eState === 'green' || wState === 'green') {
+            ix.currentSignalState = 'green';
+        } else if (nState === 'yellow' || sState === 'yellow' || eState === 'yellow' || wState === 'yellow') {
+            ix.currentSignalState = 'yellow';
+        } else {
+            ix.currentSignalState = 'red';
         }
     });
 };

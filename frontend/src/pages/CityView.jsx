@@ -28,7 +28,13 @@ const CityView = () => {
         ambulanceTarget: new THREE.Vector3(0, 0, 0),
         activeRouteMeshes: [],
         cameraFollowTarget: null,
-        controlsTarget: new THREE.Vector3(0, 0, 0)
+        controlsTarget: new THREE.Vector3(0, 0, 0),
+        trafficCars: [], // Array to hold traffic meshes
+        ambProgress: 0, // 0 to 1 for lerpVectors
+        ambStartPos: new THREE.Vector3(),
+        ambEndPos: new THREE.Vector3(),
+        nodesData: null,
+        ambDummy: null
     });
 
     useEffect(() => {
@@ -38,7 +44,7 @@ const CityView = () => {
         // 1. Scene Setup
         const scene = new THREE.Scene();
         scene.background = new THREE.Color('#f5f5f5');
-        scene.fog = new THREE.Fog('#f5f5f5', 50, 150);
+        scene.fog = null; // DISABLED FOR DEBUGGING
 
         // 2. Camera
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -310,6 +316,8 @@ const CityView = () => {
         ambLight.position.y = 2.2;
         ambGroup.add(ambLight);
 
+        ambGroup.scale.set(1.5, 1.5, 1.5); // Slightly larger for visibility
+
         // Dummy object for smooth rotation tracking
         sceneRefs.current.ambDummy = new THREE.Object3D();
 
@@ -317,6 +325,202 @@ const CityView = () => {
         ambGroup.visible = false;
         scene.add(ambGroup);
         sceneRefs.current.ambulance = ambGroup;
+
+        // --- REALISTIC TRAFFIC LOGIC ---
+        const laneGraph = {};
+
+        const createLaneCurve = (p1, p2, offsetXY) => {
+            const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+            const leftNormal = new THREE.Vector3(-dir.z, 0, dir.x);
+            const start = p1.clone().addScaledVector(dir, ROAD_WIDTH / 2).addScaledVector(leftNormal, offsetXY);
+            const end = p2.clone().addScaledVector(dir, -ROAD_WIDTH / 2).addScaledVector(leftNormal, offsetXY);
+            return new THREE.LineCurve3(start, end);
+        };
+
+        connections.forEach(([n1, n2]) => {
+            const pos1 = new THREE.Vector3(nodes[n1].x, 0, nodes[n1].z);
+            const pos2 = new THREE.Vector3(nodes[n2].x, 0, nodes[n2].z);
+
+            laneGraph[`${n1}-${n2}`] = {
+                inner: createLaneCurve(pos1, pos2, -LANE_WIDTH / 2),
+                outer: createLaneCurve(pos1, pos2, -LANE_WIDTH * 1.5),
+                toNode: n2,
+                fromNode: n1
+            };
+
+            laneGraph[`${n2}-${n1}`] = {
+                inner: createLaneCurve(pos2, pos1, -LANE_WIDTH / 2),
+                outer: createLaneCurve(pos2, pos1, -LANE_WIDTH * 1.5),
+                toNode: n1,
+                fromNode: n2
+            };
+        });
+
+        const getTurnCurve = (inCurve, outCurve) => {
+            const start = inCurve.getPointAt(1);
+            const end = outCurve.getPointAt(0);
+            const mid = new THREE.Vector3();
+
+            const dirIn = new THREE.Vector3().subVectors(inCurve.getPointAt(1), inCurve.getPointAt(0.9)).normalize();
+            const dirOut = new THREE.Vector3().subVectors(outCurve.getPointAt(0.1), outCurve.getPointAt(0)).normalize();
+
+            if (Math.abs(dirIn.dot(dirOut)) > 0.9) {
+                mid.lerpVectors(start, end, 0.5);
+            } else {
+                if (Math.abs(dirIn.x) > 0.5) mid.set(end.x, 0, start.z);
+                else mid.set(start.x, 0, end.z);
+            }
+            return new THREE.CatmullRomCurve3([start, mid, end]);
+        };
+
+        class Car {
+            constructor(mesh, startEdgeKey, laneType) {
+                this.mesh = mesh;
+                this.currentEdge = startEdgeKey;
+                this.laneType = laneType;
+                this.curve = laneGraph[startEdgeKey][laneType];
+                this.curveLength = this.curve.getLength();
+                this.progress = Math.random() * this.curveLength;
+                this.speed = 10 + Math.random() * 5;
+                this.state = 'MOVING';
+                this.turnCurve = null;
+                this.nextNodeId = laneGraph[startEdgeKey].toNode;
+            }
+
+            update(delta, allCars, intersectionsData) {
+                if (!this.turnCurve && this.state === 'MOVING') {
+                    // Start checking for stop line a bit earlier
+                    const distToIntersection = this.curveLength - this.progress;
+                    if (distToIntersection < 2.5 && distToIntersection > 1.0) {
+                        const laneData = laneGraph[this.currentEdge];
+                        const dir = new THREE.Vector3().subVectors(
+                            new THREE.Vector3(nodes[laneData.toNode].x, 0, nodes[laneData.toNode].z),
+                            new THREE.Vector3(nodes[laneData.fromNode].x, 0, nodes[laneData.fromNode].z)
+                        ).normalize();
+
+                        // poleOffsets order:
+                        // 0: South Approach (moving North, dir.z < -0.5)
+                        // 1: North Approach (moving South, dir.z > 0.5)
+                        // 2: East Approach (moving West, dir.x < -0.5)
+                        // 3: West Approach (moving East, dir.x > 0.5)
+                        let signalIndex = 0;
+                        if (dir.z < -0.5) signalIndex = 0; // South Approach
+                        else if (dir.z > 0.5) signalIndex = 1; // North Approach
+                        else if (dir.x < -0.5) signalIndex = 2; // East Approach
+                        else if (dir.x > 0.5) signalIndex = 3; // West Approach
+
+                        const ixData = intersectionsData[this.nextNodeId];
+                        let isRed = false;
+                        if (ixData && ixData.signalMeshes && ixData.signalMeshes[signalIndex]) {
+                            isRed = ixData.signalMeshes[signalIndex].red.emissiveIntensity > 0;
+                        }
+                        if (isRed) this.state = 'WAITING';
+                    }
+                } else if (this.state === 'WAITING') {
+                    const laneData = laneGraph[this.currentEdge];
+                    const dir = new THREE.Vector3().subVectors(
+                        new THREE.Vector3(nodes[laneData.toNode].x, 0, nodes[laneData.toNode].z),
+                        new THREE.Vector3(nodes[laneData.fromNode].x, 0, nodes[laneData.fromNode].z)
+                    ).normalize();
+
+                    let signalIndex = 0;
+                    if (dir.z < -0.5) signalIndex = 0; // South Approach
+                    else if (dir.z > 0.5) signalIndex = 1; // North Approach
+                    else if (dir.x < -0.5) signalIndex = 2; // East Approach
+                    else if (dir.x > 0.5) signalIndex = 3; // West Approach
+
+                    const ixData = intersectionsData[this.nextNodeId];
+                    let isRed = false;
+                    if (ixData && ixData.signalMeshes && ixData.signalMeshes[signalIndex]) {
+                        isRed = ixData.signalMeshes[signalIndex].red.emissiveIntensity > 0;
+                    }
+                    if (!isRed) this.state = 'MOVING';
+                }
+
+                if (this.state === 'MOVING') {
+                    let clear = true;
+                    for (let other of allCars) {
+                        if (other !== this && other.currentEdge === this.currentEdge && other.laneType === this.laneType) {
+                            if (!this.turnCurve && !other.turnCurve) {
+                                const distBehind = other.progress - this.progress;
+                                // Wait further back so we don't overlap the car in front
+                                if (distBehind > 0 && distBehind < 3.5) {
+                                    clear = false;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (!clear) return;
+                }
+
+                if (this.state === 'MOVING') {
+                    this.progress += this.speed * delta;
+
+                    if (this.progress >= this.curveLength) {
+                        if (this.turnCurve) {
+                            // Validate before switching edges in case of data mismatch
+                            if (laneGraph[this.nextEdge]) {
+                                this.currentEdge = this.nextEdge;
+                                this.curve = laneGraph[this.currentEdge][this.laneType];
+                                this.curveLength = this.curve.getLength();
+                                this.nextNodeId = laneGraph[this.currentEdge].toNode;
+                            }
+                            this.progress = 0;
+                            this.turnCurve = null;
+                        } else {
+                            const possibleEdges = Object.keys(laneGraph).filter(k => k.startsWith(this.nextNodeId + '-'));
+                            const currentLaneData = laneGraph[this.currentEdge];
+                            const validEdges = possibleEdges.filter(k => laneGraph[k].toNode !== currentLaneData.fromNode);
+
+                            if (validEdges.length > 0) {
+                                this.nextEdge = validEdges[Math.floor(Math.random() * validEdges.length)];
+                                this.laneType = Math.random() > 0.5 ? 'inner' : 'outer';
+
+                                const nextLaneCurve = laneGraph[this.nextEdge][this.laneType];
+                                this.turnCurve = getTurnCurve(this.curve, nextLaneCurve);
+                                this.curveLength = this.turnCurve.getLength();
+                                this.progress = 0;
+                            } else {
+                                this.progress = 0;
+                            }
+                        }
+                    }
+
+                    const activeCurve = this.turnCurve || this.curve;
+                    if (this.curveLength > 0.1) {
+                        const t = Math.min(this.progress / this.curveLength, 1);
+                        const pos = activeCurve.getPointAt(t);
+                        this.mesh.position.copy(pos);
+
+                        const tLook = Math.min((this.progress + 1.0) / this.curveLength, 1);
+                        if (tLook > t) {
+                            const lookPos = activeCurve.getPointAt(tLook);
+                            lookPos.y = this.mesh.position.y;
+                            this.mesh.lookAt(lookPos);
+                        }
+                    }
+                }
+            }
+        }
+
+        const trafficGroup = new THREE.Group();
+        const trafficGeo = new THREE.BoxGeometry(2, 1.5, 4);
+        const colors = ['#0000ff', '#222222', '#10b981', '#f59e0b', '#3b82f6'];
+        const edgeKeys = Object.keys(laneGraph);
+
+        for (let i = 0; i < 40; i++) {
+            const trafficMesh = new THREE.Mesh(trafficGeo, new THREE.MeshStandardMaterial({ color: colors[i % colors.length] }));
+            trafficMesh.position.y = 0.75;
+            trafficGroup.add(trafficMesh);
+
+            const startEdge = edgeKeys[Math.floor(Math.random() * edgeKeys.length)];
+            const laneType = Math.random() > 0.5 ? 'inner' : 'outer';
+            const car = new Car(trafficMesh, startEdge, laneType);
+
+            sceneRefs.current.trafficCars.push(car);
+        }
+        scene.add(trafficGroup);
 
         // Window Resize Handler
         const handleResize = () => {
@@ -419,90 +623,108 @@ const CityView = () => {
         let animationFrameId;
         const clock = new THREE.Clock();
 
+        const updateAmbulance = (delta) => {
+            if (!isAmbulanceMoving || manualRoute.length === 0 || !sceneRefs.current.nodesData) return;
+
+            const pIndex = ambulancePathIndexRef.current;
+            const nodes = sceneRefs.current.nodesData;
+            const refs = sceneRefs.current;
+            const amb = refs.ambulance;
+
+            if (pIndex < manualRoute.length - 1) {
+                const currNodeId = manualRoute[pIndex];
+                const nextNodeId = manualRoute[pIndex + 1];
+
+                const currNode = nodes[currNodeId];
+                const nextNode = nodes[nextNodeId];
+
+                if (currNode && nextNode) {
+                    // Set up the segment start and end once for this segment
+                    if (refs.ambProgress === 0) {
+                        refs.ambStartPos.set(currNode.x, 0, currNode.z);
+                        refs.ambEndPos.set(nextNode.x, 0, nextNode.z);
+                        // Optional: snap immediately to start pos on the very first segment
+                        if (pIndex === 0 && amb.position.distanceTo(refs.ambStartPos) > 5) {
+                            amb.position.copy(refs.ambStartPos);
+                        }
+                    }
+
+                    // Move using linear interpolation bounded by distance
+                    const distance = refs.ambStartPos.distanceTo(refs.ambEndPos);
+                    const speed = 25; // Units per second
+                    refs.ambProgress += (delta * speed) / distance;
+
+                    // Update position using lerpVectors
+                    amb.position.lerpVectors(refs.ambStartPos, refs.ambEndPos, Math.min(refs.ambProgress, 1));
+
+                    // target orientation update
+                    refs.ambulanceTarget.copy(refs.ambEndPos);
+
+                    // Smooth rotation tracking
+                    if (refs.ambProgress > 0) {
+                        const dummy = refs.ambDummy;
+                        dummy.position.copy(amb.position);
+                        const lookAtTarget = refs.ambEndPos.clone();
+                        lookAtTarget.y = amb.position.y;
+                        dummy.lookAt(lookAtTarget);
+                        amb.quaternion.slerp(dummy.quaternion, delta * 8); // Crisp cornering
+                    }
+
+                    // Node Reached
+                    if (refs.ambProgress >= 1) {
+                        ambulancePathIndexRef.current += 1;
+                        refs.ambProgress = 0; // Reset for next segment
+
+                        // Emit new position
+                        const newNextNode = manualRoute[ambulancePathIndexRef.current + 1] || null;
+                        if (newNextNode) {
+                            fetch('http://localhost:5000/api/ambulance/update-position', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                                body: JSON.stringify({ currentNode: manualRoute[ambulancePathIndexRef.current], nextNode: newNextNode })
+                            }).catch(e => console.error(e));
+                        }
+                    }
+                }
+            } else if (pIndex >= manualRoute.length - 1) {
+                // Done
+                setIsAmbulanceMoving(false);
+                fetch('http://localhost:5000/api/ambulance/complete-route', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+            }
+
+            // Continuous Visual Updates
+            if (amb.visible) {
+                // Rapid pulse ambulance light
+                ambGroup.children.find(m => m.geometry && m.geometry.type === "BoxGeometry" && m.position.y === 2.2).material.emissiveIntensity = 1.5 + Math.sin(Date.now() * 0.015) * 1.5;
+            }
+        };
+
+        const updateTraffic = (delta) => {
+            const intersectionsData = sceneRefs.current.intersections;
+            sceneRefs.current.trafficCars.forEach(car => {
+                car.update(delta, sceneRefs.current.trafficCars, intersectionsData);
+            });
+        };
+
         const animate = () => {
             animationFrameId = requestAnimationFrame(animate);
-            const delta = clock.getDelta();
+            const delta = Math.min(clock.getDelta(), 0.1);
 
             controls.update();
 
-            // --- CUSTOM AMBULANCE INTERPOLATION (FRONTEND ONLY) ---
-            if (isAmbulanceMoving && manualRoute.length > 0 && sceneRefs.current.nodesData) {
-                const pIndex = ambulancePathIndexRef.current;
-
-                // Ensure we haven't reached the end yet
-                if (pIndex < manualRoute.length - 1) {
-                    const nextNodeId = manualRoute[pIndex + 1];
-                    const nextNode = sceneRefs.current.nodesData[nextNodeId];
-                    if (nextNode) {
-                        const targetVec = new THREE.Vector3(nextNode.x, 0, nextNode.z);
-                        sceneRefs.current.ambulanceTarget.copy(targetVec);
-
-                        // Check if we arrived at the next node
-                        if (ambGroup.position.distanceTo(targetVec) < 0.5) {
-                            ambulancePathIndexRef.current += 1; // Increment node
-
-                            // Emit new position to backend for dynamic signal switching
-                            const newCurrNode = manualRoute[ambulancePathIndexRef.current];
-                            const newNextNode = manualRoute[ambulancePathIndexRef.current + 1] || null;
-                            if (newNextNode) {
-                                fetch('http://localhost:5000/api/ambulance/update-position', {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                                    body: JSON.stringify({ currentNode: newCurrNode, nextNode: newNextNode })
-                                }).catch(err => console.error("Error updating position", err));
-                            }
-                        }
-                    }
-                } else if (pIndex >= manualRoute.length - 1) {
-                    // Reached final destination
-                    setIsAmbulanceMoving(false);
-                    fetch('http://localhost:5000/api/ambulance/complete-route', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}` }
-                    }).catch(err => console.error("Error completing", err));
-                }
-            }
-
-            // Smooth position lerp
-            if (ambGroup.visible) {
-                ambGroup.position.lerp(sceneRefs.current.ambulanceTarget, delta * 3.5);
-
-                // Smooth rotation slerp toward target
-                if (ambGroup.position.distanceTo(sceneRefs.current.ambulanceTarget) > 0.1) {
-                    const dummy = sceneRefs.current.ambDummy;
-                    dummy.position.copy(ambGroup.position);
-
-                    const lookAtTarget = new THREE.Vector3().copy(sceneRefs.current.ambulanceTarget);
-                    lookAtTarget.y = ambGroup.position.y;
-                    dummy.lookAt(lookAtTarget);
-
-                    // Slerp quaternion for butter-smooth cornering
-                    ambGroup.quaternion.slerp(dummy.quaternion, delta * 6);
-                }
-
-                // Rapid pulse ambulance light
-                ambLight.material.emissiveIntensity = 1.5 + Math.sin(Date.now() * 0.015) * 1.5;
-            }
+            updateAmbulance(delta);
+            updateTraffic(delta);
 
             // --- CAMERA FOLLOW LOGIC ---
             if (followCamera && ambGroup.visible) {
-                // Calculate position behind and above ambulance
                 const offset = new THREE.Vector3(0, 30, -40);
-
-                // Apply ambulance rotation to offset so camera stays "behind"
                 offset.applyQuaternion(ambGroup.quaternion);
-
                 const targetCameraPos = ambGroup.position.clone().add(offset);
-
-                // Lerp camera position
                 camera.position.lerp(targetCameraPos, delta * 5);
-
-                // Lerp controls target to ambulance
                 sceneRefs.current.controlsTarget.lerp(ambGroup.position, delta * 5);
-                controls.target.copy(sceneRefs.current.controlsTarget);
-            } else if (!followCamera && sceneRefs.current.controlsTarget.length() > 0) {
-                // Reset controls to origin slowly when toggled off
-                sceneRefs.current.controlsTarget.lerp(new THREE.Vector3(0, 0, 0), delta * 2);
                 controls.target.copy(sceneRefs.current.controlsTarget);
             }
 
@@ -597,6 +819,7 @@ const CityView = () => {
                                     setFollowCamera(true);
                                     setIsAmbulanceMoving(true);
                                     ambulancePathIndexRef.current = 0;
+                                    sceneRefs.current.ambProgress = 0; // Reset progress
 
                                     // Start the global corridor so others see the green lights
                                     try {
