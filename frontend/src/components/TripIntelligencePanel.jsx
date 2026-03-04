@@ -139,51 +139,6 @@ const TripIntelligencePanel = ({
                 )}
             </div>
 
-            {/* Mission Timeline */}
-            {(status !== 'Awaiting Dispatch') && (
-                <div className="rounded-3xl bg-white shadow-modern p-5 flex flex-col gap-4 border border-gray-100/50">
-                    <h3 className="text-sm font-bold text-gray-800 uppercase tracking-widest border-b border-gray-100 pb-2">Mission Timeline</h3>
-                    <div className="flex flex-col gap-4 relative pl-2 mt-1">
-                        <div className="absolute left-[11px] top-2 bottom-2 w-0.5 bg-gray-200 z-0"></div>
-
-                        <div className="flex items-center gap-3 relative z-10">
-                            <div className="w-6 h-6 rounded-full bg-blue-500 flex justify-center items-center shadow-md">
-                                <div className="w-2.5 h-2.5 bg-white rounded-full"></div>
-                            </div>
-                            <span className="text-sm font-bold text-gray-800">Dispatch Requested</span>
-                        </div>
-
-                        <div className="flex items-center gap-3 relative z-10">
-                            <div className={`w-6 h-6 rounded-full flex justify-center items-center transition-colors ${status !== 'Awaiting Dispatch' ? 'bg-blue-500 shadow-md' : 'bg-gray-200'}`}>
-                                <div className={`w-2.5 h-2.5 rounded-full ${status !== 'Awaiting Dispatch' ? 'bg-white' : 'bg-gray-400'}`}></div>
-                            </div>
-                            <span className={`text-sm font-bold ${status !== 'Awaiting Dispatch' ? 'text-gray-800' : 'text-gray-400'}`}>Route Generated</span>
-                        </div>
-
-                        <div className="flex items-center gap-3 relative z-10">
-                            <div className={`w-6 h-6 rounded-full flex justify-center items-center transition-colors ${status === 'Green Corridor Active' || status === 'En Route' || status === 'Arrived' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]' : 'bg-gray-200'}`}>
-                                <div className={`w-2.5 h-2.5 rounded-full ${status === 'Green Corridor Active' || status === 'En Route' || status === 'Arrived' ? 'bg-white' : 'bg-gray-400'}`}></div>
-                            </div>
-                            <span className={`text-sm font-bold ${status === 'Green Corridor Active' || status === 'En Route' || status === 'Arrived' ? 'text-gray-800' : 'text-gray-400'}`}>Green Corridor Activated</span>
-                        </div>
-
-                        <div className="flex items-center gap-3 relative z-10">
-                            <div className={`w-6 h-6 rounded-full flex justify-center items-center transition-colors ${status === 'En Route' || status === 'Arrived' ? 'bg-blue-500 shadow-md' : 'bg-gray-200'}`}>
-                                <div className={`w-2.5 h-2.5 rounded-full ${status === 'En Route' || status === 'Arrived' ? 'bg-white' : 'bg-gray-400'}`}></div>
-                            </div>
-                            <span className={`text-sm font-bold ${status === 'En Route' || status === 'Arrived' ? 'text-gray-800' : 'text-gray-400'}`}>Ambulance En Route</span>
-                        </div>
-
-                        <div className="flex items-center gap-3 relative z-10">
-                            <div className={`w-6 h-6 rounded-full flex justify-center items-center transition-colors ${status === 'Arrived' ? 'bg-purple-500 shadow-md' : 'bg-gray-200'}`}>
-                                <div className={`w-2.5 h-2.5 rounded-full ${status === 'Arrived' ? 'bg-white' : 'bg-gray-400'}`}></div>
-                            </div>
-                            <span className={`text-sm font-bold ${status === 'Arrived' ? 'text-gray-800' : 'text-gray-400'}`}>Destination Reached</span>
-                        </div>
-                    </div>
-                </div>
-            )}
-
             <style dangerouslySetInnerHTML={{
                 __html: `
                 .glow-pulse {

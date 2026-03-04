@@ -43,6 +43,45 @@ const MapFlyTo = ({ start, end }) => {
     return null;
 };
 
+// Component to handle the Leaflet Heat Layer
+import 'leaflet.heat';
+
+const HeatmapLayer = ({ points }) => {
+    const map = useMap();
+    const layerRef = useRef(null);
+
+    useEffect(() => {
+        if (!points || points.length === 0) return;
+
+        // Clear existing layer if it exists
+        if (layerRef.current) {
+            map.removeLayer(layerRef.current);
+        }
+
+        // Add new heat layer
+        // Configure colors: low (green), med (yellow), high (red)
+        layerRef.current = L.heatLayer(points, {
+            radius: 25,
+            blur: 15,
+            maxZoom: 14,
+            max: 1.0,
+            gradient: {
+                0.2: 'lime',     // Low traffic
+                0.5: 'yellow',   // Medium traffic
+                0.8: 'red'       // High congestion
+            }
+        }).addTo(map);
+
+        return () => {
+            if (layerRef.current) {
+                map.removeLayer(layerRef.current);
+            }
+        };
+    }, [map, points]);
+
+    return null;
+};
+
 const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
     const [startLoc, setStartLoc] = useState('');
     const [endLoc, setEndLoc] = useState('');
@@ -52,7 +91,49 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
     const [isSimulating, setIsSimulating] = useState(false);
     const [loadingRoute, setLoadingRoute] = useState(false);
 
+    // Heatmap states
+    const [showTrafficHeatmap, setShowTrafficHeatmap] = useState(false);
+    const [trafficPoints, setTrafficPoints] = useState([]);
+
     const simulationRef = useRef(null);
+    const trafficIntervalRef = useRef(null);
+
+    // Function to generate random traffic data points around Mumbai region
+    const generateTrafficData = () => {
+        const points = [];
+        const baseLat = 19.0760;
+        const baseLng = 72.8777;
+
+        // Generate ~80 points focused on Mumbai
+        for (let i = 0; i < 80; i++) {
+            const lat = baseLat + (Math.random() - 0.5) * 0.15; // +/- spread
+            const lng = baseLng + (Math.random() - 0.5) * 0.1;
+            // Intensity: 0.2 (low), 0.5 (medium), 1.0 (high/red)
+            const intensityRanges = [0.2, 0.4, 0.6, 0.8, 1.0];
+            const intensity = intensityRanges[Math.floor(Math.random() * intensityRanges.length)];
+            points.push([lat, lng, intensity]);
+        }
+        setTrafficPoints(points);
+    };
+
+    // Initialize traffic generation and update live
+    useEffect(() => {
+        if (showTrafficHeatmap) {
+            generateTrafficData();
+            // Live Update Every 5 seconds
+            trafficIntervalRef.current = setInterval(() => {
+                generateTrafficData();
+            }, 5000);
+        } else {
+            setTrafficPoints([]);
+            if (trafficIntervalRef.current) {
+                clearInterval(trafficIntervalRef.current);
+            }
+        }
+        return () => {
+            if (trafficIntervalRef.current) clearInterval(trafficIntervalRef.current);
+        };
+    }, [showTrafficHeatmap]);
 
     const handleGenerateRoute = async () => {
         if (!startLoc || !endLoc) return;
@@ -199,6 +280,25 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                 </div>
 
                 <div className="p-6 flex flex-col gap-5 flex-1 bg-white relative z-0 overflow-y-auto">
+                    {/* Traffic AI Toggle */}
+                    <div className="bg-gray-50 border border-gray-100 rounded-xl p-4 flex items-center justify-between mb-2">
+                        <div className="flex flex-col gap-1">
+                            <span className="text-sm font-bold text-gray-800 flex items-center gap-2">
+                                <span className="text-lg">🗺️</span> Live Traffic Heatmap
+                            </span>
+                            <span className="text-xs font-semibold text-gray-500">Real-time congestion analytics</span>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                                type="checkbox"
+                                className="sr-only peer"
+                                checked={showTrafficHeatmap}
+                                onChange={(e) => setShowTrafficHeatmap(e.target.checked)}
+                            />
+                            <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700">Source Location</label>
                         <select
@@ -268,6 +368,11 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
                         url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
                     />
+
+                    {/* Traffic Heatmap Layer (renders below everything else) */}
+                    {showTrafficHeatmap && trafficPoints.length > 0 && (
+                        <HeatmapLayer points={trafficPoints} />
+                    )}
 
                     {/* City Markers */}
                     {LOCATIONS.map(loc => (
