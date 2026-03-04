@@ -5,6 +5,8 @@ import TopBar from '../components/TopBar';
 import CameraCard from '../components/CameraCard';
 import TrafficStatsPanel from '../components/TrafficStatsPanel';
 import BottomNavigation from '../components/BottomNavigation';
+import TripIntelligencePanel from '../components/TripIntelligencePanel';
+import AmbulanceMap from './AmbulanceMap';
 
 const Dashboard = () => {
     const { role, token } = useAuth();
@@ -43,6 +45,17 @@ const Dashboard = () => {
         }
     };
 
+    // Placeholder Ambulance Telemetry Data
+    const ambulanceTelemetry = {
+        distance: "4.2 km",
+        eta: "08:14",
+        signalsCleared: trafficData.lanes.filter(l => l.signal === 'green').length,
+        avgSpeed: "45 km/h",
+        status: trafficData.systemStatus === 'OPTIMAL' ? 'En Route' : 'Awaiting Dispatch',
+        location: "Dadar West Intercept",
+        trafficDensity: maxCongestionLane?.density || "LOW"
+    };
+
     return (
         <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 p-6 font-sans">
             <div className="max-w-[1400px] mx-auto min-h-[calc(100vh-48px)] flex flex-col gap-6">
@@ -52,30 +65,52 @@ const Dashboard = () => {
                     <TopBar />
                 </div>
 
-                {/* 2x2 Independent Lane Grid Layout */}
-                <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                    {trafficData.lanes.map((lane) => (
-                        <CameraCard
-                            key={lane.id}
-                            lane={lane.id}
-                            density={lane.density}
-                            vehicles={lane.count}
-                            hasAmbulance={lane.emergency}
-                            signalState={lane.signal}
-                            userRole={role}
-                            onOverride={() => handleOverride(lane.id)}
-                        />
-                    ))}
-                </div>
+                {/* View changes based on Role */}
+                {role === 'ambulance' ? (
+                    <div className="flex-1 w-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden relative min-h-[500px]">
+                        {/* We use the AmbulanceMap here minus its own layout wrappers */}
+                        <AmbulanceMap isEmbedded={true} />
+                    </div>
+                ) : (
+                    /* 2x2 Independent Lane Grid Layout */
+                    <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                        {trafficData.lanes.map((lane) => (
+                            <CameraCard
+                                key={lane.id}
+                                lane={lane.id}
+                                density={lane.density}
+                                vehicles={lane.count}
+                                hasAmbulance={lane.emergency}
+                                signalState={lane.signal}
+                                userRole={role}
+                                onOverride={() => handleOverride(lane.id)}
+                            />
+                        ))}
+                    </div>
+                )}
 
                 {/* Analytics & Navigation Footer Group */}
                 <div className="flex flex-col gap-4 mt-auto">
-                    <TrafficStatsPanel
-                        totalVehicles={totalVehicles}
-                        maxCongestion={`Lane ${maxCongestionLane?.id || '?'}`}
-                        systemStatus={trafficData.systemStatus}
-                    />
-                    <BottomNavigation />
+                    {role === 'ambulance' ? (
+                        <TripIntelligencePanel
+                            distance={ambulanceTelemetry.distance}
+                            eta={ambulanceTelemetry.eta}
+                            signalsCleared={ambulanceTelemetry.signalsCleared}
+                            avgSpeed={ambulanceTelemetry.avgSpeed}
+                            status={ambulanceTelemetry.status}
+                            location={ambulanceTelemetry.location}
+                            trafficDensity={ambulanceTelemetry.trafficDensity}
+                        />
+                    ) : (
+                        <>
+                            <TrafficStatsPanel
+                                totalVehicles={totalVehicles}
+                                maxCongestion={`Lane ${maxCongestionLane?.id || '?'}`}
+                                systemStatus={trafficData.systemStatus}
+                            />
+                            <BottomNavigation />
+                        </>
+                    )}
                 </div>
 
             </div>

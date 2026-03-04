@@ -11,6 +11,7 @@ import Analytics from './pages/Analytics';
 import Settings from './pages/Settings';
 import Control from './pages/Control';
 import MLTest from './pages/MLTest';
+import AmbulanceMap from './pages/AmbulanceMap';
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
           <Route element={<ProtectedRoute allowedRoles={['Admin', 'Traffic Police']} />}>
             <Route path="/control" element={<Control />} />
             <Route path="/ml-test" element={<MLTest />} />
+            <Route path="/ambulance-map" element={<AmbulanceMap />} />
           </Route>
 
           {/* Accessible to Admin only */}

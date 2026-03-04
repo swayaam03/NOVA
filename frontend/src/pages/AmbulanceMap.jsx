@@ -1,0 +1,291 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import TopBar from '../components/TopBar';
+
+// Fix Leaflet's default icon issue with bundlers
+import icon from 'leaflet/dist/images/marker-icon.png';
+import iconShadow from 'leaflet/dist/images/marker-shadow.png';
+
+let DefaultIcon = L.icon({
+    iconUrl: icon,
+    shadowUrl: iconShadow,
+    iconAnchor: [12, 41]
+});
+L.Marker.prototype.options.icon = DefaultIcon;
+
+// Custom Ambulance Icon
+const ambulanceIcon = new L.DivIcon({
+    className: 'custom-div-icon',
+    html: `<div style="background-color: white; border-radius: 50%; padding: 4px; box-shadow: 0 0 10px rgba(0,0,0,0.5); font-size: 20px;">🚑</div>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15]
+});
+
+// Sample Locations (Mumbai)
+const LOCATIONS = [
+    { id: 'andheri', name: 'Andheri Hospital', coords: [19.1136, 72.8697] },
+    { id: 'bandra', name: 'Bandra Clinic', coords: [19.0596, 72.8295] },
+    { id: 'dadar', name: 'Dadar General', coords: [19.0176, 72.8438] },
+    { id: 'colaba', name: 'Colaba Emergency', coords: [18.9067, 72.8147] },
+    { id: 'cst', name: 'CST Medical Hub', coords: [18.9398, 72.8354] }
+];
+
+const MapFlyTo = ({ start, end }) => {
+    const map = useMap();
+    useEffect(() => {
+        if (start && end) {
+            const bounds = L.latLngBounds([start, end]);
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+    }, [start, end, map]);
+    return null;
+};
+
+const AmbulanceMap = ({ isEmbedded = false }) => {
+    const [startLoc, setStartLoc] = useState('');
+    const [endLoc, setEndLoc] = useState('');
+    const [route, setRoute] = useState([]);
+    const [isGreenCorridor, setIsGreenCorridor] = useState(false);
+    const [ambulancePos, setAmbulancePos] = useState(null);
+    const [isSimulating, setIsSimulating] = useState(false);
+    const [loadingRoute, setLoadingRoute] = useState(false);
+
+    const simulationRef = useRef(null);
+
+    const handleGenerateRoute = async () => {
+        if (!startLoc || !endLoc) return;
+        if (startLoc === endLoc) {
+            alert("Start and destination cannot be the same.");
+            return;
+        }
+
+        const start = LOCATIONS.find(l => l.id === startLoc).coords;
+        const end = LOCATIONS.find(l => l.id === endLoc).coords;
+
+        setLoadingRoute(true);
+        try {
+            // Use OSRM for real routing coordinates
+            const response = await fetch(`https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`);
+            const data = await response.json();
+
+            if (data.routes && data.routes.length > 0) {
+                const coordinates = data.routes[0].geometry.coordinates.map(coord => [coord[1], coord[0]]); // OSRM returns [lng, lat]
+                setRoute(coordinates);
+                setIsGreenCorridor(false);
+                setAmbulancePos(coordinates[0]);
+                setIsSimulating(false);
+                if (simulationRef.current) clearInterval(simulationRef.current);
+
+                // Simulate green corridor activation after 1.5s
+                setTimeout(() => {
+                    setIsGreenCorridor(true);
+                    startAmbulanceSimulation(coordinates);
+                }, 1500);
+            }
+        } catch (error) {
+            console.error("Error fetching route:", error);
+            // Fallback to straight line if API fails
+            const straightLine = [start, end];
+            setRoute(straightLine);
+            setAmbulancePos(start);
+            setTimeout(() => {
+                setIsGreenCorridor(true);
+                startAmbulanceSimulation(straightLine);
+            }, 1500);
+        } finally {
+            setLoadingRoute(false);
+        }
+    };
+
+    const startAmbulanceSimulation = (path) => {
+        setIsSimulating(true);
+        let currentIndex = 0;
+
+        simulationRef.current = setInterval(() => {
+            if (currentIndex < path.length - 1) {
+                currentIndex++;
+                setAmbulancePos(path[currentIndex]);
+            } else {
+                clearInterval(simulationRef.current);
+                setIsSimulating(false);
+            }
+        }, 100); // adjust speed by changing interval based on path length
+    };
+
+    useEffect(() => {
+        return () => {
+            if (simulationRef.current) clearInterval(simulationRef.current);
+        };
+    }, []);
+
+    const startCoords = startLoc ? LOCATIONS.find(l => l.id === startLoc).coords : null;
+    const endCoords = endLoc ? LOCATIONS.find(l => l.id === endLoc).coords : null;
+
+    const mapContent = (
+        <div className={`flex-1 flex flex-col lg:flex-row gap-6 ${isEmbedded ? 'w-full h-full' : ''}`}>
+            {/* Control Panel Sidebar */}
+            <div className={`w-full lg:w-96 bg-white shadow-sm border border-gray-200 flex flex-col ${isEmbedded ? 'rounded-none border-0 border-r z-10' : 'rounded-2xl'}`}>
+                <div className="p-6 border-b border-gray-100 bg-white z-10 relative">
+                    <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                        <span className="text-2xl"></span> Emergency Routing
+                    </h2>
+                </div>
+
+                <div className="p-6 flex flex-col gap-5 flex-1 bg-white relative z-0 overflow-y-auto">
+                    <div className="space-y-2">
+                        <label className="text-sm font-semibold text-gray-700">Source Location</label>
+                        <select
+                            value={startLoc}
+                            onChange={(e) => setStartLoc(e.target.value)}
+                            className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-gray-50"
+                        >
+                            <option value="">Select starting point...</option>
+                            {LOCATIONS.map(loc => (
+                                <option key={loc.id} value={loc.id} disabled={loc.id === endLoc}>{loc.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="text-sm font-semibold text-gray-700">Destination Location</label>
+                        <select
+                            value={endLoc}
+                            onChange={(e) => setEndLoc(e.target.value)}
+                            className="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-gray-50"
+                        >
+                            <option value="">Select target destination...</option>
+                            {LOCATIONS.map(loc => (
+                                <option key={loc.id} value={loc.id} disabled={loc.id === startLoc}>{loc.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <button
+                        onClick={handleGenerateRoute}
+                        disabled={!startLoc || !endLoc || loadingRoute}
+                        className={`mt-4 w-full py-3.5 px-4 rounded-xl font-bold text-white transition-all shadow-md active:scale-95 ${(!startLoc || !endLoc || loadingRoute) ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 hover:shadow-lg'}`}
+                    >
+                        {loadingRoute ? 'Calculating Route...' : 'Generate Route'}
+                    </button>
+
+                    {/* Status Card */}
+                    {route.length > 0 && (
+                        <div className="mt-6 p-4 rounded-xl bg-gray-50 border border-gray-100 flex flex-col gap-3">
+                            <h3 className="font-semibold text-gray-800 border-b border-gray-200 pb-2">Mission Status</h3>
+                            <div className="flex items-center gap-3">
+                                <div className={`w-3 h-3 rounded-full ${isGreenCorridor ? 'bg-green-500 animate-pulse' : 'bg-yellow-500'}`}></div>
+                                <span className="text-sm text-gray-600 font-medium">
+                                    {isGreenCorridor ? 'Green Corridor Active' : 'Preparing Route...'}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <div className={`w-3 h-3 rounded-full ${isSimulating ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
+                                <span className="text-sm text-gray-600 font-medium">
+                                    {isSimulating ? 'Ambulance En Route' : 'Awaiting Dispatch'}
+                                </span>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Map Area */}
+            <div className={`flex-1 bg-gray-200 overflow-hidden shadow-inner relative ${isEmbedded ? 'rounded-none min-h-[400px]' : 'rounded-2xl border border-gray-300 min-h-[600px]'}`}>
+                <MapContainer
+                    center={[19.0760, 72.8777]} // Mumbai Center
+                    zoom={11}
+                    style={{ height: '100%', width: '100%' }}
+                    className="z-0"
+                >
+                    <TileLayer
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
+                        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                    />
+
+                    {/* City Markers */}
+                    {LOCATIONS.map(loc => (
+                        <Marker key={loc.id} position={loc.coords}>
+                            <Popup>
+                                <span className="font-semibold">{loc.name}</span>
+                            </Popup>
+                        </Marker>
+                    ))}
+
+                    {/* Route Path */}
+                    {route.length > 0 && (
+                        <Polyline
+                            positions={route}
+                            pathOptions={{
+                                color: isGreenCorridor ? '#10B981' : '#111827', // Green-500 or Gray-900
+                                weight: 6,
+                                opacity: isGreenCorridor ? 0.9 : 0.7,
+                                className: isGreenCorridor ? 'glowing-path transition-colors duration-500' : 'transition-colors duration-500'
+                            }}
+                        />
+                    )}
+
+                    {/* Route Path Glow Underlay */}
+                    {route.length > 0 && isGreenCorridor && (
+                        <Polyline
+                            positions={route}
+                            pathOptions={{
+                                color: '#34D399', // Lighter green for glow
+                                weight: 12,
+                                opacity: 0.4,
+                                className: 'animate-pulse'
+                            }}
+                        />
+                    )}
+
+                    {/* Moving Ambulance */}
+                    {ambulancePos && route.length > 0 && (
+                        <Marker position={ambulancePos} icon={ambulanceIcon} zIndexOffset={1000}>
+                            <Popup>Emergency Vehicle Intercept</Popup>
+                        </Marker>
+                    )}
+
+                    {/* Auto-focus Map */}
+                    <MapFlyTo start={startCoords} end={endCoords} />
+                </MapContainer>
+
+                {/* Overlay Label */}
+                <div className="absolute top-4 right-4 z-[999] bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg shadow-md border border-gray-100 text-sm font-semibold text-gray-700 pointer-events-none">
+                    Live Map Dashboard
+                </div>
+            </div>
+
+            {/* Global Styles for Glow */}
+            <style dangerouslySetInnerHTML={{
+                __html: `
+                .glowing-path {
+                    filter: drop-shadow(0 0 4px #10B981);
+                }
+                .leaflet-container {
+                    font-family: inherit;
+                }
+            `}} />
+        </div>
+    );
+
+    if (isEmbedded) {
+        return mapContent;
+    }
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 p-6 font-sans">
+            <div className="max-w-[1400px] mx-auto min-h-[calc(100vh-48px)] flex flex-col gap-6">
+
+                {/* Header */}
+                <div className="relative z-50">
+                    <TopBar />
+                </div>
+
+                {mapContent}
+            </div>
+        </div>
+    );
+};
+
+export default AmbulanceMap;
