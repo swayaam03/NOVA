@@ -11,7 +11,6 @@ import Analytics from './pages/Analytics';
 import Settings from './pages/Settings';
 import Control from './pages/Control';
 import MLTest from './pages/MLTest';
-import CityView from './pages/CityView';
 
 function App() {
   return (
@@ -27,7 +26,6 @@ function App() {
           {/* Accessible to everyone who is authenticated */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/city-view" element={<CityView />} />
           </Route>
 
           {/* Accessible to Admin and Police only */}
