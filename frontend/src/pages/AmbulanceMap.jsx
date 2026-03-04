@@ -43,7 +43,7 @@ const MapFlyTo = ({ start, end }) => {
     return null;
 };
 
-const AmbulanceMap = ({ isEmbedded = false }) => {
+const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
     const [startLoc, setStartLoc] = useState('');
     const [endLoc, setEndLoc] = useState('');
     const [route, setRoute] = useState([]);
@@ -71,16 +71,45 @@ const AmbulanceMap = ({ isEmbedded = false }) => {
             const data = await response.json();
 
             if (data.routes && data.routes.length > 0) {
-                const coordinates = data.routes[0].geometry.coordinates.map(coord => [coord[1], coord[0]]); // OSRM returns [lng, lat]
+                const r = data.routes[0];
+                const rawDistanceMs = r.distance; // in meters
+                const rawDurationSecs = r.duration; // in seconds
+                const distanceStr = (rawDistanceMs / 1000).toFixed(1) + " km";
+                const durationMins = Math.ceil(rawDurationSecs / 60);
+                const etaStr = durationMins > 60 ? Math.floor(durationMins / 60) + " hr " + (durationMins % 60) + " min" : durationMins + " min";
+                const mockTotalSignals = Math.floor(rawDistanceMs / 800) + 3; // Simulate signals count based on distance
+                const avgSpeedStr = Math.round((rawDistanceMs / 1000) / (rawDurationSecs / 3600)) + " km/h";
+
+                const coordinates = r.geometry.coordinates.map(coord => [coord[1], coord[0]]); // OSRM returns [lng, lat]
                 setRoute(coordinates);
                 setIsGreenCorridor(false);
                 setAmbulancePos(coordinates[0]);
                 setIsSimulating(false);
                 if (simulationRef.current) clearInterval(simulationRef.current);
 
+                if (onTelemetryUpdate) {
+                    onTelemetryUpdate(prev => ({
+                        ...prev,
+                        distance: distanceStr,
+                        eta: etaStr,
+                        signalsCleared: 0,
+                        totalSignals: mockTotalSignals,
+                        avgSpeed: avgSpeedStr,
+                        status: 'Preparing Route...',
+                        location: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                        trafficDensity: 'MEDIUM',
+                        progress: 0,
+                        startLocName: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                        endLocName: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination"
+                    }));
+                }
+
                 // Simulate green corridor activation after 1.5s
                 setTimeout(() => {
                     setIsGreenCorridor(true);
+                    if (onTelemetryUpdate) {
+                        onTelemetryUpdate(prev => ({ ...prev, status: 'Green Corridor Active', trafficDensity: 'LOW' }));
+                    }
                     startAmbulanceSimulation(coordinates);
                 }, 1500);
             }
@@ -90,8 +119,26 @@ const AmbulanceMap = ({ isEmbedded = false }) => {
             const straightLine = [start, end];
             setRoute(straightLine);
             setAmbulancePos(start);
+            if (onTelemetryUpdate) {
+                onTelemetryUpdate(prev => ({
+                    ...prev,
+                    distance: "4.5 km",
+                    eta: "10 min",
+                    signalsCleared: 0,
+                    totalSignals: 8,
+                    avgSpeed: "40 km/h",
+                    status: 'Preparing Route...',
+                    location: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                    progress: 0,
+                    startLocName: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                    endLocName: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination"
+                }));
+            }
             setTimeout(() => {
                 setIsGreenCorridor(true);
+                if (onTelemetryUpdate) {
+                    onTelemetryUpdate(prev => ({ ...prev, status: 'Green Corridor Active', trafficDensity: 'LOW' }));
+                }
                 startAmbulanceSimulation(straightLine);
             }, 1500);
         } finally {
@@ -102,14 +149,32 @@ const AmbulanceMap = ({ isEmbedded = false }) => {
     const startAmbulanceSimulation = (path) => {
         setIsSimulating(true);
         let currentIndex = 0;
+        const totalPoints = path.length;
 
         simulationRef.current = setInterval(() => {
-            if (currentIndex < path.length - 1) {
+            if (currentIndex < totalPoints - 1) {
                 currentIndex++;
                 setAmbulancePos(path[currentIndex]);
+
+                if (onTelemetryUpdate) {
+                    const progressPct = (currentIndex / totalPoints) * 100;
+                    onTelemetryUpdate(prev => {
+                        // Prevent status from toggling if already 'Arrived'
+                        if (prev.status === 'Arrived') return prev;
+                        return {
+                            ...prev,
+                            progress: progressPct,
+                            status: 'En Route',
+                            signalsCleared: Math.floor((progressPct / 100) * prev.totalSignals)
+                        }
+                    });
+                }
             } else {
                 clearInterval(simulationRef.current);
                 setIsSimulating(false);
+                if (onTelemetryUpdate) {
+                    onTelemetryUpdate(prev => ({ ...prev, status: 'Arrived', progress: 100, signalsCleared: prev.totalSignals }));
+                }
             }
         }, 100); // adjust speed by changing interval based on path length
     };
@@ -251,8 +316,12 @@ const AmbulanceMap = ({ isEmbedded = false }) => {
                 </MapContainer>
 
                 {/* Overlay Label */}
-                <div className="absolute top-4 right-4 z-[999] bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg shadow-md border border-gray-100 text-sm font-semibold text-gray-700 pointer-events-none">
-                    Live Map Dashboard
+                <div className="absolute top-4 right-4 z-[999] bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg shadow-md border border-gray-100 text-sm font-semibold text-gray-700 pointer-events-none flex items-center gap-2">
+                    <span className="relative flex h-3 w-3">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                    </span>
+                    Live Emergency Route Visualization
                 </div>
             </div>
 

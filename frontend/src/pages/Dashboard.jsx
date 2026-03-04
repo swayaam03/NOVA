@@ -45,16 +45,20 @@ const Dashboard = () => {
         }
     };
 
-    // Placeholder Ambulance Telemetry Data
-    const ambulanceTelemetry = {
-        distance: "4.2 km",
-        eta: "08:14",
-        signalsCleared: trafficData.lanes.filter(l => l.signal === 'green').length,
-        avgSpeed: "45 km/h",
-        status: trafficData.systemStatus === 'OPTIMAL' ? 'En Route' : 'Awaiting Dispatch',
-        location: "Dadar West Intercept",
-        trafficDensity: maxCongestionLane?.density || "LOW"
-    };
+    // Computed dynamically from active simulation or map
+    const [ambulanceTelemetry, setAmbulanceTelemetry] = useState({
+        distance: "0 km",
+        eta: "--",
+        signalsCleared: 0,
+        totalSignals: 0,
+        avgSpeed: "0 km/h",
+        status: 'Awaiting Dispatch',
+        location: "Hospital",
+        trafficDensity: maxCongestionLane?.density || "LOW",
+        progress: 0,
+        startLocName: "",
+        endLocName: ""
+    });
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 p-6 font-sans">
@@ -69,7 +73,7 @@ const Dashboard = () => {
                 {role === 'ambulance' ? (
                     <div className="flex-1 w-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden relative min-h-[500px]">
                         {/* We use the AmbulanceMap here minus its own layout wrappers */}
-                        <AmbulanceMap isEmbedded={true} />
+                        <AmbulanceMap isEmbedded={true} onTelemetryUpdate={setAmbulanceTelemetry} />
                     </div>
                 ) : (
                     /* 2x2 Independent Lane Grid Layout */
@@ -96,10 +100,14 @@ const Dashboard = () => {
                             distance={ambulanceTelemetry.distance}
                             eta={ambulanceTelemetry.eta}
                             signalsCleared={ambulanceTelemetry.signalsCleared}
+                            totalSignals={ambulanceTelemetry.totalSignals}
                             avgSpeed={ambulanceTelemetry.avgSpeed}
                             status={ambulanceTelemetry.status}
                             location={ambulanceTelemetry.location}
                             trafficDensity={ambulanceTelemetry.trafficDensity}
+                            progress={ambulanceTelemetry.progress}
+                            startLocName={ambulanceTelemetry.startLocName}
+                            endLocName={ambulanceTelemetry.endLocName}
                         />
                     ) : (
                         <TrafficStatsPanel
