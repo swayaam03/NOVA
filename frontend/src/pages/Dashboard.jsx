@@ -102,15 +102,13 @@ const Dashboard = () => {
                             trafficDensity={ambulanceTelemetry.trafficDensity}
                         />
                     ) : (
-                        <>
-                            <TrafficStatsPanel
-                                totalVehicles={totalVehicles}
-                                maxCongestion={`Lane ${maxCongestionLane?.id || '?'}`}
-                                systemStatus={trafficData.systemStatus}
-                            />
-                            <BottomNavigation />
-                        </>
+                        <TrafficStatsPanel
+                            totalVehicles={totalVehicles}
+                            maxCongestion={`Lane ${maxCongestionLane?.id || '?'}`}
+                            systemStatus={trafficData.systemStatus}
+                        />
                     )}
+                    <BottomNavigation />
                 </div>
 
             </div>
