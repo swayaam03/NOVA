@@ -8,6 +8,33 @@ import TopBar from '../components/TopBar';
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 
+// Component to ensure Leaflet map redraws on mount and resize
+const MapResize = () => {
+    const map = useMap();
+    useEffect(() => {
+        if (!map) return;
+
+        // Immediate + delayed invalidation for initial render
+        map.invalidateSize();
+        const t1 = setTimeout(() => map.invalidateSize(), 100);
+        const t2 = setTimeout(() => map.invalidateSize(), 500);
+
+        // ResizeObserver for dynamic layout changes
+        const container = map.getContainer();
+        const observer = new ResizeObserver(() => {
+            map.invalidateSize();
+        });
+        observer.observe(container);
+
+        return () => {
+            clearTimeout(t1);
+            clearTimeout(t2);
+            observer.disconnect();
+        };
+    }, [map]);
+    return null;
+};
+
 let DefaultIcon = L.icon({
     iconUrl: icon,
     shadowUrl: iconShadow,
@@ -420,13 +447,24 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                                 <span className="text-sm font-semibold text-gray-800">Green Corridor ETA:</span>
                                 <span className="text-lg font-black text-green-600">{optimizedETA} min</span>
                             </div>
-                            <div className="w-full bg-green-50 border border-green-200 rounded-lg py-3 flex items-center justify-center gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-600" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                                </svg>
-                                <span className="font-bold text-green-700 tracking-wide">
-                                    TIME SAVED: {normalETA - optimizedETA} MINUTES
-                                </span>
+                            <div className="w-full bg-green-50 border border-green-200 rounded-lg py-3 flex flex-col items-center gap-2">
+                                <div className="flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-600" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                                    </svg>
+                                    <span className="font-bold text-green-700 tracking-wide">
+                                        TIME SAVED: {normalETA - optimizedETA} MINUTES
+                                    </span>
+                                </div>
+                                {/* Progress bar */}
+                                <div className="w-full px-4">
+                                    <div className="w-full bg-gray-200 rounded-full h-2.5">
+                                        <div
+                                            className="bg-green-500 h-2.5 rounded-full transition-all duration-700"
+                                            style={{ width: `${normalETA ? ((normalETA - optimizedETA) / normalETA) * 100 : 0}%` }}
+                                        />
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     )}
@@ -434,19 +472,21 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
             </div>
 
             {/* Map Area */}
-            <div className={`flex-1 bg-gray-200 overflow-hidden shadow-inner relative ${isEmbedded ? 'rounded-none min-h-[400px]' : 'rounded-2xl border border-gray-300 min-h-[600px]'}`}>
+            <div className="flex-1 relative rounded-2xl overflow-hidden shadow-sm border border-gray-200" style={{ minHeight: '500px' }}>
                 <MapContainer
-                    center={[19.0760, 72.8777]} // Mumbai Center
-                    zoom={11}
-                    style={{ height: '100%', width: '100%' }}
-                    className="z-0"
+                    center={[19.0760, 72.8777]}
+                    zoom={13}
+                    scrollWheelZoom={true}
+                    className="map-container"
+                    style={{ height: '100%', width: '100%', zIndex: 1 }}
                 >
+                    <MapResize />
                     <TileLayer
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
                         url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
                     />
 
-                    {/* Traffic Heatmap Layer (renders below everything else) */}
+                    {/* Traffic Heatmap Layer */}
                     {showTrafficHeatmap && trafficPoints.length > 0 && (
                         <HeatmapLayer points={trafficPoints} />
                     )}
@@ -465,7 +505,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                         <Polyline
                             positions={route}
                             pathOptions={{
-                                color: isGreenCorridor ? '#10B981' : '#111827', // Green-500 or Gray-900
+                                color: isGreenCorridor ? '#10B981' : '#111827',
                                 weight: 6,
                                 opacity: isGreenCorridor ? 0.9 : 0.7,
                                 className: isGreenCorridor ? 'glowing-path transition-colors duration-500' : 'transition-colors duration-500'
@@ -478,7 +518,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                         <Polyline
                             positions={route}
                             pathOptions={{
-                                color: '#34D399', // Lighter green for glow
+                                color: '#34D399',
                                 weight: 12,
                                 opacity: 0.4,
                                 className: 'animate-pulse'
@@ -510,26 +550,31 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
             {/* Global Styles for Glow & Animations */}
             <style dangerouslySetInnerHTML={{
                 __html: `
-                .glowing-path {
-                    filter: drop-shadow(0 0 4px #10B981);
-                }
-                .leaflet-container {
-                    font-family: inherit;
-                }
-                @keyframes fadeInUp {
-                    from {
-                        opacity: 0;
-                        transform: translateY(15px);
+                    .glowing-path {
+                        filter: drop-shadow(0 0 4px #10B981);
                     }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
+                    .leaflet-container {
+                        font-family: inherit;
                     }
-                }
-                .animate-fade-in-up {
-                    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-                }
-            `}} />
+                    .map-container {
+                        height: 100% !important;
+                        width: 100% !important;
+                    }
+                    @keyframes fadeInUp {
+                        from {
+                            opacity: 0;
+                            transform: translateY(15px);
+                        }
+                        to {
+                            opacity: 1;
+                            transform: translateY(0);
+                        }
+                    }
+                    .animate-fade-in-up {
+                        animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                    }
+                `
+            }} />
         </div>
     );
 

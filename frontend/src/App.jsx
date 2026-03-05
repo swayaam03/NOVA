@@ -30,6 +30,7 @@ function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/mission-history" element={<MissionHistory />} />
             <Route path="/performance" element={<Performance />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
 
           {/* Accessible to Admin, Police, and Ambulance */}
@@ -40,9 +41,7 @@ function App() {
           </Route>
 
           {/* Accessible to Admin and Traffic Police */}
-          <Route element={<ProtectedRoute allowedRoles={['Admin', 'admin', 'Traffic Police', 'traffic police']} />}>
-            <Route path="/settings" element={<Settings />} />
-          </Route>
+          {/* Removed Settings route role restriction temporarily for debugging */}
 
           {/* Fallback routing */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
