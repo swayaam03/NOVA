@@ -191,7 +191,19 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                     if (onTelemetryUpdate) {
                         onTelemetryUpdate(prev => ({ ...prev, status: 'Green Corridor Active', trafficDensity: 'LOW' }));
                     }
-                    startAmbulanceSimulation(coordinates);
+                    const missionData = {
+                        missionId: Math.floor(1000 + Math.random() * 9000).toString(),
+                        source: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                        destination: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination",
+                        distance: parseFloat(distanceStr),
+                        timeTaken: durationMins,
+                        signalsCleared: mockTotalSignals,
+                        normalETA: Math.ceil(durationMins * 1.5),
+                        optimizedETA: durationMins,
+                        timeSaved: Math.ceil(durationMins * 0.5),
+                        status: 'Completed'
+                    };
+                    startAmbulanceSimulation(coordinates, missionData);
                 }, 1500);
             }
         } catch (error) {
@@ -220,14 +232,26 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                 if (onTelemetryUpdate) {
                     onTelemetryUpdate(prev => ({ ...prev, status: 'Green Corridor Active', trafficDensity: 'LOW' }));
                 }
-                startAmbulanceSimulation(straightLine);
+                const missionData = {
+                    missionId: Math.floor(1000 + Math.random() * 9000).toString(),
+                    source: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                    destination: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination",
+                    distance: 4.5,
+                    timeTaken: 10,
+                    signalsCleared: 8,
+                    normalETA: 15,
+                    optimizedETA: 10,
+                    timeSaved: 5,
+                    status: 'Completed'
+                };
+                startAmbulanceSimulation(straightLine, missionData);
             }, 1500);
         } finally {
             setLoadingRoute(false);
         }
     };
 
-    const startAmbulanceSimulation = (path) => {
+    const startAmbulanceSimulation = (path, missionData) => {
         setIsSimulating(true);
         let currentIndex = 0;
         const totalPoints = path.length;
@@ -255,6 +279,17 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                 setIsSimulating(false);
                 if (onTelemetryUpdate) {
                     onTelemetryUpdate(prev => ({ ...prev, status: 'Arrived', progress: 100, signalsCleared: prev.totalSignals }));
+                }
+
+                // Post mission to backend
+                if (missionData) {
+                    fetch('http://localhost:5000/api/missions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(missionData)
+                    }).catch(err => console.error("Failed to post mission:", err));
                 }
             }
         }, 100); // adjust speed by changing interval based on path length
