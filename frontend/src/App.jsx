@@ -10,7 +10,7 @@ import Dashboard from './pages/Dashboard';
 import Analytics from './pages/Analytics';
 import Settings from './pages/Settings';
 import Control from './pages/Control';
-import MLTest from './pages/MLTest';
+import NavigationInsights from './pages/NavigationInsights';
 import AmbulanceMap from './pages/AmbulanceMap';
 import MissionHistory from './pages/MissionHistory';
 
@@ -31,10 +31,10 @@ function App() {
             <Route path="/mission-history" element={<MissionHistory />} />
           </Route>
 
-          {/* Accessible to Admin and Police only */}
-          <Route element={<ProtectedRoute allowedRoles={['Admin', 'Traffic Police']} />}>
+          {/* Accessible to Admin, Police, and Ambulance */}
+          <Route element={<ProtectedRoute allowedRoles={['Admin', 'Traffic Police', 'ambulance']} />}>
             <Route path="/control" element={<Control />} />
-            <Route path="/ml-test" element={<MLTest />} />
+            <Route path="/navigation-insights" element={<NavigationInsights />} />
             <Route path="/ambulance-map" element={<AmbulanceMap />} />
           </Route>
 

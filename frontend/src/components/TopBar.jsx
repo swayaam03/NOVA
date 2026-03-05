@@ -20,7 +20,7 @@ const TopBar = () => {
     navigate('/login');
   };
   return (
-    <nav className="w-full flex justify-between items-center py-4 px-6 rounded-3xl bg-card shadow-modern border border-white/50 backdrop-blur-sm relative z-50">
+    <nav className="w-full flex justify-between items-center py-4 px-6 rounded-3xl bg-card shadow-modern border border-white/50 backdrop-blur-sm relative z-[9999]">
       <div className="flex items-center gap-4">
         <div className="text-2xl font-black tracking-tight text-gray-800 pr-5 border-r-2 border-gray-200">NOVA</div>
         <div className="text-sm font-semibold text-gray-500 tracking-wide uppercase">

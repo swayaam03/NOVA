@@ -65,7 +65,7 @@ const Dashboard = () => {
             <div className="max-w-[1400px] mx-auto min-h-[calc(100vh-48px)] flex flex-col gap-6">
 
                 {/* Simplified Header */}
-                <div className="relative z-50">
+                <div className="relative z-[9999]">
                     <TopBar />
                 </div>
 
