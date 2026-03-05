@@ -91,6 +91,11 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
     const [isSimulating, setIsSimulating] = useState(false);
     const [loadingRoute, setLoadingRoute] = useState(false);
 
+    // Time Saved Feature States
+    const [normalETA, setNormalETA] = useState(null);
+    const [optimizedETA, setOptimizedETA] = useState(null);
+    const [showTimeSaved, setShowTimeSaved] = useState(false);
+
     // Heatmap states
     const [showTrafficHeatmap, setShowTrafficHeatmap] = useState(false);
     const [trafficPoints, setTrafficPoints] = useState([]);
@@ -157,6 +162,11 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                 const rawDurationSecs = r.duration; // in seconds
                 const distanceStr = (rawDistanceMs / 1000).toFixed(1) + " km";
                 const durationMins = Math.ceil(rawDurationSecs / 60);
+
+                // Calculate ETAs for Time Saved feature
+                const currentOptimizedETA = durationMins;
+                const currentNormalETA = Math.ceil(durationMins * 1.5); // Add 50% for standard traffic
+
                 const etaStr = durationMins > 60 ? Math.floor(durationMins / 60) + " hr " + (durationMins % 60) + " min" : durationMins + " min";
                 const mockTotalSignals = Math.floor(rawDistanceMs / 800) + 3; // Simulate signals count based on distance
                 const avgSpeedStr = Math.round((rawDistanceMs / 1000) / (rawDurationSecs / 3600)) + " km/h";
@@ -164,6 +174,11 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                 const coordinates = r.geometry.coordinates.map(coord => [coord[1], coord[0]]); // OSRM returns [lng, lat]
                 setRoute(coordinates);
                 setIsGreenCorridor(false);
+                setShowTimeSaved(false); // Reset the card visibility when new route starts
+
+                // Set the states immediately but they won't show until timeout triggers showTimeSaved
+                setNormalETA(currentNormalETA);
+                setOptimizedETA(currentOptimizedETA);
                 setAmbulancePos(coordinates[0]);
                 setIsSimulating(false);
                 if (simulationRef.current) clearInterval(simulationRef.current);
@@ -188,6 +203,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                 // Simulate green corridor activation after 1.5s
                 setTimeout(() => {
                     setIsGreenCorridor(true);
+                    setShowTimeSaved(true); // Trigger the Time Saved card animation
                     if (onTelemetryUpdate) {
                         onTelemetryUpdate(prev => ({ ...prev, status: 'Green Corridor Active', trafficDensity: 'LOW' }));
                     }
@@ -212,6 +228,9 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
             const straightLine = [start, end];
             setRoute(straightLine);
             setAmbulancePos(start);
+            setNormalETA(15);
+            setOptimizedETA(10);
+            setShowTimeSaved(false);
             if (onTelemetryUpdate) {
                 onTelemetryUpdate(prev => ({
                     ...prev,
@@ -229,6 +248,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
             }
             setTimeout(() => {
                 setIsGreenCorridor(true);
+                setShowTimeSaved(true);
                 if (onTelemetryUpdate) {
                     onTelemetryUpdate(prev => ({ ...prev, status: 'Green Corridor Active', trafficDensity: 'LOW' }));
                 }
@@ -388,6 +408,28 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                             </div>
                         </div>
                     )}
+
+                    {/* Time Saved Comparison Card (Animated) */}
+                    {showTimeSaved && normalETA && optimizedETA && (
+                        <div className="mt-2 p-5 rounded-xl bg-white border border-green-100 shadow-md flex flex-col transition-all duration-700 ease-out transform translate-y-0 opacity-100 animate-fade-in-up">
+                            <div className="flex justify-between items-center mb-2">
+                                <span className="text-sm font-semibold text-gray-500">Normal ETA:</span>
+                                <span className="text-sm font-bold text-gray-400 line-through decoration-gray-300">{normalETA} min</span>
+                            </div>
+                            <div className="flex justify-between items-center mb-4">
+                                <span className="text-sm font-semibold text-gray-800">Green Corridor ETA:</span>
+                                <span className="text-lg font-black text-green-600">{optimizedETA} min</span>
+                            </div>
+                            <div className="w-full bg-green-50 border border-green-200 rounded-lg py-3 flex items-center justify-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-600" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                                </svg>
+                                <span className="font-bold text-green-700 tracking-wide">
+                                    TIME SAVED: {normalETA - optimizedETA} MINUTES
+                                </span>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -465,7 +507,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                 </div>
             </div>
 
-            {/* Global Styles for Glow */}
+            {/* Global Styles for Glow & Animations */}
             <style dangerouslySetInnerHTML={{
                 __html: `
                 .glowing-path {
@@ -473,6 +515,19 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                 }
                 .leaflet-container {
                     font-family: inherit;
+                }
+                @keyframes fadeInUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(15px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+                .animate-fade-in-up {
+                    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
                 }
             `}} />
         </div>
