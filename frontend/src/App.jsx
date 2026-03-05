@@ -7,10 +7,10 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
-import Analytics from './pages/Analytics';
 import Settings from './pages/Settings';
 import Control from './pages/Control';
 import NavigationInsights from './pages/NavigationInsights';
+import Performance from './pages/Performance';
 import AmbulanceMap from './pages/AmbulanceMap';
 import MissionHistory from './pages/MissionHistory';
 
@@ -29,6 +29,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/mission-history" element={<MissionHistory />} />
+            <Route path="/performance" element={<Performance />} />
           </Route>
 
           {/* Accessible to Admin, Police, and Ambulance */}
@@ -38,9 +39,8 @@ function App() {
             <Route path="/ambulance-map" element={<AmbulanceMap />} />
           </Route>
 
-          {/* Accessible to Admin only */}
-          <Route element={<ProtectedRoute allowedRoles={['Admin']} />}>
-            <Route path="/analytics" element={<Analytics />} />
+          {/* Accessible to Admin and Traffic Police */}
+          <Route element={<ProtectedRoute allowedRoles={['Admin', 'admin', 'Traffic Police', 'traffic police']} />}>
             <Route path="/settings" element={<Settings />} />
           </Route>
 
