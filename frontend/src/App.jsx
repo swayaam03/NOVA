@@ -12,6 +12,7 @@ import Settings from './pages/Settings';
 import Control from './pages/Control';
 import MLTest from './pages/MLTest';
 import AmbulanceMap from './pages/AmbulanceMap';
+import MissionHistory from './pages/MissionHistory';
 
 function App() {
   return (
@@ -27,6 +28,7 @@ function App() {
           {/* Accessible to everyone who is authenticated */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/mission-history" element={<MissionHistory />} />
           </Route>
 
           {/* Accessible to Admin and Police only */}
