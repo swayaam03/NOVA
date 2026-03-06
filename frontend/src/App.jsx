@@ -13,6 +13,9 @@ import NavigationInsights from './pages/NavigationInsights';
 import Performance from './pages/Performance';
 import AmbulanceMap from './pages/AmbulanceMap';
 import MissionHistory from './pages/MissionHistory';
+import Analytics from './pages/Analytics';
+import MLTest from './pages/MLTest';
+import Logs from './pages/Logs';
 
 function App() {
   return (
@@ -38,6 +41,9 @@ function App() {
             <Route path="/control" element={<Control />} />
             <Route path="/navigation-insights" element={<NavigationInsights />} />
             <Route path="/ambulance-map" element={<AmbulanceMap />} />
+            <Route path="/analytics" element={<Analytics />} />
+            <Route path="/ml-test" element={<MLTest />} />
+            <Route path="/logs" element={<Logs />} />
           </Route>
 
           {/* Accessible to Admin and Traffic Police */}
