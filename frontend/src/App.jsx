@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import DashboardLayout from './components/DashboardLayout';
 
 // Pages
 import Login from './pages/Login';
@@ -26,28 +27,26 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
 
-          {/* Protected Routes */}
+          {/* Protected Routes Wrapper */}
+          <Route element={<DashboardLayout />}>
+            {/* Accessible to everyone who is authenticated */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/mission-history" element={<MissionHistory />} />
+              <Route path="/performance" element={<Performance />} />
+              <Route path="/settings" element={<Settings />} />
+            </Route>
 
-          {/* Accessible to everyone who is authenticated */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/mission-history" element={<MissionHistory />} />
-            <Route path="/performance" element={<Performance />} />
-            <Route path="/settings" element={<Settings />} />
+            {/* Accessible to Admin, Police, and Ambulance */}
+            <Route element={<ProtectedRoute allowedRoles={['Admin', 'Traffic Police', 'ambulance']} />}>
+              <Route path="/control" element={<Control />} />
+              <Route path="/navigation-insights" element={<NavigationInsights />} />
+              <Route path="/ambulance-map" element={<AmbulanceMap />} />
+              <Route path="/analytics" element={<Analytics />} />
+              <Route path="/ml-test" element={<MLTest />} />
+              <Route path="/logs" element={<Logs />} />
+            </Route>
           </Route>
-
-          {/* Accessible to Admin, Police, and Ambulance */}
-          <Route element={<ProtectedRoute allowedRoles={['Admin', 'Traffic Police', 'ambulance']} />}>
-            <Route path="/control" element={<Control />} />
-            <Route path="/navigation-insights" element={<NavigationInsights />} />
-            <Route path="/ambulance-map" element={<AmbulanceMap />} />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/ml-test" element={<MLTest />} />
-            <Route path="/logs" element={<Logs />} />
-          </Route>
-
-          {/* Accessible to Admin and Traffic Police */}
-          {/* Removed Settings route role restriction temporarily for debugging */}
 
           {/* Fallback routing */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

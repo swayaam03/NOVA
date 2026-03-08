@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import TopBar from '../components/TopBar';
 import CameraCard from '../components/CameraCard';
 import TrafficStatsPanel from '../components/TrafficStatsPanel';
-import Sidebar from '../components/Sidebar';
+
 import TripIntelligencePanel from '../components/TripIntelligencePanel';
 import AmbulanceMap from './AmbulanceMap';
 
@@ -61,66 +61,63 @@ const Dashboard = () => {
     });
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 p-6 md:pl-72 font-sans transition-all duration-300">
-            <Sidebar />
-            <div className="max-w-[1400px] mx-auto min-h-[calc(100vh-48px)] flex flex-col gap-6">
+        <>
 
-                {/* Simplified Header */}
-                <div className="relative z-[9999]">
-                    <TopBar />
-                </div>
-
-                {/* View changes based on Role */}
-                {role === 'ambulance' ? (
-                    <div className="flex-1 w-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden relative min-h-[500px]">
-                        {/* We use the AmbulanceMap here minus its own layout wrappers */}
-                        <AmbulanceMap isEmbedded={true} onTelemetryUpdate={setAmbulanceTelemetry} />
-                    </div>
-                ) : (
-                    /* 2x2 Independent Lane Grid Layout */
-                    <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                        {trafficData.lanes.map((lane) => (
-                            <CameraCard
-                                key={lane.id}
-                                lane={lane.id}
-                                density={lane.density}
-                                vehicles={lane.count}
-                                hasAmbulance={lane.emergency}
-                                signalState={lane.signal}
-                                userRole={role}
-                                onOverride={() => handleOverride(lane.id)}
-                            />
-                        ))}
-                    </div>
-                )}
-
-                {/* Analytics & Navigation Footer Group */}
-                <div className="flex flex-col gap-4 mt-auto">
-                    {role === 'ambulance' ? (
-                        <TripIntelligencePanel
-                            distance={ambulanceTelemetry.distance}
-                            eta={ambulanceTelemetry.eta}
-                            signalsCleared={ambulanceTelemetry.signalsCleared}
-                            totalSignals={ambulanceTelemetry.totalSignals}
-                            avgSpeed={ambulanceTelemetry.avgSpeed}
-                            status={ambulanceTelemetry.status}
-                            location={ambulanceTelemetry.location}
-                            trafficDensity={ambulanceTelemetry.trafficDensity}
-                            progress={ambulanceTelemetry.progress}
-                            startLocName={ambulanceTelemetry.startLocName}
-                            endLocName={ambulanceTelemetry.endLocName}
-                        />
-                    ) : (
-                        <TrafficStatsPanel
-                            totalVehicles={totalVehicles}
-                            maxCongestion={`Lane ${maxCongestionLane?.id || '?'}`}
-                            systemStatus={trafficData.systemStatus}
-                        />
-                    )}
-                </div>
-
+            {/* Simplified Header */}
+            <div className="relative z-[9999]">
+                <TopBar />
             </div>
-        </div>
+
+            {/* View changes based on Role */}
+            {role === 'ambulance' ? (
+                <div className="flex-1 w-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden relative min-h-[500px]">
+                    {/* We use the AmbulanceMap here minus its own layout wrappers */}
+                    <AmbulanceMap isEmbedded={true} onTelemetryUpdate={setAmbulanceTelemetry} />
+                </div>
+            ) : (
+                /* 2x2 Independent Lane Grid Layout */
+                <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                    {trafficData.lanes.map((lane) => (
+                        <CameraCard
+                            key={lane.id}
+                            lane={lane.id}
+                            density={lane.density}
+                            vehicles={lane.count}
+                            hasAmbulance={lane.emergency}
+                            signalState={lane.signal}
+                            userRole={role}
+                            onOverride={() => handleOverride(lane.id)}
+                        />
+                    ))}
+                </div>
+            )}
+
+            {/* Analytics & Navigation Footer Group */}
+            <div className="flex flex-col gap-4 mt-auto">
+                {role === 'ambulance' ? (
+                    <TripIntelligencePanel
+                        distance={ambulanceTelemetry.distance}
+                        eta={ambulanceTelemetry.eta}
+                        signalsCleared={ambulanceTelemetry.signalsCleared}
+                        totalSignals={ambulanceTelemetry.totalSignals}
+                        avgSpeed={ambulanceTelemetry.avgSpeed}
+                        status={ambulanceTelemetry.status}
+                        location={ambulanceTelemetry.location}
+                        trafficDensity={ambulanceTelemetry.trafficDensity}
+                        progress={ambulanceTelemetry.progress}
+                        startLocName={ambulanceTelemetry.startLocName}
+                        endLocName={ambulanceTelemetry.endLocName}
+                    />
+                ) : (
+                    <TrafficStatsPanel
+                        totalVehicles={totalVehicles}
+                        maxCongestion={`Lane ${maxCongestionLane?.id || '?'}`}
+                        systemStatus={trafficData.systemStatus}
+                    />
+                )}
+            </div>
+
+        </>
     );
 };
 
