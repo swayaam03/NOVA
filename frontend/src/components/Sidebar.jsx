@@ -146,18 +146,7 @@ const Sidebar = ({ role: propRole }) => {
                     ))}
                 </nav>
 
-                {/* Sidebar Footer Context */}
-                <div className="p-6 border-t border-gray-100 shrink-0 mb-4 md:mb-0">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold shrink-0">
-                            {isAdmin ? 'A' : 'M'}
-                        </div>
-                        <div className="truncate">
-                            <p className="text-sm font-bold text-gray-900 truncate">{isAdmin ? 'Admin' : 'Ambulance'}</p>
-                            <p className="text-xs text-gray-500 font-medium truncate">Dashboard</p>
-                        </div>
-                    </div>
-                </div>
+
             </aside>
         </>
     );
