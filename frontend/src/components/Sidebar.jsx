@@ -1,0 +1,166 @@
+import React, { useState, useEffect } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+const Sidebar = ({ role: propRole }) => {
+    const { role: authRole } = useAuth();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+    const activeRole = (propRole || authRole || '').toLowerCase();
+    const isAdmin = ['admin', 'traffic police'].includes(activeRole);
+
+    const location = useLocation();
+
+    // Close mobile menu on route change
+    useEffect(() => {
+        setIsMobileMenuOpen(false);
+    }, [location.pathname]);
+
+    const adminTabs = [
+        { name: 'Dashboard', path: '/dashboard' },
+        { name: 'Analytics', path: '/analytics' },
+        { name: 'ML Test', path: '/ml-test' },
+        { name: 'Logs', path: '/logs' },
+        { name: 'Settings', path: '/settings' }
+    ];
+
+    const ambulanceTabs = [
+        { name: 'Dashboard', path: '/dashboard' },
+        { name: 'Performance', path: '/performance' },
+        { name: 'Mission History', path: '/mission-history' },
+        { name: 'Insights', path: '/navigation-insights' },
+        { name: 'Settings', path: '/settings' }
+    ];
+
+    const tabs = isAdmin ? adminTabs : ambulanceTabs;
+
+    const renderIcon = (name) => {
+        switch (name) {
+            case 'Dashboard':
+                return (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                );
+            case 'Analytics':
+            case 'Performance':
+                return (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                );
+            case 'Logs':
+                return (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                    </svg>
+                );
+            case 'ML Test':
+                return (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                );
+            case 'Mission History':
+                return (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                );
+            case 'Insights':
+                return (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6M3 21l18-18" />
+                    </svg>
+                );
+            case 'Settings':
+                return (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                );
+            default:
+                return null;
+        }
+    };
+
+    return (
+        <>
+            {/* Mobile Hamburger Button */}
+            <div className="md:hidden fixed z-[9999] bottom-6 right-6">
+                <button
+                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                    className="p-4 bg-gray-900 text-white rounded-full shadow-lg hover:bg-gray-800 transition-colors focus:outline-none flex items-center justify-center"
+                >
+                    {isMobileMenuOpen ? (
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    )}
+                </button>
+            </div>
+
+            {/* Backdrop for mobile */}
+            {isMobileMenuOpen && (
+                <div
+                    className="md:hidden fixed inset-0 bg-black/50 z-[9990] backdrop-blur-sm"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                />
+            )}
+
+            {/* Sidebar */}
+            <aside
+                className={`fixed top-0 left-0 h-screen w-64 bg-white border-r border-gray-100 shadow-sm z-[9995] flex flex-col transition-transform duration-300 ease-in-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+                    }`}
+            >
+                {/* Logo Area */}
+                <div className="h-20 flex items-center px-8 border-b border-gray-100/50 shrink-0">
+                    <h1 className="text-3xl font-black text-gray-900 tracking-tighter">
+                        NOVA<span className="text-blue-600">.</span>
+                    </h1>
+                </div>
+
+                {/* Navigation Links */}
+                <nav className="flex-1 overflow-y-auto py-6 px-4 flex flex-col gap-2">
+                    {tabs.map((tab) => (
+                        <NavLink
+                            key={tab.name}
+                            to={tab.path}
+                            className={({ isActive }) =>
+                                `flex items-center px-4 py-3 rounded-xl font-bold text-sm tracking-wide transition-all ${isActive
+                                    ? 'bg-gray-900 text-white shadow-md'
+                                    : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                                }`
+                            }
+                        >
+                            <div className="flex items-center gap-3">
+                                <div className={({ isActive }) => isActive ? "text-white" : ""}>{renderIcon(tab.name)}</div>
+                                <span>{tab.name}</span>
+                            </div>
+                        </NavLink>
+                    ))}
+                </nav>
+
+                {/* Sidebar Footer Context */}
+                <div className="p-6 border-t border-gray-100 shrink-0 mb-4 md:mb-0">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold shrink-0">
+                            {isAdmin ? 'A' : 'M'}
+                        </div>
+                        <div className="truncate">
+                            <p className="text-sm font-bold text-gray-900 truncate">{isAdmin ? 'Admin' : 'Ambulance'}</p>
+                            <p className="text-xs text-gray-500 font-medium truncate">Dashboard</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </>
+    );
+};
+
+export default Sidebar;

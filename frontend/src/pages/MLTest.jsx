@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/TopBar';
-import BottomNavigation from '../components/BottomNavigation';
+import Sidebar from '../components/Sidebar';
 import axios from 'axios';
 
 const MLTest = () => {
@@ -75,7 +75,8 @@ const MLTest = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 p-6 font-sans">
+        <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 p-6 md:pl-72 font-sans transition-all duration-300">
+            <Sidebar />
             <div className="max-w-[1400px] mx-auto min-h-[calc(100vh-48px)] flex flex-col gap-6">
 
                 <div className="relative z-50">
@@ -234,8 +235,6 @@ const MLTest = () => {
                         </div>
                     </div>
                 </div>
-
-                <BottomNavigation />
             </div>
         </div>
     );
