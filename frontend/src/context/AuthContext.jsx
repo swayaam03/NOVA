@@ -37,7 +37,7 @@ export const AuthProvider = ({ children }) => {
         const decoded = jwtDecode(newToken);
         setToken(newToken);
         setRole(decoded.role);
-        setUser({ id: decoded.id });
+        setUser({ id: decoded.id, email: decoded.email });
     };
 
     const logout = () => {
