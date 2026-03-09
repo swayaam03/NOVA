@@ -6,6 +6,10 @@ const missionSchema = new mongoose.Schema({
         required: true,
         unique: true
     },
+    ambulanceId: {
+        type: String,
+        default: 'AMB-001'
+    },
     source: {
         type: String,
         required: true
@@ -16,30 +20,39 @@ const missionSchema = new mongoose.Schema({
     },
     distance: {
         type: Number, // in km
-        required: true
+        default: 0
     },
     timeTaken: {
         type: Number, // in minutes
-        required: true
+        default: 0
     },
     signalsCleared: {
         type: Number,
-        required: true
+        default: 0
     },
     normalETA: {
         type: Number, // in minutes
+        default: 0
     },
     optimizedETA: {
         type: Number, // in minutes
+        default: 0
     },
     timeSaved: {
         type: Number, // in minutes
-        required: true
+        default: 0
     },
     status: {
         type: String,
         enum: ['Completed', 'Cancelled', 'In Progress'],
-        default: 'Completed'
+        default: 'In Progress'
+    },
+    startTime: {
+        type: Date,
+        default: Date.now
+    },
+    endTime: {
+        type: Date
     },
     date: {
         type: Date,

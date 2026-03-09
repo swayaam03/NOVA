@@ -86,7 +86,9 @@ const MissionHistory = () => {
 
     useEffect(() => {
         fetchMissions();
-    }, []);
+        const interval = setInterval(fetchMissions, 10000);
+        return () => clearInterval(interval);
+    }, [token]);
 
     const fetchMissions = async () => {
         try {

@@ -3,6 +3,8 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import TopBar from '../components/TopBar';
+import { useAuth } from '../context/AuthContext';
+import { startMission as apiStartMission, completeMission as apiCompleteMission } from '../services/missionService';
 
 // Fix Leaflet's default icon issue with bundlers
 import icon from 'leaflet/dist/images/marker-icon.png';
@@ -110,6 +112,7 @@ const HeatmapLayer = ({ points }) => {
 };
 
 const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
+    const { token } = useAuth();
     const [startLoc, setStartLoc] = useState('');
     const [endLoc, setEndLoc] = useState('');
     const [route, setRoute] = useState([]);
@@ -117,6 +120,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
     const [ambulancePos, setAmbulancePos] = useState(null);
     const [isSimulating, setIsSimulating] = useState(false);
     const [loadingRoute, setLoadingRoute] = useState(false);
+    const [activeMissionId, setActiveMissionId] = useState(null);
 
     // Time Saved Feature States
     const [normalETA, setNormalETA] = useState(null);
@@ -228,23 +232,39 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                 }
 
                 // Simulate green corridor activation after 1.5s
-                setTimeout(() => {
+                setTimeout(async () => {
                     setIsGreenCorridor(true);
-                    setShowTimeSaved(true); // Trigger the Time Saved card animation
+                    setShowTimeSaved(true);
                     if (onTelemetryUpdate) {
                         onTelemetryUpdate(prev => ({ ...prev, status: 'Green Corridor Active', trafficDensity: 'LOW' }));
                     }
+
+                    // Start mission in DB
+                    let missionId = `M-${Date.now()}`;
+                    try {
+                        const started = await apiStartMission(token, {
+                            source: LOCATIONS.find(l => l.id === startLoc)?.name || 'Unknown',
+                            destination: LOCATIONS.find(l => l.id === endLoc)?.name || 'Unknown',
+                            distance: parseFloat(distanceStr),
+                            normalETA: Math.ceil(durationMins * 1.5),
+                            optimizedETA: durationMins
+                        });
+                        missionId = started.missionId;
+                        setActiveMissionId(missionId);
+                    } catch (e) {
+                        console.error('Failed to start mission in DB', e);
+                    }
+
                     const missionData = {
-                        missionId: Math.floor(1000 + Math.random() * 9000).toString(),
-                        source: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
-                        destination: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination",
+                        missionId,
+                        source: LOCATIONS.find(l => l.id === startLoc)?.name || 'Hospital',
+                        destination: LOCATIONS.find(l => l.id === endLoc)?.name || 'Destination',
                         distance: parseFloat(distanceStr),
                         timeTaken: durationMins,
                         signalsCleared: mockTotalSignals,
                         normalETA: Math.ceil(durationMins * 1.5),
                         optimizedETA: durationMins,
-                        timeSaved: Math.ceil(durationMins * 0.5),
-                        status: 'Completed'
+                        timeSaved: Math.ceil(durationMins * 0.5)
                     };
                     startAmbulanceSimulation(coordinates, missionData);
                 }, 1500);
@@ -328,15 +348,14 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                     onTelemetryUpdate(prev => ({ ...prev, status: 'Arrived', progress: 100, signalsCleared: prev.totalSignals }));
                 }
 
-                // Post mission to backend
-                if (missionData) {
-                    fetch('http://localhost:5000/api/missions', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify(missionData)
-                    }).catch(err => console.error("Failed to post mission:", err));
+                // Complete mission in DB
+                if (missionData && missionData.missionId) {
+                    apiCompleteMission(token, {
+                        missionId: missionData.missionId,
+                        signalsCleared: missionData.signalsCleared || 0,
+                        timeSaved: missionData.timeSaved || 0,
+                        timeTaken: missionData.timeTaken || 0
+                    }).catch(err => console.error('Failed to complete mission in DB:', err));
                 }
             }
         }, 100); // adjust speed by changing interval based on path length
