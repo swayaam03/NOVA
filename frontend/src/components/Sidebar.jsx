@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const Sidebar = ({ role: propRole }) => {
+const Sidebar = ({ role: propRole, isCollapsed, setIsCollapsed }) => {
     const { role: authRole } = useAuth();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -115,14 +115,29 @@ const Sidebar = ({ role: propRole }) => {
 
             {/* Sidebar */}
             <aside
-                className={`fixed top-0 left-0 h-screen w-64 bg-white border-r border-gray-100 shadow-sm z-[9995] flex flex-col transition-transform duration-300 ease-in-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
-                    }`}
+                className={`fixed top-0 left-0 h-screen bg-white border-r border-gray-100 shadow-sm z-[9995] flex flex-col transition-all duration-300 ease-in-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+                    } ${isCollapsed ? 'w-20' : 'w-64'}`}
             >
+                {/* Sidebar Desktop Toggle Button */}
+                <button
+                    onClick={() => setIsCollapsed(!isCollapsed)}
+                    className={`hidden md:flex absolute top-6 -right-4 w-8 h-8 bg-white border border-gray-200 rounded-full shadow-md items-center justify-center z-[10000] text-gray-500 hover:text-blue-600 hover:border-blue-200 transition-all ${isCollapsed ? 'rotate-180' : ''}`}
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
                 {/* Logo Area */}
-                <div className="h-20 flex items-center px-8 border-b border-gray-100/50 shrink-0">
-                    <h1 className="text-3xl font-black text-gray-900 tracking-tighter">
-                        NOVA<span className="text-blue-600">.</span>
-                    </h1>
+                <div className={`h-20 flex items-center border-b border-gray-100/50 shrink-0 transition-all overflow-hidden ${isCollapsed ? 'justify-center px-0' : 'px-8'}`}>
+                    {isCollapsed ? (
+                        <h1 className="text-3xl font-black text-gray-900 tracking-tighter">
+                            N<span className="text-blue-600">.</span>
+                        </h1>
+                    ) : (
+                        <h1 className="text-3xl font-black text-gray-900 tracking-tighter whitespace-nowrap">
+                            NOVA<span className="text-blue-600">.</span>
+                        </h1>
+                    )}
                 </div>
 
                 {/* Navigation Links */}
@@ -132,15 +147,16 @@ const Sidebar = ({ role: propRole }) => {
                             key={tab.name}
                             to={tab.path}
                             className={({ isActive }) =>
-                                `flex items-center px-4 py-3 rounded-xl font-bold text-sm tracking-wide transition-all ${isActive
+                                `flex items-center py-3 rounded-xl font-bold text-sm tracking-wide transition-all ${isActive
                                     ? 'bg-gray-900 text-white shadow-md'
                                     : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-                                }`
+                                } ${isCollapsed ? 'justify-center px-0' : 'px-4'}`
                             }
+                            title={isCollapsed ? tab.name : undefined}
                         >
-                            <div className="flex items-center gap-3">
-                                <div className={({ isActive }) => isActive ? "text-white" : ""}>{renderIcon(tab.name)}</div>
-                                <span>{tab.name}</span>
+                            <div className="flex items-center justify-center">
+                                <div className={({ isActive }) => isActive ? "text-white flex-shrink-0" : "flex-shrink-0"}>{renderIcon(tab.name)}</div>
+                                {!isCollapsed && <span className="ml-3 whitespace-nowrap">{tab.name}</span>}
                             </div>
                         </NavLink>
                     ))}
