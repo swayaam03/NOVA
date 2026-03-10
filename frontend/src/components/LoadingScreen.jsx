@@ -29,32 +29,17 @@ const LoadingScreen = ({ onComplete }) => {
             }}
         >
             {/* Logo */}
-            <div style={{ marginBottom: '24px' }}>
+            <div style={{ marginBottom: '48px', animation: 'novaLogoFadeIn 0.7s ease forwards' }}>
                 <img
                     src="/assets/nova-logo-light.png"
                     alt="NOVA Logo"
                     style={{
-                        height: '96px',
+                        height: '120px',
                         width: 'auto',
                         objectFit: 'contain',
-                        animation: 'novaLogoFadeIn 0.7s ease forwards',
                     }}
                 />
             </div>
-
-            {/* Brand Name */}
-            <h1
-                style={{
-                    fontSize: '2.5rem',
-                    fontWeight: 900,
-                    color: '#111827',
-                    letterSpacing: '-0.04em',
-                    marginBottom: '8px',
-                    animation: 'novaLogoFadeIn 0.7s ease 0.15s both',
-                }}
-            >
-                NOVA
-            </h1>
 
             {/* Tagline */}
             <p
