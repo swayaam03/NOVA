@@ -21,18 +21,10 @@ const TopBar = () => {
   };
   return (
     <nav className="w-full flex justify-between items-center py-4 px-6 rounded-3xl bg-card shadow-modern border border-white/50 backdrop-blur-sm relative z-[9999]">
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-3 pr-5 border-r-2 border-gray-200">
-          <img
-            src="/assets/nova-logo-light.png"
-            alt="NOVA Logo"
-            style={{ height: '40px', width: 'auto', objectFit: 'contain' }}
-          />
-          <span className="text-2xl font-black tracking-tight text-gray-800">NOVA</span>
-        </div>
-        <div className="text-sm font-semibold text-gray-500 tracking-wide uppercase">
-          Neural Optimization &amp; Vision Analytics
-        </div>
+      <div className="flex items-center gap-3">
+        <span style={{ fontWeight: 900, fontSize: '24px', color: '#111827', letterSpacing: '-0.02em' }}>NOVA</span>
+        <span style={{ width: '1px', height: '16px', background: '#d1d5db', display: 'inline-block' }} />
+        <span style={{ fontSize: '18px', color: '#6b7280', fontWeight: 500 }}>Neural Optimization &amp; Vision Analytics</span>
       </div>
 
       <div className="flex items-center gap-6">

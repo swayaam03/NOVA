@@ -41,10 +41,12 @@ const Login = () => {
         <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 p-6 flex items-center justify-center font-sans">
             <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm border border-gray-100">
                 <div className="flex flex-col items-center mb-8">
-                    <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center shadow-md mb-4">
-                        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
+                    <div className="mb-4">
+                        <img
+                            src="/assets/nova-logo-light.png"
+                            alt="NOVA Logo"
+                            style={{ height: '64px', width: 'auto', objectFit: 'contain' }}
+                        />
                     </div>
                     <h2 className="text-2xl font-bold text-gray-800 tracking-tight">NOVA System Login</h2>
                     <p className="text-sm text-gray-500 mt-1">Authenticate to access control panel</p>

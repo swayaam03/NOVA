@@ -128,26 +128,13 @@ const Sidebar = ({ role: propRole, isCollapsed, setIsCollapsed }) => {
                     </svg>
                 </button>
                 {/* Logo Area */}
-                <div className={`h-20 flex items-center border-b border-gray-100/50 shrink-0 transition-all overflow-hidden ${isCollapsed ? 'justify-center px-0' : 'px-6'}`}>
-                    {isCollapsed ? (
-                        <img
-                            src="/assets/nova-logo-light.png"
-                            alt="NOVA"
-                            title="NOVA"
-                            style={{ height: '28px', width: 'auto', objectFit: 'contain' }}
-                        />
-                    ) : (
-                        <div className="flex items-center gap-3">
-                            <img
-                                src="/assets/nova-logo-light.png"
-                                alt="NOVA Logo"
-                                style={{ height: '40px', width: 'auto', objectFit: 'contain' }}
-                            />
-                            <h1 className="text-2xl font-black text-gray-900 tracking-tighter whitespace-nowrap">
-                                NOVA<span className="text-blue-600">.</span>
-                            </h1>
-                        </div>
-                    )}
+                <div className="h-20 flex items-center justify-center border-b border-gray-100/50 shrink-0">
+                    <img
+                        src="/assets/nova-logo-light.png"
+                        alt="NOVA"
+                        title="NOVA"
+                        style={{ height: '100px', width: 'auto', objectFit: 'contain' }}
+                    />
                 </div>
 
                 {/* Navigation Links */}
