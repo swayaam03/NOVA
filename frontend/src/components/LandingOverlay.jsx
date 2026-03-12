@@ -4,32 +4,35 @@ import { useNavigate } from 'react-router-dom';
 const sectionsData = [
     {
         title: "Admin Control System",
-        desc: "AI traffic monitoring, analytics, and system control.",
+        desc: "Central command center for monitoring and optimizing city traffic using AI-powered analytics.",
         border: "border-gray-900",
         features: [
-            { text: "AI Traffic Monitoring", color: "bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]" },
-            { text: "Signal Optimization", color: "bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]" },
-            { text: "Data Analytics", color: "bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]" }
+            { label: "AI Traffic Monitoring", text: "Analyze vehicle density and traffic flow across intersections.", color: "bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]" },
+            { label: "Signal Optimization", text: "Automatically adjust signal timings to reduce congestion.", color: "bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]" },
+            { label: "Traffic Analytics", text: "Visual dashboards showing peak traffic patterns and trends.", color: "bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]" },
+            { label: "Emergency Coordination", text: "Prepare and manage green corridors for emergency vehicles.", color: "bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]" }
         ]
     },
     {
         title: "Police Traffic Control",
-        desc: "Traffic monitoring, congestion management, and emergency corridor preparation.",
+        desc: "Real-time traffic supervision tools that help officers manage congestion and respond quickly to road incidents.",
         border: "border-yellow-500",
         features: [
-            { text: "Traffic Monitoring", color: "bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]" },
-            { text: "Congestion Management", color: "bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]" },
-            { text: "Emergency Corridor Prep", color: "bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]" }
+            { label: "Live Traffic Monitoring", text: "View real-time congestion levels across major roads.", color: "bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]" },
+            { label: "Manual Signal Control", text: "Override signals when necessary to manage traffic flow.", color: "bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]" },
+            { label: "Congestion Management", text: "Redirect traffic during heavy congestion or road incidents.", color: "bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]" },
+            { label: "Emergency Route Preparation", text: "Assist in clearing routes for emergency vehicles.", color: "bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]" }
         ]
     },
     {
         title: "Ambulance Emergency Routing",
-        desc: "Green corridor routing, route optimization, and time saved.",
+        desc: "Smart emergency navigation that creates a green corridor to minimize ambulance travel time.",
         border: "border-green-500",
         features: [
-            { text: "Green Corridor Routing", color: "bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]" },
-            { text: "Route Optimization", color: "bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]" },
-            { text: "Time Saved Metrics", color: "bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]" }
+            { label: "Green Corridor Routing", text: "Turn signals green along the ambulance route.", color: "bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]" },
+            { label: "Fastest Route Detection", text: "Calculate the quickest path using real-time traffic data.", color: "bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]" },
+            { label: "Signal Synchronization", text: "Coordinate multiple intersections for uninterrupted movement.", color: "bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]" },
+            { label: "Time Saved Metrics", text: "Track how much time is saved during emergency transport.", color: "bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]" }
         ]
     }
 ];
@@ -134,25 +137,20 @@ const LandingOverlay = ({ section, setSection }) => {
             <div className="absolute inset-0 flex items-center justify-end pointer-events-none overflow-hidden" style={{ paddingRight: '15%' }}>
                 
                 <div style={containerStyle} className="max-w-md w-full pointer-events-auto relative">
-                    {/* Aligned Arrow, we nudge it slightly to vertically align with title */}
-                    <div className="hidden lg:flex items-center absolute -left-32 top-8 opacity-40">
-                        <svg width="80" height="24" viewBox="0 0 80 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-900">
-                            <line x1="80" y1="12" x2="4" y2="12" />
-                            <polyline points="12 4 4 12 12 20" />
-                        </svg>
-                    </div>
-
                     <h1 className={`text-5xl font-black mb-6 tracking-tight text-gray-900 border-b-4 ${currentData.border} inline-block pb-2`}>
                         {currentData.title}
                     </h1>
                     <p className="text-gray-500 text-xl mb-10 leading-relaxed font-medium">
                         {currentData.desc}
                     </p>
-                    <div className="space-y-6 font-semibold text-gray-600 text-xl tracking-wide">
+                    <div className="space-y-6 font-medium tracking-wide">
                         {currentData.features.map((feature, idx) => (
-                            <div key={idx} className="flex items-center gap-5">
-                                <div className={`w-3.5 h-3.5 rounded-full ${feature.color}`}></div>
-                                {feature.text}
+                            <div key={idx} className="flex gap-4">
+                                <div className={`w-3 h-3 mt-1.5 shrink-0 rounded-full ${feature.color}`}></div>
+                                <div>
+                                    <div className="text-xl font-bold text-gray-800">{feature.label}</div>
+                                    <div className="text-lg text-gray-500 mt-1 leading-relaxed">{feature.text}</div>
+                                </div>
                             </div>
                         ))}
                     </div>
