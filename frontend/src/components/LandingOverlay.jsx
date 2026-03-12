@@ -43,7 +43,10 @@ const LandingOverlay = () => {
             <section style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: '15%', position: 'relative' }}>
                 <div className="max-w-md w-full relative pointer-events-auto mt-20">
                     <Arrow />
-                    <h1 className="text-5xl font-black mb-6 tracking-tight text-gray-900 border-b-4 border-gray-900 inline-block pb-2">ADMIN</h1>
+                    <h1 className="text-5xl font-black mb-6 tracking-tight text-gray-900 border-b-4 border-gray-900 inline-block pb-2">Admin Control System</h1>
+                    <p className="text-gray-500 text-xl mb-8 leading-relaxed font-medium">
+                        AI traffic monitoring, analytics, and system control.
+                    </p>
                     <div className="space-y-4 font-semibold text-gray-600 text-xl tracking-wide mt-6">
                         <div className="flex items-center gap-4">
                             <div className="w-3 h-3 rounded-full bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]"></div>
@@ -65,19 +68,22 @@ const LandingOverlay = () => {
             <section style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: '15%', position: 'relative' }}>
                 <div className="max-w-md w-full relative pointer-events-auto">
                     <Arrow />
-                    <h1 className="text-5xl font-black mb-6 tracking-tight text-gray-900 border-b-4 border-gray-900 inline-block pb-2">POLICE</h1>
+                    <h1 className="text-5xl font-black mb-6 tracking-tight text-gray-900 border-b-4 border-yellow-500 inline-block pb-2">Police Traffic Control</h1>
+                    <p className="text-gray-500 text-xl mb-8 leading-relaxed font-medium">
+                        Traffic monitoring, congestion management, and emergency corridor preparation.
+                    </p>
                     <div className="space-y-4 font-semibold text-gray-600 text-xl tracking-wide mt-6">
                         <div className="flex items-center gap-4">
                             <div className="w-3 h-3 rounded-full bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]"></div>
-                            Traffic Coordination
+                            Traffic Monitoring
                         </div>
                         <div className="flex items-center gap-4">
                             <div className="w-3 h-3 rounded-full bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]"></div>
-                            Emergency Clearance
+                            Congestion Management
                         </div>
                         <div className="flex items-center gap-4">
                             <div className="w-3 h-3 rounded-full bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]"></div>
-                            Manual Override
+                            Emergency Corridor Prep
                         </div>
                     </div>
                 </div>
@@ -87,7 +93,10 @@ const LandingOverlay = () => {
             <section style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: '15%', position: 'relative' }}>
                 <div className="max-w-md w-full relative pointer-events-auto">
                     <Arrow />
-                    <h1 className="text-5xl font-black mb-6 tracking-tight text-gray-900 border-b-4 border-gray-900 inline-block pb-2">AMBULANCE</h1>
+                    <h1 className="text-5xl font-black mb-6 tracking-tight text-gray-900 border-b-4 border-green-500 inline-block pb-2">Ambulance Emergency Routing</h1>
+                    <p className="text-gray-500 text-xl mb-8 leading-relaxed font-medium">
+                        Green corridor routing, route optimization, and time saved.
+                    </p>
                     <div className="space-y-4 font-semibold text-gray-600 text-xl tracking-wide mt-6">
                         <div className="flex items-center gap-4">
                             <div className="w-3 h-3 rounded-full bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]"></div>
@@ -95,11 +104,11 @@ const LandingOverlay = () => {
                         </div>
                         <div className="flex items-center gap-4">
                             <div className="w-3 h-3 rounded-full bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]"></div>
-                            ETA Optimization
+                            Route Optimization
                         </div>
                         <div className="flex items-center gap-4">
                             <div className="w-3 h-3 rounded-full bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]"></div>
-                            Mission Tracking
+                            Time Saved Metrics
                         </div>
                     </div>
                 </div>

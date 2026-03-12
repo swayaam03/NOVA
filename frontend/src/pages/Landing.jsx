@@ -9,6 +9,7 @@ const Landing = () => {
     return (
         <div style={{ background: 'linear-gradient(to bottom, #ffffff, #f7f9fc)' }} className="w-full h-screen overflow-hidden m-0 p-0 font-sans relative">
             <Canvas shadows camera={{ position: [0, 0, 10], fov: 35 }}>
+                <fog attach="fog" args={['#ffffff', 10, 25]} />
                 <ambientLight intensity={1.5} />
                 <directionalLight 
                     position={[5, 10, 5]} 

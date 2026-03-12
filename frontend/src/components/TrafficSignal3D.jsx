@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useScroll } from '@react-three/drei';
+import { useScroll, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 
 const TrafficSignal3D = () => {
@@ -14,9 +14,6 @@ const TrafficSignal3D = () => {
     useFrame((state, delta) => {
         if (!scroll) return;
 
-        // Note: scroll.offset ranges from 0 to 1
-        // Because pages is 3.5, the offset behaves relatively over the entire height.
-        // We still have 3 logical sections for lights.
         const offset = scroll.offset;
         
         let redTarget = 0.05;
@@ -49,53 +46,37 @@ const TrafficSignal3D = () => {
         }
 
         // Camera smoothly moves down -> Signal smoothly moves up!
-        // Red is near top, Yellow is middle, Green is near bottom
-        // This subtle shift keeps the active light vertically centered nicely
-        const targetY = (offset * 1.5) - 0.75; 
+        // The scale is 1.8. Red is at y=1.8, Yellow is y=0, Green is y=-1.8.
+        // We want the active light to perfectly center in the viewport vertically.
+        // 1.8 * 1.8 = 3.24. So target ranges from -3.24 to 3.24.
+        const targetY = (offset * 6.48) - 3.24; 
         
         if (group.current) {
-            group.current.position.y = THREE.MathUtils.lerp(group.current.position.y, targetY, delta * 4);
+            group.current.position.y = THREE.MathUtils.lerp(group.current.position.y, targetY, delta * 5);
         }
     });
 
-    const boxMaterial = <meshStandardMaterial color="#000000" roughness={0.15} metalness={0.9} />;
+    const boxMaterial = <meshStandardMaterial color="#111111" roughness={0.15} metalness={0.9} />;
     
-    // Scale up the signal so it takes ~50-60% of screen height
+    // Scale up the signal so it heavily dominates the left viewport
     return (
-        <group ref={group} position={[0, 0, 0]} scale={[0.85, 0.85, 0.85]}>
-            {/* Main Body */}
-            <mesh position={[0, 0, 0]} castShadow receiveShadow>
-                <boxGeometry args={[1.6, 4.8, 1.6]} />
+        <group ref={group} position={[0, 0, 0]} scale={[1.8, 1.8, 1.8]}>
+            {/* Main Body - sleek minimalistic rounded box */}
+            <RoundedBox args={[2.4, 6.4, 0.8]} radius={0.3} smoothness={8} castShadow receiveShadow>
                 {boxMaterial}
-            </mesh>
-
-            {/* Top Cap */}
-            <mesh position={[0, 2.4, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.8, 0.8, 0.2, 32]} />
-                {boxMaterial}
-            </mesh>
-            
-            {/* Bottom Cap */}
-            <mesh position={[0, -2.4, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.8, 0.8, 0.2, 32]} />
-                {boxMaterial}
-            </mesh>
+            </RoundedBox>
 
             {/* Lights */}
             {/* RED (Top) */}
-            <group position={[0, 1.4, 0.81]}>
-                <mesh position={[0, 0.2, 0.2]} rotation={[Math.PI / 8, 0, 0]} castShadow receiveShadow>
-                    <cylinderGeometry args={[0.6, 0.6, 0.5, 32, 1, true, 0, Math.PI]} />
-                    <meshStandardMaterial color="#000" roughness={0.5} side={THREE.DoubleSide} />
-                </mesh>
-                <mesh>
-                    <cylinderGeometry args={[0.5, 0.5, 0.1, 32]} />
+            <group position={[0, 1.8, 0.4]}>
+                <mesh rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[0.75, 0.75, 0.1, 64]} />
                     <meshStandardMaterial 
                         ref={redLightMat} 
                         color="#cc0000" 
                         emissive="#ff3b30" 
                         emissiveIntensity={5} 
-                        roughness={0.1}
+                        roughness={0.2}
                         metalness={0.1}
                         toneMapped={false} 
                     />
@@ -103,19 +84,15 @@ const TrafficSignal3D = () => {
             </group>
 
             {/* YELLOW (Middle) */}
-            <group position={[0, 0, 0.81]}>
-                <mesh position={[0, 0.2, 0.2]} rotation={[Math.PI / 8, 0, 0]} castShadow receiveShadow>
-                    <cylinderGeometry args={[0.6, 0.6, 0.5, 32, 1, true, 0, Math.PI]} />
-                    <meshStandardMaterial color="#000" roughness={0.5} side={THREE.DoubleSide} />
-                </mesh>
-                <mesh>
-                    <cylinderGeometry args={[0.5, 0.5, 0.1, 32]} />
+            <group position={[0, 0, 0.4]}>
+                <mesh rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[0.75, 0.75, 0.1, 64]} />
                     <meshStandardMaterial 
                         ref={yellowLightMat} 
                         color="#ccaa00" 
                         emissive="#ffcc00" 
                         emissiveIntensity={0.05} 
-                        roughness={0.1}
+                        roughness={0.2}
                         metalness={0.1}
                         toneMapped={false} 
                     />
@@ -123,29 +100,25 @@ const TrafficSignal3D = () => {
             </group>
 
             {/* GREEN (Bottom) */}
-            <group position={[0, -1.4, 0.81]}>
-                <mesh position={[0, 0.2, 0.2]} rotation={[Math.PI / 8, 0, 0]} castShadow receiveShadow>
-                    <cylinderGeometry args={[0.6, 0.6, 0.5, 32, 1, true, 0, Math.PI]} />
-                    <meshStandardMaterial color="#000" roughness={0.5} side={THREE.DoubleSide} />
-                </mesh>
-                <mesh>
-                    <cylinderGeometry args={[0.5, 0.5, 0.1, 32]} />
+            <group position={[0, -1.8, 0.4]}>
+                <mesh rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[0.75, 0.75, 0.1, 64]} />
                     <meshStandardMaterial 
                         ref={greenLightMat} 
                         color="#00aa00" 
                         emissive="#34c759" 
                         emissiveIntensity={0.05} 
-                        roughness={0.1}
+                        roughness={0.2}
                         metalness={0.1}
                         toneMapped={false} 
                     />
                 </mesh>
             </group>
 
-            {/* Pole */}
-            <mesh position={[0, -3.9, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.15, 0.15, 3, 32]} />
-                <meshStandardMaterial color="#444" metalness={0.8} roughness={0.3} />
+            {/* Minimal support pole */}
+            <mesh position={[0, -5.2, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.2, 0.2, 4, 32]} />
+                <meshStandardMaterial color="#333" metalness={0.8} roughness={0.3} />
             </mesh>
         </group>
     );
