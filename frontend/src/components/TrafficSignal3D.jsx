@@ -1,34 +1,39 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useScroll, RoundedBox } from '@react-three/drei';
+import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 
-const TrafficSignal3D = () => {
-    const scroll = useScroll();
+const TrafficSignal3D = ({ section }) => {
     const group = useRef();
     
+    // We keep track of previous section to trigger small rotation bounce
+    const [prevSection, setPrevSection] = useState(section);
+    const rotationOffset = useRef(0);
+
     const redLightMat = useRef();
     const yellowLightMat = useRef();
     const greenLightMat = useRef();
 
-    useFrame((state, delta) => {
-        if (!scroll) return;
+    useEffect(() => {
+        if (section !== prevSection) {
+            // Give it a little bounce/swing when changing sections
+            rotationOffset.current += (section > prevSection ? 0.25 : -0.25);
+            setPrevSection(section);
+        }
+    }, [section, prevSection]);
 
-        const offset = scroll.offset;
+    useFrame((state, delta) => {
         
+        // Define active lights
         let redTarget = 0.05;
         let yellowTarget = 0.05;
         let greenTarget = 0.05;
 
-        // Tune activation thresholds
-        if (offset < 0.25) { 
-            redTarget = 5;
-        } else if (offset >= 0.25 && offset < 0.6) {
-            yellowTarget = 5;
-        } else if (offset >= 0.6) {
-            greenTarget = 5;
-        }
+        if (section === 0) redTarget = 5;
+        if (section === 1) yellowTarget = 5;
+        if (section === 2) greenTarget = 5;
 
+        // Smooth transition for emissive intensity
         if (redLightMat.current) {
             redLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(
                 redLightMat.current.emissiveIntensity, redTarget, delta * 8
@@ -45,38 +50,47 @@ const TrafficSignal3D = () => {
             );
         }
 
-        // Camera smoothly moves down -> Signal smoothly moves up!
-        // The scale is 1.8. Red is at y=1.8, Yellow is y=0, Green is y=-1.8.
-        // We want the active light to perfectly center in the viewport vertically.
-        // 1.8 * 1.8 = 3.24. So target ranges from -3.24 to 3.24.
-        const targetY = (offset * 6.48) - 3.24; 
-        
         if (group.current) {
-            group.current.position.y = THREE.MathUtils.lerp(group.current.position.y, targetY, delta * 5);
+            // Smoothly lerp off the bounce offset
+            rotationOffset.current = THREE.MathUtils.lerp(rotationOffset.current, 0, delta * 4);
+
+            // Idle animation using time
+            const time = state.clock.getElapsedTime();
+            const idleRotY = Math.sin(time * 0.5) * 0.05 + 0.25; // Base rotation + slight idle swing
+            const idleRotX = Math.sin(time * 0.3) * 0.02; // Tiny pitch swing
+            const idleY = Math.sin(time * 1.2) * 0.05; // Tiny vertical float
+
+            group.current.rotation.y = idleRotY + rotationOffset.current;
+            group.current.rotation.x = idleRotX;
+            group.current.position.y = idleY;
         }
     });
 
-    const boxMaterial = <meshStandardMaterial color="#111111" roughness={0.15} metalness={0.9} />;
+    const boxMaterial = <meshStandardMaterial color="#1f2937" roughness={0.3} metalness={0.7} />;
     
-    // Scale up the signal so it heavily dominates the left viewport
     return (
-        <group ref={group} position={[0, 0, 0]} scale={[1.8, 1.8, 1.8]}>
-            {/* Main Body - sleek minimalistic rounded box */}
-            <RoundedBox args={[2.4, 6.4, 0.8]} radius={0.3} smoothness={8} castShadow receiveShadow>
+        // Properly framed: scaled nicely and shifted left to make space for text
+        <group ref={group} position={[-2.5, 0, 0]} scale={[1.1, 1.1, 1.1]}>
+            {/* Main Body - elegant curved box */}
+            <RoundedBox args={[2.0, 5.0, 1.0]} radius={0.2} smoothness={8} castShadow receiveShadow>
                 {boxMaterial}
             </RoundedBox>
 
             {/* Lights */}
             {/* RED (Top) */}
-            <group position={[0, 1.8, 0.4]}>
+            <group position={[0, 1.45, 0.5]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
-                    <cylinderGeometry args={[0.75, 0.75, 0.1, 64]} />
+                    <cylinderGeometry args={[0.65, 0.65, 0.1, 64]} />
+                    <meshStandardMaterial color="#000000" roughness={0.8} />
+                </mesh>
+                <mesh position={[0, 0, 0.02]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[0.6, 0.6, 0.1, 64]} />
                     <meshStandardMaterial 
                         ref={redLightMat} 
-                        color="#cc0000" 
+                        color="#ffffff" 
                         emissive="#ff3b30" 
-                        emissiveIntensity={5} 
-                        roughness={0.2}
+                        emissiveIntensity={5} // defaults to section 0 active
+                        roughness={0.1}
                         metalness={0.1}
                         toneMapped={false} 
                     />
@@ -84,15 +98,19 @@ const TrafficSignal3D = () => {
             </group>
 
             {/* YELLOW (Middle) */}
-            <group position={[0, 0, 0.4]}>
+            <group position={[0, 0, 0.5]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
-                    <cylinderGeometry args={[0.75, 0.75, 0.1, 64]} />
+                    <cylinderGeometry args={[0.65, 0.65, 0.1, 64]} />
+                    <meshStandardMaterial color="#000000" roughness={0.8} />
+                </mesh>
+                <mesh position={[0, 0, 0.02]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[0.6, 0.6, 0.1, 64]} />
                     <meshStandardMaterial 
                         ref={yellowLightMat} 
-                        color="#ccaa00" 
+                        color="#ffffff" 
                         emissive="#ffcc00" 
                         emissiveIntensity={0.05} 
-                        roughness={0.2}
+                        roughness={0.1}
                         metalness={0.1}
                         toneMapped={false} 
                     />
@@ -100,25 +118,29 @@ const TrafficSignal3D = () => {
             </group>
 
             {/* GREEN (Bottom) */}
-            <group position={[0, -1.8, 0.4]}>
+            <group position={[0, -1.45, 0.5]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
-                    <cylinderGeometry args={[0.75, 0.75, 0.1, 64]} />
+                    <cylinderGeometry args={[0.65, 0.65, 0.1, 64]} />
+                    <meshStandardMaterial color="#000000" roughness={0.8} />
+                </mesh>
+                <mesh position={[0, 0, 0.02]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[0.6, 0.6, 0.1, 64]} />
                     <meshStandardMaterial 
                         ref={greenLightMat} 
-                        color="#00aa00" 
+                        color="#ffffff" 
                         emissive="#34c759" 
                         emissiveIntensity={0.05} 
-                        roughness={0.2}
+                        roughness={0.1}
                         metalness={0.1}
                         toneMapped={false} 
                     />
                 </mesh>
             </group>
 
-            {/* Minimal support pole */}
-            <mesh position={[0, -5.2, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.2, 0.2, 4, 32]} />
-                <meshStandardMaterial color="#333" metalness={0.8} roughness={0.3} />
+            {/* Minimal support pole at bottom */}
+            <mesh position={[0, -4.0, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.15, 0.15, 3, 32]} />
+                <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.5} />
             </mesh>
         </group>
     );
