@@ -1,10 +1,11 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 
 const TrafficSignal3D = ({ section }) => {
     const group = useRef();
+    const { camera } = useThree();
     
     // We keep track of previous section to trigger small rotation bounce
     const [prevSection, setPrevSection] = useState(section);
@@ -16,8 +17,8 @@ const TrafficSignal3D = ({ section }) => {
 
     useEffect(() => {
         if (section !== prevSection) {
-            // Give it a little bounce/swing when changing sections
-            rotationOffset.current += (section > prevSection ? 0.25 : -0.25);
+            // Give it a little bounce/swing when changing sections (simulate physical object)
+            rotationOffset.current += (section > prevSection ? 0.35 : -0.35);
             setPrevSection(section);
         }
     }, [section, prevSection]);
@@ -25,34 +26,36 @@ const TrafficSignal3D = ({ section }) => {
     useFrame((state, delta) => {
         
         // Define active lights
-        let redTarget = 0.05;
-        let yellowTarget = 0.05;
-        let greenTarget = 0.05;
+        let redTarget = 0.0;
+        let yellowTarget = 0.0;
+        let greenTarget = 0.0;
 
-        if (section === 0) redTarget = 5;
-        if (section === 1) yellowTarget = 5;
-        if (section === 2) greenTarget = 5;
+        if (section === 0) redTarget = 5.0;
+        if (section === 1) yellowTarget = 5.0;
+        if (section === 2) greenTarget = 5.0;
 
-        // Smooth transition for emissive intensity
+        // Smooth transition for emissive intensity over ~500ms
+        const lerpFactor = delta * 4;
+
         if (redLightMat.current) {
             redLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(
-                redLightMat.current.emissiveIntensity, redTarget, delta * 8
+                redLightMat.current.emissiveIntensity, redTarget, lerpFactor
             );
         }
         if (yellowLightMat.current) {
             yellowLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(
-                yellowLightMat.current.emissiveIntensity, yellowTarget, delta * 8
+                yellowLightMat.current.emissiveIntensity, yellowTarget, lerpFactor
             );
         }
         if (greenLightMat.current) {
             greenLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(
-                greenLightMat.current.emissiveIntensity, greenTarget, delta * 8
+                greenLightMat.current.emissiveIntensity, greenTarget, lerpFactor
             );
         }
 
         if (group.current) {
             // Smoothly lerp off the bounce offset
-            rotationOffset.current = THREE.MathUtils.lerp(rotationOffset.current, 0, delta * 4);
+            rotationOffset.current = THREE.MathUtils.lerp(rotationOffset.current, 0, delta * 3.5);
 
             // Idle animation using time
             const time = state.clock.getElapsedTime();
@@ -64,6 +67,10 @@ const TrafficSignal3D = ({ section }) => {
             group.current.rotation.x = idleRotX;
             group.current.position.y = idleY;
         }
+
+        // Slight camera motion based on section to make it feel alive
+        const targetCamX = (section - 1) * -0.4;
+        camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, delta * 2.5);
     });
 
     const boxMaterial = <meshStandardMaterial color="#1f2937" roughness={0.3} metalness={0.7} />;
@@ -87,9 +94,9 @@ const TrafficSignal3D = ({ section }) => {
                     <cylinderGeometry args={[0.6, 0.6, 0.1, 64]} />
                     <meshStandardMaterial 
                         ref={redLightMat} 
-                        color="#ffffff" 
+                        color="#000000" 
                         emissive="#ff3b30" 
-                        emissiveIntensity={5} // defaults to section 0 active
+                        emissiveIntensity={0} 
                         roughness={0.1}
                         metalness={0.1}
                         toneMapped={false} 
@@ -107,9 +114,9 @@ const TrafficSignal3D = ({ section }) => {
                     <cylinderGeometry args={[0.6, 0.6, 0.1, 64]} />
                     <meshStandardMaterial 
                         ref={yellowLightMat} 
-                        color="#ffffff" 
+                        color="#000000" 
                         emissive="#ffcc00" 
-                        emissiveIntensity={0.05} 
+                        emissiveIntensity={0} 
                         roughness={0.1}
                         metalness={0.1}
                         toneMapped={false} 
@@ -127,9 +134,9 @@ const TrafficSignal3D = ({ section }) => {
                     <cylinderGeometry args={[0.6, 0.6, 0.1, 64]} />
                     <meshStandardMaterial 
                         ref={greenLightMat} 
-                        color="#ffffff" 
+                        color="#000000" 
                         emissive="#34c759" 
-                        emissiveIntensity={0.05} 
+                        emissiveIntensity={0} 
                         roughness={0.1}
                         metalness={0.1}
                         toneMapped={false} 

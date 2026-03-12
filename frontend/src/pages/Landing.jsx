@@ -39,7 +39,7 @@ const Landing = () => {
                             <Bloom 
                                 luminanceThreshold={1.2} // Exclude the white background
                                 mipmapBlur 
-                                intensity={2.0} 
+                                intensity={0.7} 
                             />
                         </EffectComposer>
                         <Preload all />
