@@ -34,7 +34,7 @@ const Landing = () => {
                             rotationIntensity={0.1} 
                             floatIntensity={0.2} 
                         >
-                            <group position={[-2, 0, 0]}> 
+                            <group position={[-2.5, 0, 0]}> 
                                 <TrafficSignal3D />
                             </group>
                         </Float>

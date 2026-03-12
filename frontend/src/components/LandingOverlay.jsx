@@ -43,27 +43,19 @@ const LandingOverlay = () => {
             <section style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: '15%', position: 'relative' }}>
                 <div className="max-w-md w-full relative pointer-events-auto mt-20">
                     <Arrow />
-                    <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Role Overview</h2>
-                    <h1 className="text-6xl font-black mb-6 tracking-tight text-gray-900">Admin</h1>
-                    <p className="text-gray-500 text-lg mb-8 leading-relaxed font-medium">
-                        Complete control over the urban grid. Optimize traffic flow, monitor intersections in real-time, and leverage AI for predictive analytics.
-                    </p>
-                    <div className="space-y-4 font-semibold text-gray-700">
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-red shadow-[0_0_8px_rgba(255,59,48,0.8)]"></div>
-                            Traffic monitoring
+                    <h1 className="text-5xl font-black mb-6 tracking-tight text-gray-900 border-b-4 border-gray-900 inline-block pb-2">ADMIN</h1>
+                    <div className="space-y-4 font-semibold text-gray-600 text-xl tracking-wide mt-6">
+                        <div className="flex items-center gap-4">
+                            <div className="w-3 h-3 rounded-full bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]"></div>
+                            AI Traffic Monitoring
                         </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-red shadow-[0_0_8px_rgba(255,59,48,0.8)]"></div>
-                            AI vehicle detection
+                        <div className="flex items-center gap-4">
+                            <div className="w-3 h-3 rounded-full bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]"></div>
+                            Signal Optimization
                         </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-red shadow-[0_0_8px_rgba(255,59,48,0.8)]"></div>
-                            Signal optimization
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-red shadow-[0_0_8px_rgba(255,59,48,0.8)]"></div>
-                            Traffic analytics
+                        <div className="flex items-center gap-4">
+                            <div className="w-3 h-3 rounded-full bg-signal-red shadow-[0_0_12px_rgba(255,59,48,0.8)]"></div>
+                            Data Analytics
                         </div>
                     </div>
                 </div>
@@ -73,27 +65,19 @@ const LandingOverlay = () => {
             <section style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: '15%', position: 'relative' }}>
                 <div className="max-w-md w-full relative pointer-events-auto">
                     <Arrow />
-                    <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Role Overview</h2>
-                    <h1 className="text-6xl font-black mb-6 tracking-tight text-gray-900">Police</h1>
-                    <p className="text-gray-500 text-lg mb-8 leading-relaxed font-medium">
-                        Instant authority on the ground. Coordinate emergency road clearances and maintain communication with a comprehensive view of city congestion.
-                    </p>
-                    <div className="space-y-4 font-semibold text-gray-700">
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-yellow shadow-[0_0_8px_rgba(255,204,0,0.8)]"></div>
-                            Traffic coordination
+                    <h1 className="text-5xl font-black mb-6 tracking-tight text-gray-900 border-b-4 border-gray-900 inline-block pb-2">POLICE</h1>
+                    <div className="space-y-4 font-semibold text-gray-600 text-xl tracking-wide mt-6">
+                        <div className="flex items-center gap-4">
+                            <div className="w-3 h-3 rounded-full bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]"></div>
+                            Traffic Coordination
                         </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-yellow shadow-[0_0_8px_rgba(255,204,0,0.8)]"></div>
-                            Emergency road clearance
+                        <div className="flex items-center gap-4">
+                            <div className="w-3 h-3 rounded-full bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]"></div>
+                            Emergency Clearance
                         </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-yellow shadow-[0_0_8px_rgba(255,204,0,0.8)]"></div>
-                            Real-time communication
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-yellow shadow-[0_0_8px_rgba(255,204,0,0.8)]"></div>
-                            Manual signal override
+                        <div className="flex items-center gap-4">
+                            <div className="w-3 h-3 rounded-full bg-signal-yellow shadow-[0_0_12px_rgba(255,204,0,0.8)]"></div>
+                            Manual Override
                         </div>
                     </div>
                 </div>
@@ -103,27 +87,19 @@ const LandingOverlay = () => {
             <section style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: '15%', position: 'relative' }}>
                 <div className="max-w-md w-full relative pointer-events-auto">
                     <Arrow />
-                    <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Role Overview</h2>
-                    <h1 className="text-6xl font-black mb-6 tracking-tight text-gray-900">Ambulance</h1>
-                    <p className="text-gray-500 text-lg mb-8 leading-relaxed font-medium">
-                        Every second counts. Automatically generate green corridors, bypass traffic, and secure the fastest route to critical care.
-                    </p>
-                    <div className="space-y-4 font-semibold text-gray-700">
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-green shadow-[0_0_8px_rgba(52,199,89,0.8)]"></div>
-                            Emergency routing
+                    <h1 className="text-5xl font-black mb-6 tracking-tight text-gray-900 border-b-4 border-gray-900 inline-block pb-2">AMBULANCE</h1>
+                    <div className="space-y-4 font-semibold text-gray-600 text-xl tracking-wide mt-6">
+                        <div className="flex items-center gap-4">
+                            <div className="w-3 h-3 rounded-full bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]"></div>
+                            Green Corridor Routing
                         </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-green shadow-[0_0_8px_rgba(52,199,89,0.8)]"></div>
-                            Green corridor generation
+                        <div className="flex items-center gap-4">
+                            <div className="w-3 h-3 rounded-full bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]"></div>
+                            ETA Optimization
                         </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-green shadow-[0_0_8px_rgba(52,199,89,0.8)]"></div>
-                            ETA optimization
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-green shadow-[0_0_8px_rgba(52,199,89,0.8)]"></div>
-                            Mission tracking
+                        <div className="flex items-center gap-4">
+                            <div className="w-3 h-3 rounded-full bg-signal-green shadow-[0_0_12px_rgba(52,199,89,0.8)]"></div>
+                            Mission Tracking
                         </div>
                     </div>
                 </div>

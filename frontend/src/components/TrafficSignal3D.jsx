@@ -60,9 +60,9 @@ const TrafficSignal3D = () => {
 
     const boxMaterial = <meshStandardMaterial color="#000000" roughness={0.15} metalness={0.9} />;
     
-    // Scale up the signal so it takes ~40-50% of screen height
+    // Scale up the signal so it takes ~50-60% of screen height
     return (
-        <group ref={group} position={[0, 0, 0]} scale={[0.6, 0.6, 0.6]}>
+        <group ref={group} position={[0, 0, 0]} scale={[0.85, 0.85, 0.85]}>
             {/* Main Body */}
             <mesh position={[0, 0, 0]} castShadow receiveShadow>
                 <boxGeometry args={[1.6, 4.8, 1.6]} />
