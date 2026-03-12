@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { useScroll } from '@react-three/drei';
 import * as THREE from 'three';
 
@@ -7,7 +7,6 @@ const TrafficSignal3D = () => {
     const scroll = useScroll();
     const group = useRef();
     
-    // Light materials refs to animate their glowing intensity
     const redLightMat = useRef();
     const yellowLightMat = useRef();
     const greenLightMat = useRef();
@@ -15,135 +14,138 @@ const TrafficSignal3D = () => {
     useFrame((state, delta) => {
         if (!scroll) return;
 
-        // scroll.offset goes from 0 to 1
-        const r1 = scroll.range(0, 1 / 3);
-        const r2 = scroll.range(1 / 3, 1 / 3);
-        const r3 = scroll.range(2 / 3, 1 / 3);
+        // Note: scroll.offset ranges from 0 to 1
+        // Because pages is 3.5, the offset behaves relatively over the entire height.
+        // We still have 3 logical sections for lights.
+        const offset = scroll.offset;
+        
+        let redTarget = 0.05;
+        let yellowTarget = 0.05;
+        let greenTarget = 0.05;
 
-        // Determine active light based on scroll sections
-        // Section 1: Red (0 to 0.33)
-        // Section 2: Yellow (0.33 to 0.66)
-        // Section 3: Green (0.66 to 1)
+        // Tune activation thresholds
+        if (offset < 0.25) { 
+            redTarget = 5;
+        } else if (offset >= 0.25 && offset < 0.6) {
+            yellowTarget = 5;
+        } else if (offset >= 0.6) {
+            greenTarget = 5;
+        }
 
-        const isRed = scroll.offset < 0.33;
-        const isYellow = scroll.offset >= 0.33 && scroll.offset < 0.66;
-        const isGreen = scroll.offset >= 0.66;
-
-        // Smooth transition the emissive intensity
         if (redLightMat.current) {
             redLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(
-                redLightMat.current.emissiveIntensity,
-                isRed ? 4 : 0.1,
-                delta * 5
+                redLightMat.current.emissiveIntensity, redTarget, delta * 8
             );
         }
-        
         if (yellowLightMat.current) {
             yellowLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(
-                yellowLightMat.current.emissiveIntensity,
-                isYellow ? 4 : 0.1,
-                delta * 5
+                yellowLightMat.current.emissiveIntensity, yellowTarget, delta * 8
             );
         }
-
         if (greenLightMat.current) {
             greenLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(
-                greenLightMat.current.emissiveIntensity,
-                isGreen ? 4 : 0.1,
-                delta * 5
+                greenLightMat.current.emissiveIntensity, greenTarget, delta * 8
             );
         }
 
-        // Slight rotation or floating effect based on scroll
+        // Camera smoothly moves down -> Signal smoothly moves up!
+        // Red is near top, Yellow is middle, Green is near bottom
+        // This subtle shift keeps the active light vertically centered nicely
+        const targetY = (offset * 1.5) - 0.75; 
+        
         if (group.current) {
-            group.current.position.y = THREE.MathUtils.lerp(group.current.position.y, scroll.offset * -2, delta * 2);
-            group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, (scroll.offset - 0.5) * 0.5, delta * 2);
+            group.current.position.y = THREE.MathUtils.lerp(group.current.position.y, targetY, delta * 4);
         }
     });
 
-    const boxMaterial = <meshStandardMaterial color="#1a1a1a" roughness={0.2} metalness={0.8} />;
+    const boxMaterial = <meshStandardMaterial color="#000000" roughness={0.15} metalness={0.9} />;
     
+    // Scale up the signal so it takes ~40-50% of screen height
     return (
-        <group ref={group} position={[0, 0, 0]}>
+        <group ref={group} position={[0, 0, 0]} scale={[0.6, 0.6, 0.6]}>
             {/* Main Body */}
             <mesh position={[0, 0, 0]} castShadow receiveShadow>
-                <boxGeometry args={[1.5, 4.5, 1.5]} />
+                <boxGeometry args={[1.6, 4.8, 1.6]} />
                 {boxMaterial}
             </mesh>
 
             {/* Top Cap */}
-            <mesh position={[0, 2.3, 0]} castShadow>
-                <cylinderGeometry args={[0.75, 0.75, 0.2, 32]} />
+            <mesh position={[0, 2.4, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.8, 0.8, 0.2, 32]} />
                 {boxMaterial}
             </mesh>
             
             {/* Bottom Cap */}
-            <mesh position={[0, -2.3, 0]} castShadow>
-                <cylinderGeometry args={[0.75, 0.75, 0.2, 32]} />
+            <mesh position={[0, -2.4, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.8, 0.8, 0.2, 32]} />
                 {boxMaterial}
             </mesh>
 
-            {/* Sun Visors & Lights */}
+            {/* Lights */}
             {/* RED (Top) */}
-            <group position={[0, 1.2, 0.76]}>
-                {/* Visor */}
-                <mesh position={[0, 0.2, 0.2]} rotation={[Math.PI / 8, 0, 0]}>
-                    <cylinderGeometry args={[0.55, 0.55, 0.4, 32, 1, true, 0, Math.PI]} />
-                    <meshStandardMaterial color="#111" roughness={0.5} side={THREE.DoubleSide} />
+            <group position={[0, 1.4, 0.81]}>
+                <mesh position={[0, 0.2, 0.2]} rotation={[Math.PI / 8, 0, 0]} castShadow receiveShadow>
+                    <cylinderGeometry args={[0.6, 0.6, 0.5, 32, 1, true, 0, Math.PI]} />
+                    <meshStandardMaterial color="#000" roughness={0.5} side={THREE.DoubleSide} />
                 </mesh>
-                {/* Light */}
                 <mesh>
-                    <cylinderGeometry args={[0.45, 0.45, 0.1, 32]} />
+                    <cylinderGeometry args={[0.5, 0.5, 0.1, 32]} />
                     <meshStandardMaterial 
                         ref={redLightMat} 
-                        color="#ff0000" 
-                        emissive="#ff0000" 
-                        emissiveIntensity={4} 
+                        color="#cc0000" 
+                        emissive="#ff3b30" 
+                        emissiveIntensity={5} 
+                        roughness={0.1}
+                        metalness={0.1}
                         toneMapped={false} 
                     />
                 </mesh>
             </group>
 
             {/* YELLOW (Middle) */}
-            <group position={[0, 0, 0.76]}>
-                <mesh position={[0, 0.2, 0.2]} rotation={[Math.PI / 8, 0, 0]}>
-                    <cylinderGeometry args={[0.55, 0.55, 0.4, 32, 1, true, 0, Math.PI]} />
-                    <meshStandardMaterial color="#111" roughness={0.5} side={THREE.DoubleSide} />
+            <group position={[0, 0, 0.81]}>
+                <mesh position={[0, 0.2, 0.2]} rotation={[Math.PI / 8, 0, 0]} castShadow receiveShadow>
+                    <cylinderGeometry args={[0.6, 0.6, 0.5, 32, 1, true, 0, Math.PI]} />
+                    <meshStandardMaterial color="#000" roughness={0.5} side={THREE.DoubleSide} />
                 </mesh>
                 <mesh>
-                    <cylinderGeometry args={[0.45, 0.45, 0.1, 32]} />
+                    <cylinderGeometry args={[0.5, 0.5, 0.1, 32]} />
                     <meshStandardMaterial 
                         ref={yellowLightMat} 
-                        color="#ffaa00" 
-                        emissive="#ffaa00" 
-                        emissiveIntensity={0.1} 
+                        color="#ccaa00" 
+                        emissive="#ffcc00" 
+                        emissiveIntensity={0.05} 
+                        roughness={0.1}
+                        metalness={0.1}
                         toneMapped={false} 
                     />
                 </mesh>
             </group>
 
             {/* GREEN (Bottom) */}
-            <group position={[0, -1.2, 0.76]}>
-                <mesh position={[0, 0.2, 0.2]} rotation={[Math.PI / 8, 0, 0]}>
-                    <cylinderGeometry args={[0.55, 0.55, 0.4, 32, 1, true, 0, Math.PI]} />
-                    <meshStandardMaterial color="#111" roughness={0.5} side={THREE.DoubleSide} />
+            <group position={[0, -1.4, 0.81]}>
+                <mesh position={[0, 0.2, 0.2]} rotation={[Math.PI / 8, 0, 0]} castShadow receiveShadow>
+                    <cylinderGeometry args={[0.6, 0.6, 0.5, 32, 1, true, 0, Math.PI]} />
+                    <meshStandardMaterial color="#000" roughness={0.5} side={THREE.DoubleSide} />
                 </mesh>
                 <mesh>
-                    <cylinderGeometry args={[0.45, 0.45, 0.1, 32]} />
+                    <cylinderGeometry args={[0.5, 0.5, 0.1, 32]} />
                     <meshStandardMaterial 
                         ref={greenLightMat} 
-                        color="#00ff00" 
-                        emissive="#00ff00" 
-                        emissiveIntensity={0.1} 
+                        color="#00aa00" 
+                        emissive="#34c759" 
+                        emissiveIntensity={0.05} 
+                        roughness={0.1}
+                        metalness={0.1}
                         toneMapped={false} 
                     />
                 </mesh>
             </group>
 
             {/* Pole */}
-            <mesh position={[0, -4.5, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.3, 0.3, 5, 32]} />
-                <meshStandardMaterial color="#333" metalness={0.6} roughness={0.4} />
+            <mesh position={[0, -3.9, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.15, 0.15, 3, 32]} />
+                <meshStandardMaterial color="#444" metalness={0.8} roughness={0.3} />
             </mesh>
         </group>
     );
