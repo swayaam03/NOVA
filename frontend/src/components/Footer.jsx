@@ -1,0 +1,66 @@
+import React from 'react';
+
+const Footer = () => {
+    return (
+        <footer className="bg-gray-50 text-gray-800 py-16 px-10 border-t border-gray-200">
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-12">
+                
+                {/* Left Section */}
+                <div className="md:w-1/2 flex flex-col gap-4">
+                    <div>
+                        <h2 className="text-3xl font-black tracking-tighter text-gray-900">NOVA</h2>
+                        <h3 className="text-lg font-semibold text-gray-600 mt-1">Neural Optimization & Vision Analytics</h3>
+                    </div>
+                    <p className="text-gray-500 leading-relaxed font-medium mt-2 max-w-md">
+                        AI-powered smart traffic management platform designed to optimize signal control, reduce congestion, and enable green corridors for emergency vehicles.
+                    </p>
+                </div>
+
+                {/* Right Section */}
+                <div className="md:w-1/2 flex flex-col sm:flex-row justify-between md:justify-end gap-12 md:gap-24">
+                    
+                    {/* Column 1 - About */}
+                    <div className="flex flex-col gap-4">
+                        <h4 className="text-lg font-bold text-gray-900 mb-2">About</h4>
+                        <ul className="flex flex-col gap-3 font-medium text-gray-500">
+                            <li><a href="#" className="hover:text-gray-900 transition-colors duration-200">Project Overview</a></li>
+                            <li><a href="#" className="hover:text-gray-900 transition-colors duration-200">System Features</a></li>
+                            <li><a href="#" className="hover:text-gray-900 transition-colors duration-200">System Architecture</a></li>
+                        </ul>
+                    </div>
+
+                    {/* Column 2 - Contact */}
+                    <div className="flex flex-col gap-4">
+                        <h4 className="text-lg font-bold text-gray-900 mb-2">Contact</h4>
+                        <ul className="flex flex-col gap-3 font-medium text-gray-500">
+                            <li>
+                                <a href="mailto:nova.traffic.ai@gmail.com" className="hover:text-gray-900 transition-colors duration-200">
+                                    nova.traffic.ai@gmail.com
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://github.com/nova-traffic-system" target="_blank" rel="noopener noreferrer" className="hover:text-gray-900 transition-colors duration-200">
+                                    github.com/nova-traffic-system
+                                </a>
+                            </li>
+                            <li>
+                                <span className="hover:text-gray-900 transition-colors duration-200 cursor-pointer">
+                                    +91 XXXXX XXXXX
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            {/* Bottom Section */}
+            <div className="max-w-7xl mx-auto mt-16 pt-8 border-t border-gray-200 text-center md:text-left">
+                <p className="text-gray-400 font-medium text-sm">
+                    © 2026 NOVA – Smart Traffic Optimization System
+                </p>
+            </div>
+        </footer>
+    );
+};
+
+export default Footer;
