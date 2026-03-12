@@ -81,10 +81,12 @@ const LandingOverlay = ({ section, setSection }) => {
             
             {/* Top Navigation */}
             <div className="fixed top-0 w-full flex justify-between items-center px-10 py-6 z-50 pointer-events-auto bg-transparent">
-                <div 
-                    className="font-black text-2xl tracking-tighter cursor-pointer hover:opacity-80 transition-opacity" 
-                    onClick={() => navigate('/')}
-                >NOVA</div>
+                <div className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => navigate('/')}>
+                    <span className="font-black text-2xl tracking-tighter">NOVA</span>
+                    <span className="w-px h-5 bg-gray-300 inline-block"></span>
+                    <span className="text-lg text-gray-500 font-medium hidden sm:inline-block">Neural Optimization & Vision Analytics</span>
+                </div>
+                
                 
                 <div className="hidden md:flex gap-10 text-sm font-semibold text-gray-400 capitalize">
                     <span className="hover:text-gray-900 cursor-pointer transition-colors">About</span>
