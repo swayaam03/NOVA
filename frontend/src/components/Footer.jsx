@@ -12,7 +12,7 @@ const Footer = () => {
                         <h3 className="text-lg font-semibold text-gray-600 mt-1">Neural Optimization & Vision Analytics</h3>
                     </div>
                     <p className="text-gray-500 leading-relaxed font-medium mt-2 max-w-md">
-                        AI-powered smart traffic management platform designed to optimize signal control, reduce congestion, and enable green corridors for emergency vehicles.
+                        AI-powered Smart Traffic Management System.
                     </p>
                 </div>
 
@@ -21,11 +21,12 @@ const Footer = () => {
                     
                     {/* Column 1 - About */}
                     <div className="flex flex-col gap-4">
-                        <h4 className="text-lg font-bold text-gray-900 mb-2">About</h4>
+                        <h4 className="text-lg font-bold text-gray-900 mb-2">Team</h4>
                         <ul className="flex flex-col gap-3 font-medium text-gray-500">
-                            <li><a href="#" className="hover:text-gray-900 transition-colors duration-200">Project Overview</a></li>
-                            <li><a href="#" className="hover:text-gray-900 transition-colors duration-200">System Features</a></li>
-                            <li><a href="#" className="hover:text-gray-900 transition-colors duration-200">System Architecture</a></li>
+                            <li><a href="https://github.com/swayaam03" className="hover:text-gray-900 transition-colors duration-200">Swayam Kandarkar</a></li>
+                            <li><a href="https://github.com/joshuamanjaly" className="hover:text-gray-900 transition-colors duration-200">Joshua Joseph</a></li>
+                            <li><a href="https://github.com/Rahilk18" className="hover:text-gray-900 transition-colors duration-200">Rahil Kirtikar</a></li>
+                            <li><a href="" className="hover:text-gray-900 transition-colors duration-200">Slani Fernandes</a></li>
                         </ul>
                     </div>
 
@@ -35,17 +36,17 @@ const Footer = () => {
                         <ul className="flex flex-col gap-3 font-medium text-gray-500">
                             <li>
                                 <a href="mailto:nova.traffic.ai@gmail.com" className="hover:text-gray-900 transition-colors duration-200">
-                                    nova.traffic.ai@gmail.com
+                                    nova@gmail.com
                                 </a>
                             </li>
                             <li>
-                                <a href="https://github.com/nova-traffic-system" target="_blank" rel="noopener noreferrer" className="hover:text-gray-900 transition-colors duration-200">
-                                    github.com/nova-traffic-system
+                                <a href="https://github.com/swayaam03/NOVA" target="_blank" rel="noopener noreferrer" className="hover:text-gray-900 transition-colors duration-200">
+                                    github.com/NOVA
                                 </a>
                             </li>
                             <li>
                                 <span className="hover:text-gray-900 transition-colors duration-200 cursor-pointer">
-                                    +91 XXXXX XXXXX
+                                    +91 93241 16476
                                 </span>
                             </li>
                         </ul>
