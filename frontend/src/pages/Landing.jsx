@@ -10,10 +10,10 @@ const Landing = () => {
     const [section, setSection] = useState(0);
 
     return (
-        <div className="w-full flex flex-col m-0 p-0 font-sans relative overflow-x-hidden min-h-screen bg-white">
+        <div style={{ background: 'linear-gradient(180deg, #ffffff 0%, #fafafa 60%, #f2f4f7 100%)' }} className="w-full flex flex-col m-0 p-0 font-sans relative overflow-x-hidden min-h-screen">
             
             {/* Hero Section */}
-            <div style={{ background: 'linear-gradient(to top, #e2e8f0 0%, #ffffff 100%)' }} className="w-full h-screen relative">
+            <div className="w-full h-screen relative">
                 {/* 3D Canvas Layer */}
                 <div className="absolute inset-0 z-0">
                     <Canvas shadows camera={{ position: [0, 0, 10], fov: 45 }}>
