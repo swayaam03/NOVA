@@ -145,7 +145,7 @@ const LandingOverlay = ({ section, setSection }) => {
                     <p className="text-gray-500 text-xl mb-10 leading-relaxed font-medium">
                         {currentData.desc}
                     </p>
-                    <div className="space-y-6 font-medium tracking-wide">
+                    <div className="space-y-10 font-medium tracking-wide">
                         {currentData.features.map((feature, idx) => (
                             <div key={idx} className="flex gap-4">
                                 <div className={`w-3 h-3 mt-1.5 shrink-0 rounded-full ${feature.color}`}></div>
