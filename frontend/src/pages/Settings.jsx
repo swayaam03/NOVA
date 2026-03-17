@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import TopBar from '../components/TopBar';
 
 
@@ -34,17 +35,75 @@ const Settings = () => {
         trafficOverload: false
     });
 
+    const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [showSuccessMsj, setShowSuccessMsj] = useState(false);
 
-    const handleSave = () => {
+    useEffect(() => {
+        const fetchSettings = async () => {
+            try {
+                const res = await axios.get('http://localhost:5000/api/admin/settings');
+                const data = res.data;
+                if (data) {
+                    setSystemConfig({
+                        signalTimingMode: data.signalTimingMode || 'auto',
+                        defaultCycleDuration: data.defaultCycle || 60,
+                        aiOptimization: data.aiOptimization ?? true
+                    });
+                    setTrafficControl({
+                        congestionThreshold: data.congestionThreshold || 'medium',
+                        maxGreenDuration: data.maxGreenDuration || 120,
+                        emergencyOverride: data.emergencyOverride ?? true
+                    });
+                    setCorridorSettings({
+                        autoGreenCorridor: data.autoGreenCorridor ?? true,
+                        activationDelay: data.activationDelay || 5,
+                        ambulancePriority: data.ambulancePriority || 'high'
+                    });
+                    setDataAnalytics({
+                        refreshInterval: data.refreshInterval || 30,
+                        loggingLevel: data.loggingLevel || 'detailed',
+                        storeHistoricalData: data.storeHistory ?? true
+                    });
+                }
+            } catch (error) {
+                console.error('Error fetching admin settings:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchSettings();
+    }, []);
+
+    const handleSave = async () => {
         setIsSaving(true);
-        // Mock save delay
-        setTimeout(() => {
+        const payload = {
+            signalTimingMode: systemConfig.signalTimingMode,
+            defaultCycle: systemConfig.defaultCycleDuration,
+            aiOptimization: systemConfig.aiOptimization,
+            congestionThreshold: trafficControl.congestionThreshold,
+            maxGreenDuration: trafficControl.maxGreenDuration,
+            emergencyOverride: trafficControl.emergencyOverride,
+            autoGreenCorridor: corridorSettings.autoGreenCorridor,
+            activationDelay: corridorSettings.activationDelay,
+            ambulancePriority: corridorSettings.ambulancePriority,
+            refreshInterval: dataAnalytics.refreshInterval,
+            loggingLevel: dataAnalytics.loggingLevel,
+            storeHistory: dataAnalytics.storeHistoricalData
+        };
+
+        try {
+            const res = await axios.post('http://localhost:5000/api/admin/settings', payload);
+            if (res.status === 200 || res.status === 201) {
+                setShowSuccessMsj(true);
+                setTimeout(() => setShowSuccessMsj(false), 3000);
+            }
+        } catch (error) {
+            console.error('Error saving admin settings:', error);
+        } finally {
             setIsSaving(false);
-            setShowSuccessMsj(true);
-            setTimeout(() => setShowSuccessMsj(false), 3000);
-        }, 800);
+        }
     };
 
     return (
@@ -56,6 +115,15 @@ const Settings = () => {
             </div>
 
             <div className="flex-1 flex flex-col gap-6 pb-20">
+
+                {isLoading && (
+                    <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm rounded-3xl">
+                        <div className="flex flex-col items-center gap-4">
+                            <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                            <span className="font-bold text-gray-700">Loading Configuration...</span>
+                        </div>
+                    </div>
+                )}
 
                 {/* Header Row */}
                 <div className="flex justify-between items-end">

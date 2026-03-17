@@ -6,6 +6,7 @@ const analyticsRoutes = require('./routes/analyticsRoutes');
 const mlRoutes = require('./routes/mlRoutes');
 const ambulanceRoutes = require('./routes/ambulanceRoutes');
 const missionRoutes = require('./routes/missionRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ml', mlRoutes);
 app.use('/api/ambulance', ambulanceRoutes);
 app.use('/api/missions', missionRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Root route
 app.get('/', (req, res) => {
