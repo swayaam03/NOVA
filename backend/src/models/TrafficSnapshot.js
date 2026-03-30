@@ -21,7 +21,7 @@ const TrafficSnapshotSchema = new mongoose.Schema({
     },
     mode: {
         type: String,
-        enum: ['intelligent', 'manual'],
+        enum: ['intelligent', 'manual', 'emergency_ai'],
         default: 'intelligent'
     },
     timestamp: {
