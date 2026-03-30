@@ -2,7 +2,7 @@ import os
 import cv2
 import shutil
 import time
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Form
 from ultralytics import YOLO
 
 app = FastAPI(title="NOVA ML Service")
@@ -34,7 +34,10 @@ def analyze_ambulance_features(frame, box, filename: str):
     return is_ambulance, confidence
 
 @app.post("/analyze-video")
-async def analyze_video(file: UploadFile = File(...)):
+async def analyze_video(
+    file: UploadFile = File(...),
+    lane_id: str = Form(None)
+):
     if not file.filename.endswith(('.mp4', '.avi', '.mov', '.mkv')):
         raise HTTPException(status_code=400, detail="Invalid video file format.")
 
@@ -92,13 +95,20 @@ async def analyze_video(file: UploadFile = File(...)):
                 # Analyze detections
                 for box in results[0].boxes:
                     # Multi-Lane Zone Mapping
-                    x1, y1, x2, y2 = box.xyxy[0].tolist()
-                    center_x = (x1 + x2) / 2.0
+                    lane_id_computed = None
+                    if lane_id is not None:
+                        try:
+                            lane_id_computed = int(lane_id)
+                        except ValueError:
+                            pass
+                            
+                    if lane_id_computed is None:
+                        x1, y1, x2, y2 = box.xyxy[0].tolist()
+                        center_x = (x1 + x2) / 2.0
+                        lane_id_computed = int(center_x // zone_width) + 1
+                        lane_id_computed = max(1, min(4, lane_id_computed)) # Clamp to 1-4
                     
-                    lane_id = int(center_x // zone_width) + 1
-                    lane_id = max(1, min(4, lane_id)) # Clamp to 1-4
-                    
-                    current_frame_lanes[lane_id] += 1
+                    current_frame_lanes[lane_id_computed] += 1
                     
                     # Secondary Classifier Hook for Ambulance
                     cls_id = int(box.cls[0].item())
@@ -107,8 +117,8 @@ async def analyze_video(file: UploadFile = File(...)):
                     if is_amb and conf > highest_ambulance_confidence:
                         ambulance_detected_global = True
                         highest_ambulance_confidence = conf
-                        active_ambulance_lane = lane_id
-                        print(f"Ambulance Detected! Confidence: {conf:.2f} in Lane {lane_id}")
+                        active_ambulance_lane = lane_id_computed
+                        print(f"Ambulance Detected! Confidence: {conf:.2f} in Lane {lane_id_computed}")
                 
                 # Aggregate to global
                 for i in range(1, 5):

@@ -45,6 +45,24 @@ const Dashboard = () => {
         }
     };
 
+    const handleUploadVideo = async (laneId, file) => {
+        const formData = new FormData();
+        formData.append('video', file);
+        formData.append('laneId', laneId);
+        
+        try {
+            const res = await fetch('http://localhost:5000/api/lane/upload', {
+                method: 'POST',
+                body: formData
+            });
+            if (!res.ok) throw new Error('Upload failed');
+            // The socket will automatically broadcast the update, handled by decisionEngine!
+        } catch (err) {
+            console.error('Error uploading video:', err);
+            throw err;
+        }
+    };
+
     // Computed dynamically from active simulation or map
     const [ambulanceTelemetry, setAmbulanceTelemetry] = useState({
         distance: "0 km",
@@ -87,6 +105,7 @@ const Dashboard = () => {
                             signalState={lane.signal}
                             userRole={role}
                             onOverride={() => handleOverride(lane.id)}
+                            onUploadVideo={handleUploadVideo}
                         />
                     ))}
                 </div>

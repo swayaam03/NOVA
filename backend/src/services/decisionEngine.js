@@ -36,6 +36,21 @@ const processMLInput = ({ lanes, ambulanceDetected, ambulanceConfidence, activeA
     });
 };
 
+const processSingleLaneInput = ({ laneId, vehicleCount }) => {
+    const laneIndex = mlLaneData.findIndex(l => l.id === laneId);
+    if (laneIndex !== -1) {
+        let density = 'LOW';
+        if (vehicleCount >= 20 && vehicleCount <= 50) density = 'MEDIUM';
+        if (vehicleCount > 50) density = 'HIGH';
+
+        mlLaneData[laneIndex] = {
+            ...mlLaneData[laneIndex],
+            count: vehicleCount,
+            density
+        };
+    }
+};
+
 const getMLLaneData = () => mlLaneData;
 const getMLMetrics = () => mlMetrics;
 
@@ -95,6 +110,7 @@ module.exports = {
     applyEmergencyLogic,
     applyCongestionLogic,
     processMLInput,
+    processSingleLaneInput,
     getMLLaneData,
     getMLMetrics
 };

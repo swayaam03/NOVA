@@ -1,6 +1,26 @@
-import React from 'react';
+import React, { useState, useRef } from 'react';
 
-const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRole, onOverride }) => {
+const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRole, onOverride, onUploadVideo }) => {
+    const [videoSrc, setVideoSrc] = useState(null);
+    const [status, setStatus] = useState('idle'); // idle, processing, completed
+    const fileInputRef = useRef(null);
+
+    const handleFileChange = async (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setVideoSrc(URL.createObjectURL(file));
+            setStatus('processing');
+            try {
+                await onUploadVideo(lane, file);
+                setStatus('completed');
+            } catch (err) {
+                console.error(err);
+                setStatus('idle');
+            }
+        }
+    };
+
+    const triggerUpload = () => fileInputRef.current?.click();
     const densColor = density === 'LOW' ? 'text-[#34C759] bg-[#34C759]/10'
         : density === 'MEDIUM' ? 'text-[#FFCC00] bg-[#FFCC00]/10'
             : 'text-[#FF3B30] bg-[#FF3B30]/10';
@@ -52,16 +72,43 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
                     <div className={`w-10 h-10 rounded-full transition-all duration-300 ${signalState === 'green' ? 'bg-[#34C759] shadow-[0_0_12px_rgba(52,199,89,0.6)]' : 'bg-gray-100/50 opacity-40 mix-blend-multiply'}`}></div>
                 </div>
 
-                {/* Video Placeholder */}
+                {/* Video Placeholder or Active Feed */}
                 <div className="flex-1 rounded-2xl bg-[#F8F9FA] shadow-[inset_0_2px_6px_rgba(0,0,0,0.05)] border border-gray-200/60 flex flex-col items-center justify-center relative overflow-hidden min-h-[160px]">
-
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-gray-400 mb-2 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                    <span className="text-sm font-bold text-gray-400">Feed Offline</span>
+                    {videoSrc ? (
+                        <>
+                            <video src={videoSrc} autoPlay loop muted className="w-full h-full object-cover absolute inset-0 z-0 opacity-90" />
+                            {status === 'processing' && (
+                                <div className="absolute inset-0 z-10 bg-black/40 flex flex-col items-center justify-center backdrop-blur-sm">
+                                    <svg className="animate-spin h-8 w-8 text-white mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    <span className="text-white font-bold text-sm tracking-widest leading-tight">Analyzing<br/>Vehicles...</span>
+                                </div>
+                            )}
+                            {status === 'completed' && (
+                                <div className="absolute top-2 left-2 z-10 px-2.5 py-1 bg-[#34C759] text-white text-[10px] font-black tracking-widest uppercase rounded-lg shadow-sm flex items-center gap-1.5 border border-[#34C759]/50">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                                    LIVE
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <>
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-gray-400 mb-2 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span className="text-sm font-bold text-gray-400 mb-4">Feed Offline</span>
+                            <button onClick={triggerUpload} className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black uppercase tracking-widest rounded-xl shadow-md shadow-blue-500/30 transition-all flex items-center gap-2">
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                Upload Video
+                            </button>
+                            <input type="file" accept="video/*" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
+                        </>
+                    )}
 
                     {/* Overlay Stats */}
-                    <div className="absolute bottom-3 right-3 px-3 py-1.5 bg-white/90 backdrop-blur-md rounded-xl text-gray-900 text-sm font-black shadow-sm flex items-center gap-1.5 border border-white/50">
+                    <div className="absolute bottom-3 right-3 px-3 py-1.5 bg-white/90 backdrop-blur-md rounded-xl text-gray-900 text-sm font-black shadow-sm flex items-center gap-1.5 border border-white/50 z-20">
                         {vehicles} <span className="text-gray-500 font-bold text-xs uppercase tracking-wider">Veh</span>
                     </div>
                 </div>
