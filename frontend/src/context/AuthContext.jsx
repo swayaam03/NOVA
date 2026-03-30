@@ -12,28 +12,49 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const storedToken = localStorage.getItem('token');
-        if (storedToken) {
-            try {
-                const decoded = jwtDecode(storedToken);
-                // Verify token expiration securely on frontend (backend remains authority)
-                if (decoded.exp * 1000 > Date.now()) {
-                    setToken(storedToken);
-                    setRole(decoded.role);
-                    setUser({ id: decoded.id, email: decoded.email }); // Assuming email is in payload
-                } else {
-                    localStorage.removeItem('token');
+        const verifyToken = async () => {
+            const storedToken = sessionStorage.getItem('token');
+            if (storedToken) {
+                console.log('Checking token...');
+                try {
+                    const decoded = jwtDecode(storedToken);
+                    // Basic sanity check first
+                    if (decoded.exp * 1000 > Date.now()) {
+                        // Robust backend validation
+                        const response = await fetch('http://localhost:5000/api/auth/me', {
+                            headers: {
+                                'Authorization': `Bearer ${storedToken}`
+                            }
+                        });
+
+                        if (response.ok) {
+                            console.log('Token verified successfully with backend.');
+                            setToken(storedToken);
+                            setRole(decoded.role);
+                            setUser({ id: decoded.id, email: decoded.email });
+                        } else {
+                            console.warn('Backend rejected token. Clearing auth state.');
+                            sessionStorage.removeItem('token');
+                        }
+                    } else {
+                        console.warn('Token expired locally. Clearing auth state.');
+                        sessionStorage.removeItem('token');
+                    }
+                } catch (err) {
+                    console.error('Invalid token found in local storage or network error:', err);
+                    sessionStorage.removeItem('token');
                 }
-            } catch (err) {
-                console.error('Invalid token found in local storage');
-                localStorage.removeItem('token');
+            } else {
+                console.log('No token found on initial load.');
             }
-        }
-        setLoading(false);
+            setLoading(false);
+        };
+
+        verifyToken();
     }, []);
 
     const login = (newToken) => {
-        localStorage.setItem('token', newToken);
+        sessionStorage.setItem('token', newToken);
         const decoded = jwtDecode(newToken);
         setToken(newToken);
         setRole(decoded.role);
@@ -41,16 +62,19 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = () => {
-        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
         setToken(null);
         setRole(null);
         setUser(null);
     };
 
+    const isAuthenticated = !!token;
+
     const value = {
         user,
         role,
         token,
+        isAuthenticated,
         login,
         logout,
         loading

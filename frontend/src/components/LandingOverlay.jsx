@@ -91,7 +91,7 @@ const LandingOverlay = ({ section, setSection }) => {
                 <div className="hidden md:flex gap-10 text-sm font-semibold text-gray-400 capitalize">
                     <span className="hover:text-gray-900 cursor-pointer transition-colors">About</span>
                     <span className="hover:text-gray-900 cursor-pointer transition-colors">Contact</span>
-                    <button onClick={() => navigate('/dashboard')} className="hover:text-gray-900 cursor-pointer transition-colors font-bold text-gray-900">SignIn / Login</button>
+                    <button onClick={() => navigate('/login')} className="hover:text-gray-900 cursor-pointer transition-colors font-bold text-gray-900">SignIn / Login</button>
                 </div>
             </div>
 
