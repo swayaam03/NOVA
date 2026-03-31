@@ -21,9 +21,9 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
 
     return (
         <div className={`rounded-3xl bg-card shadow-modern p-6 lg:p-7 flex flex-col relative group transition-all duration-500 hover:shadow-modern-hover border ${
-            isEmergencyActive 
+            simulationStarted && isEmergencyActive 
                 ? 'border-red-400 shadow-[0_0_20px_rgba(255,59,48,0.3)] ring-2 ring-red-400/50' 
-                : signalState === 'green' 
+                : simulationStarted && signalState === 'green' 
                     ? 'border-[#34C759]/40 shadow-[0_0_15px_rgba(52,199,89,0.2)]' 
                     : 'border-white'
         }`}>
@@ -35,7 +35,8 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
                     {(userRole === 'admin' || userRole === 'police') && (
                         <button
                             onClick={onOverride}
-                            className="ml-2 px-3 py-1 bg-white border border-gray-200 text-[#34C759] hover:bg-[#34C759] hover:text-white hover:border-[#34C759] text-[10px] font-black uppercase tracking-widest rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-1.5 focus:outline-none"
+                            disabled={!simulationStarted}
+                            className={`ml-2 px-3 py-1 bg-white border border-gray-200 text-[#34C759] text-[10px] font-black uppercase tracking-widest rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-1.5 focus:outline-none ${simulationStarted ? 'hover:bg-[#34C759] hover:text-white hover:border-[#34C759]' : 'opacity-50 cursor-not-allowed'}`}
                             title="Force Green Signal (10s Override)"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
