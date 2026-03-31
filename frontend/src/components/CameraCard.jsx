@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 
-const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRole, simulationStatus, isManualEmergency, onOverride, onUploadVideo, onManualEmergency }) => {
+const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRole, simulationStatus, simulationStarted, isManualEmergency, onOverride, onUploadVideo, onManualEmergency }) => {
     const [videoSrc, setVideoSrc] = useState(null);
     const fileInputRef = useRef(null);
 
@@ -63,7 +63,7 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
 
                 {/* Badges */}
                 <div className="flex gap-2.5">
-                    {isEmergencyActive && (
+                    {isEmergencyActive && simulationStarted && (
                         <span className="px-3.5 py-1.5 bg-[#FF3B30]/10 text-[#FF3B30] text-xs font-black rounded-xl flex items-center gap-1.5 tracking-wider uppercase animate-pulse">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
@@ -71,8 +71,8 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
                             🚑 Emergency Detected
                         </span>
                     )}
-                    <span className={`px-3.5 py-1.5 text-xs font-black rounded-xl tracking-wider uppercase ${densColor}`}>
-                        {density}
+                    <span className={`px-3.5 py-1.5 text-xs font-black rounded-xl tracking-wider uppercase transition-colors duration-500 ${simulationStarted ? densColor : 'bg-gray-100 text-gray-400'}`}>
+                        {simulationStarted ? density : 'IDLE'}
                     </span>
                 </div>
             </div>
@@ -82,11 +82,12 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
 
                 {/* Traffic Signal Vertical Component */}
                 <div className={`w-16 shrink-0 rounded-full py-4 px-2 flex flex-col justify-between items-center shadow-inner border transition-all duration-500 ${
+                    !simulationStarted ? 'bg-[#E2E2E2] border-gray-100/50 grayscale opacity-50' : 
                     isEmergencyActive ? 'bg-red-100 border-red-200' : 'bg-[#E2E2E2] border-gray-100/50'
                 }`}>
-                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${signalState === 'red' ? 'bg-[#FF3B30] shadow-[0_0_12px_rgba(255,59,48,0.6)]' : 'bg-gray-100/50 opacity-40 mix-blend-multiply'}`}></div>
-                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${signalState === 'yellow' ? 'bg-[#FFCC00] shadow-[0_0_12px_rgba(255,204,0,0.6)]' : 'bg-gray-100/50 opacity-40 mix-blend-multiply'}`}></div>
-                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${signalState === 'green' ? 'bg-[#34C759] shadow-[0_0_16px_rgba(52,199,89,0.7)]' : 'bg-gray-100/50 opacity-40 mix-blend-multiply'}`}></div>
+                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${simulationStarted && signalState === 'red' ? 'bg-[#FF3B30] shadow-[0_0_12px_rgba(255,59,48,0.6)]' : 'bg-gray-400 opacity-20 mix-blend-multiply'}`}></div>
+                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${simulationStarted && signalState === 'yellow' ? 'bg-[#FFCC00] shadow-[0_0_12px_rgba(255,204,0,0.6)]' : 'bg-gray-400 opacity-20 mix-blend-multiply'}`}></div>
+                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${simulationStarted && signalState === 'green' ? 'bg-[#34C759] shadow-[0_0_16px_rgba(52,199,89,0.7)]' : 'bg-gray-400 opacity-20 mix-blend-multiply'}`}></div>
                 </div>
 
                 {/* Video Placeholder or Active Feed */}
@@ -129,9 +130,11 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
                     )}
 
                     {/* Overlay Stats */}
-                    <div className="absolute bottom-3 right-3 px-3 py-1.5 bg-white/90 backdrop-blur-md rounded-xl text-gray-900 text-sm font-black shadow-sm flex items-center gap-1.5 border border-white/50 z-20">
-                        {vehicles} <span className="text-gray-500 font-bold text-xs uppercase tracking-wider">Veh</span>
-                    </div>
+                    {simulationStarted && (
+                        <div className="absolute bottom-3 right-3 px-3 py-1.5 bg-white/90 backdrop-blur-md rounded-xl text-gray-900 text-sm font-black shadow-sm flex items-center gap-1.5 border border-white/50 z-20 transition-all duration-500">
+                            {vehicles} <span className="text-gray-500 font-bold text-xs uppercase tracking-wider">Veh</span>
+                        </div>
+                    )}
                 </div>
 
             </div>
