@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import socket from '../services/socket';
 import { useAuth } from '../context/AuthContext';
 import TopBar from '../components/TopBar';
@@ -19,9 +19,21 @@ const Dashboard = () => {
         ],
         systemStatus: 'OPTIMAL'
     });
+    
+    const [selectedVideos, setSelectedVideos] = useState({});
+    const [simulationStatus, setSimulationStatus] = useState('idle');
+    const [simulationCount, setSimulationCount] = useState(0);
+    const [emergencyActive, setEmergencyActive] = useState(false);
+    const [emergencyLane, setEmergencyLane] = useState(null);
+    const [emergencyEvents, setEmergencyEvents] = useState(0);
+    const [priorityOverrides, setPriorityOverrides] = useState(0);
+    const [manualEmergencyLaneId, setManualEmergencyLaneId] = useState(null);
+    const simulationLockRef = useRef(false);
 
     useEffect(() => {
         socket.on('laneUpdate', (data) => {
+            // Skip socket updates while simulation results are being displayed
+            if (simulationLockRef.current) return;
             console.log('Received traffic update:', data);
             setTrafficData(data);
         });
@@ -33,8 +45,6 @@ const Dashboard = () => {
 
     // Compute aggregated stats
     const totalVehicles = trafficData.lanes.reduce((acc, lane) => acc + lane.count, 0);
-
-    // Find highest congestion lane securely
     const maxCongestionLane = [...trafficData.lanes].sort((a, b) => b.count - a.count)[0];
 
     // Manual Override Handler
@@ -45,21 +55,85 @@ const Dashboard = () => {
         }
     };
 
-    const handleUploadVideo = async (laneId, file) => {
-        const formData = new FormData();
-        formData.append('video', file);
-        formData.append('laneId', laneId);
+    const handleUploadVideo = (laneId, file) => {
+        setSelectedVideos(prev => ({ ...prev, [laneId]: file }));
+    };
+
+    const handleManualEmergency = (laneId) => {
+        setManualEmergencyLaneId(prev => prev === laneId ? null : laneId);
+    };
+
+    const handleStartSimulation = async () => {
+        const videoKeys = Object.keys(selectedVideos);
+        if (videoKeys.length === 0) {
+            alert("Please upload at least one video to start the simulation.");
+            return;
+        }
+
+        setSimulationStatus('processing');
         
+        const formData = new FormData();
+        videoKeys.forEach(laneId => {
+            formData.append('videos', selectedVideos[laneId]);
+            formData.append('laneIds', laneId);
+        });
+
+        // Attach manual emergency if set
+        if (manualEmergencyLaneId) {
+            formData.append('manualEmergencyLaneId', manualEmergencyLaneId);
+        }
+
         try {
-            const res = await fetch('http://localhost:5000/api/lane/upload', {
+            const res = await fetch('http://localhost:5000/api/simulate', {
                 method: 'POST',
                 body: formData
             });
-            if (!res.ok) throw new Error('Upload failed');
-            // The socket will automatically broadcast the update, handled by decisionEngine!
+            
+            if (!res.ok) throw new Error('Simulation failed');
+            const result = await res.json();
+            
+            // Lock socket updates so simulation results persist
+            simulationLockRef.current = true;
+
+            // Update traffic data with simulation results
+            const isEmergency = result.data.emergencyDetected;
+            const emLane = result.data.emergencyLane;
+
+            setTrafficData(prev => ({
+                ...prev,
+                lanes: prev.lanes.map(lane => {
+                    const simLane = result.data.lanes.find(l => l.laneId === lane.id);
+                    return simLane ? {
+                        ...lane,
+                        count: simLane.vehicleCount,
+                        density: simLane.density,
+                        signal: simLane.signal.toLowerCase(),
+                        emergency: simLane.emergency
+                    } : lane;
+                }),
+                systemStatus: isEmergency ? 'EMERGENCY' : 'OPTIMAL'
+            }));
+
+            setEmergencyActive(isEmergency);
+            setEmergencyLane(emLane);
+            setEmergencyEvents(prev => prev + (result.data.emergencyEvents || 0));
+            setPriorityOverrides(prev => prev + (result.data.priorityOverrides || 0));
+            setSimulationCount(prev => prev + 1);
+            setSimulationStatus('completed');
+            
+            // Reset button after 3 seconds
+            setTimeout(() => setSimulationStatus('idle'), 3000);
+            // Unlock socket updates after 10 seconds so results stay visible
+            setTimeout(() => { simulationLockRef.current = false; }, 10000);
+            // Reset emergency banner after 10 seconds
+            if (isEmergency) {
+                setTimeout(() => setEmergencyActive(false), 10000);
+            }
+
         } catch (err) {
-            console.error('Error uploading video:', err);
-            throw err;
+            console.error('Error running simulation:', err);
+            setSimulationStatus('idle');
+            alert("Simulation failed. Check console for details.");
         }
     };
 
@@ -86,16 +160,61 @@ const Dashboard = () => {
                 <TopBar />
             </div>
 
+            {/* Green Corridor Banner */}
+            {emergencyActive && (
+                <div className="mx-2 mb-4 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-red-500 via-red-600 to-orange-500 text-white flex items-center justify-between shadow-lg shadow-red-500/30 animate-pulse-slow">
+                    <div className="flex items-center gap-3">
+                        <span className="text-2xl">🚨</span>
+                        <div>
+                            <span className="font-black text-sm uppercase tracking-widest">Green Corridor Activated</span>
+                            <p className="text-xs font-medium opacity-90 mt-0.5">
+                                Emergency vehicle detected in Lane {emergencyLane} — Signal priority override active
+                            </p>
+                        </div>
+                    </div>
+                    <span className="text-2xl">🚑</span>
+                </div>
+            )}
+
             {/* View changes based on Role */}
             {role === 'ambulance' ? (
                 <div className="flex-1 w-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden relative min-h-[500px]">
-                    {/* We use the AmbulanceMap here minus its own layout wrappers */}
                     <AmbulanceMap isEmbedded={true} onTelemetryUpdate={setAmbulanceTelemetry} />
                 </div>
             ) : (
-                /* 2x2 Independent Lane Grid Layout */
-                <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                    {trafficData.lanes.map((lane) => (
+                <div className="flex-1 flex flex-col min-h-0 relative">
+                    {/* Action Bar */}
+                    <div className="flex justify-between items-center mb-5 mt-2 lg:mt-0 px-2">
+                        <h2 className="text-xl lg:text-2xl font-black text-gray-800 tracking-tight">Traffic Control Center</h2>
+                        <button
+                            onClick={handleStartSimulation}
+                            disabled={simulationStatus === 'processing'}
+                            className={`px-5 py-2.5 rounded-xl font-black text-xs lg:text-sm uppercase tracking-widest transition-all shadow-md flex items-center gap-2 ${
+                                simulationStatus === 'processing' ? 'bg-gray-400 text-white cursor-not-allowed' :
+                                simulationStatus === 'completed' ? 'bg-[#34C759] text-white shadow-[#34C759]/30' :
+                                'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/30'
+                            }`}
+                        >
+                            {simulationStatus === 'processing' && (
+                                <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            )}
+                            {simulationStatus === 'idle' && (
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            )}
+                            {simulationStatus === 'completed' && (
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+                            )}
+                            {simulationStatus === 'idle' ? 'Start Simulation' :
+                             simulationStatus === 'processing' ? 'Processing...' : 'Simulation Complete'}
+                        </button>
+                    </div>
+                
+                    {/* 2x2 Independent Lane Grid Layout */}
+                    <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 overflow-y-auto pb-4">
+                        {trafficData.lanes.map((lane) => (
                         <CameraCard
                             key={lane.id}
                             lane={lane.id}
@@ -104,10 +223,14 @@ const Dashboard = () => {
                             hasAmbulance={lane.emergency}
                             signalState={lane.signal}
                             userRole={role}
+                            simulationStatus={simulationStatus}
+                            isManualEmergency={manualEmergencyLaneId === lane.id}
                             onOverride={() => handleOverride(lane.id)}
                             onUploadVideo={handleUploadVideo}
+                            onManualEmergency={() => handleManualEmergency(lane.id)}
                         />
                     ))}
+                </div>
                 </div>
             )}
 
@@ -132,6 +255,8 @@ const Dashboard = () => {
                         totalVehicles={totalVehicles}
                         maxCongestion={`Lane ${maxCongestionLane?.id || '?'}`}
                         systemStatus={trafficData.systemStatus}
+                        emergencyEvents={emergencyEvents}
+                        priorityOverrides={priorityOverrides}
                     />
                 )}
             </div>
