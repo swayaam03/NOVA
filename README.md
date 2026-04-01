@@ -50,7 +50,7 @@ cd NOVA
 cd backend
 npm install
 # Create a .env file based on environment requirements (e.g., MongoDB URI, JWT Secret)
-npm run dev
+npm start
 ```
 
 ### 3. Setting up the Frontend
