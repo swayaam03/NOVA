@@ -141,3 +141,38 @@ exports.getMyRequests = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+
+// @desc    Update request status (EN_ROUTE, COMPLETED)
+// @route   POST /api/requests/:id/status
+// @access  ambulance
+exports.updateRequestStatus = async (req, res) => {
+    try {
+        const { status } = req.body;
+
+        if (!['EN_ROUTE', 'COMPLETED'].includes(status)) {
+            return res.status(400).json({ message: 'Invalid status. Use EN_ROUTE or COMPLETED.' });
+        }
+
+        const request = await AmbulanceRequest.findById(req.params.id);
+        if (!request) {
+            return res.status(404).json({ message: 'Request not found' });
+        }
+
+        request.status = status;
+        await request.save();
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('request:statusUpdate', {
+                requestId: request.requestId,
+                status: status,
+                ambulanceId: request.assignedAmbulance
+            });
+        }
+
+        res.json(request);
+    } catch (error) {
+        console.error('Error updating request status:', error);
+        res.status(500).json({ message: error.message });
+    }
+};

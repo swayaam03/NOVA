@@ -82,6 +82,7 @@ const Dashboard = () => {
                 // Auto-dispatch: set source (pickup) and destination (hospital)
                 if (requestData) {
                     setDispatchRequest({
+                        _id: requestData._id,
                         pickupLocation: requestData.pickupLocation,
                         hospital: requestData.hospital,
                         patientName: requestData.patientName,

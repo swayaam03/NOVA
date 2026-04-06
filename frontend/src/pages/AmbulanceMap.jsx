@@ -4,6 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import TopBar from '../components/TopBar';
 import { useAuth } from '../context/AuthContext';
+import { apiUrl, authHeaders } from '../services/api';
 import { startMission as apiStartMission, completeMission as apiCompleteMission } from '../services/missionService';
 import MissionReport from '../components/MissionReport';
 import TripIntelligencePanel from '../components/TripIntelligencePanel';
@@ -149,6 +150,8 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
     const [showReport, setShowReport] = useState(false);
     const [completedMissionData, setCompletedMissionData] = useState(null);
 
+    const [activeDispatchRequestId, setActiveDispatchRequestId] = useState(null);
+
     const simulationRef = useRef(null);
     const trafficIntervalRef = useRef(null);
 
@@ -214,6 +217,10 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
         if (pickupLoc && hospitalLoc && pickupLoc.id !== hospitalLoc.id) {
             setStartLoc(pickupLoc.id);
             setEndLoc(hospitalLoc.id);
+            // Store the request's mongo _id for status updates
+            if (dispatchRequest._id) {
+                setActiveDispatchRequestId(dispatchRequest._id);
+            }
             // Trigger route generation after a short delay to let state settle
             setTimeout(() => {
                 handleGenerateRouteForDispatch(pickupLoc.id, hospitalLoc.id);
@@ -420,6 +427,15 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
 
         updateTelemetry(prev => ({ ...prev, status: 'Green Corridor Active', trafficDensity: 'LOW' }));
 
+        // Update request status to EN_ROUTE if this was a dispatched request
+        if (activeDispatchRequestId) {
+            fetch(apiUrl(`/api/requests/${activeDispatchRequestId}/status`), {
+                method: 'POST',
+                headers: authHeaders(token),
+                body: JSON.stringify({ status: 'EN_ROUTE' })
+            }).catch(err => console.error('Failed to update request to EN_ROUTE:', err));
+        }
+
         setTimeout(async () => {
             let missionId = `M-${Date.now()}`;
             try {
@@ -483,6 +499,17 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                 } else if (missionData) {
                     setCompletedMissionData({ ...missionData, missionId: 'M-1234' });
                     setShowReport(true);
+                }
+
+                // Update request status to COMPLETED if this was a dispatched request
+                if (activeDispatchRequestId) {
+                    fetch(apiUrl(`/api/requests/${activeDispatchRequestId}/status`), {
+                        method: 'POST',
+                        headers: authHeaders(token),
+                        body: JSON.stringify({ status: 'COMPLETED' })
+                    }).then(() => {
+                        setActiveDispatchRequestId(null); // Clear after completion
+                    }).catch(err => console.error('Failed to update request to COMPLETED:', err));
                 }
             }
         }, 60);
