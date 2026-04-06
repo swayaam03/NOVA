@@ -465,7 +465,10 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                                 </label>
                                 <select
                                     value={startLoc}
-                                    onChange={(e) => setStartLoc(e.target.value)}
+                                    onChange={(e) => {
+                                        setStartLoc(e.target.value);
+                                        setRouteGenerated(false);
+                                    }}
                                     className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 p-3.5 outline-none transition-all appearance-none cursor-pointer"
                                     style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
                                 >
@@ -482,7 +485,10 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                                 </label>
                                 <select
                                     value={endLoc}
-                                    onChange={(e) => setEndLoc(e.target.value)}
+                                    onChange={(e) => {
+                                        setEndLoc(e.target.value);
+                                        setRouteGenerated(false);
+                                    }}
                                     className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 p-3.5 outline-none transition-all appearance-none cursor-pointer"
                                     style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
                                 >
@@ -495,28 +501,34 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                         </div>
                     </div>
 
-                    {/* Generate Button */}
-                    <button
-                        onClick={handleGenerateRoute}
-                        disabled={!startLoc || !endLoc || loadingRoute || isGreenCorridor}
-                        className="w-full py-4 px-4 rounded-xl font-bold text-sm tracking-wide text-white transition-all shadow-[0_4px_14px_rgba(37,99,235,0.2)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.3)] active:scale-[0.98] disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none bg-blue-600 hover:bg-blue-700 flex items-center justify-center gap-2"
-                    >
-                        {loadingRoute ? (
-                            <>
-                                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                                Calculating...
-                            </>
+                    {/* Action Buttons */}
+                    <div className="relative w-full">
+                        {!routeGenerated ? (
+                            <button
+                                onClick={handleGenerateRoute}
+                                disabled={!startLoc || !endLoc || loadingRoute}
+                                className="w-full py-4 px-4 rounded-xl font-bold text-sm tracking-wide text-white transition-all shadow-[0_4px_14px_rgba(37,99,235,0.2)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.3)] active:scale-[0.98] disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none bg-blue-600 hover:bg-blue-700 flex items-center justify-center gap-2 animate-[fadeIn_0.3s_ease-out]"
+                            >
+                                {loadingRoute ? (
+                                    <>
+                                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                        Generating...
+                                    </>
+                                ) : (
+                                    <>🧭 Generate Route</>
+                                )}
+                            </button>
                         ) : (
-                            <>🧭 Generate Route</>
+                            !isSimulating && !isGreenCorridor && (
+                                <button 
+                                    onClick={handleStartMission} 
+                                    className="w-full py-4 px-4 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-[0_4px_14px_rgba(239,68,68,0.2)] hover:shadow-[0_6px_20px_rgba(239,68,68,0.3)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 animate-[fadeIn_0.3s_ease-out]"
+                                >
+                                    🚀 Start Emergency Mission
+                                </button>
+                            )
                         )}
-                    </button>
-
-                    {/* Start Mission */}
-                    {routeGenerated && !isSimulating && !isGreenCorridor && (
-                        <button onClick={handleStartMission} className="w-full py-4 px-4 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-[0_4px_14px_rgba(239,68,68,0.2)] hover:shadow-[0_6px_20px_rgba(239,68,68,0.3)] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                            🚀 Start Emergency Mission
-                        </button>
-                    )}
+                    </div>
 
                     {/* Status Card */}
                     {route.length > 0 && (
