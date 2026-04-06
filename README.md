@@ -9,7 +9,7 @@ NOVA is a comprehensive system designed to revolutionize urban traffic managemen
 - **Ambulance Dispatch Dashboard**: A dedicated operator dashboard for ambulance drivers to receive incoming civilian requests, view live ETAs, and trigger "Green Corridor" activations for prioritized traffic clearing.
 - **Automated Dispatch Lifecycle**: Full request management (Pending → Accepted → En Route → Completed) with real-time state synchronization across all connected devices using Socket.IO.
 - **Admin Notifications**: Automated mission reports and email notifications sent to administrators upon emergency request generation and mission completion.
-- **LAN Network Accessibility**: Ground-up dynamic API configuration allowing the platform to be fully functional across local networks (e.g., testing the civilian dashboard on a smartphone while operating the ambulance dashboard on a PC).
+- **Mobile & Cross-Device Connectivity**: Dynamic API configuration allows the platform to be fully functional across multiple devices simultaneously. You can operate the civilian dashboard on your mobile phone while managing the ambulance dashboard on your PC.
 - **System States Architecture**: Robust backend mode manager supporting different states: `AI_MODE`, `EMERGENCY_MODE`, and `MANUAL_OVERRIDE_MODE`.
 - **Machine Learning Integration**: A dedicated ML service using YOLOv8 for intelligent traffic detection and analysis.
 
@@ -28,7 +28,7 @@ NOVA is divided into three primary services:
 ### 1. Frontend (`/frontend`)
 The user interface, 3D simulation environment, and mobile dashboards.
 - **Tech Stack**: React 19, Vite, Tailwind CSS, Three.js, React-Leaflet, Recharts, Socket.IO Client.
-- **Highlights**: Features the City View (3D simulation), settings dashboard, live ambulance tracking, civilian request workflows, and a responsive UI natively configured for `0.0.0.0` LAN access.
+- **Highlights**: Features the City View (3D simulation), settings dashboard, live ambulance tracking, civilian request workflows, and a responsive UI natively configured for cross-device mobile access.
 
 ### 2. Backend (`/backend`)
 The core server handling business logic, user authentication, request lifecycles, and simulation state.
@@ -87,7 +87,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-### 5. Accessing on Mobile (LAN Testing)
+### 5. Accessing on Mobile Phone
 1. Ensure your computer and mobile device are on the **same Wi-Fi network**.
 2. Find your computer's local IPv4 address (e.g., run `ipconfig` on Windows or `ifconfig` on Mac/Linux).
 3. If necessary, allow ports `5173` and `5000` through your computer's Firewall (e.g. Windows Defender Firewall -> Inbound Rules).
