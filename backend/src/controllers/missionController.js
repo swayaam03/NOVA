@@ -1,4 +1,5 @@
 const Mission = require('../models/Mission');
+const { sendMissionStartEmail } = require('../services/emailService');
 
 // @desc    Start a new mission (route just generated)
 // @route   POST /api/missions/start
@@ -24,6 +25,15 @@ const startMission = async (req, res) => {
             status: 'In Progress',
             startTime: new Date()
         });
+
+        // Get socket.io instance
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('mission:started', mission);
+        }
+
+        // Send email asynchronously
+        sendMissionStartEmail(mission).catch(err => console.error('Email error:', err));
 
         res.status(201).json(mission);
     } catch (error) {
@@ -55,6 +65,12 @@ const completeMission = async (req, res) => {
         mission.endTime = new Date();
 
         await mission.save();
+
+        // Get socket.io instance and emit
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('mission:completed', mission);
+        }
 
         res.status(200).json(mission);
     } catch (error) {

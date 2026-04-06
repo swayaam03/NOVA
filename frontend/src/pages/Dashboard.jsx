@@ -7,6 +7,8 @@ import TrafficStatsPanel from '../components/TrafficStatsPanel';
 
 import TripIntelligencePanel from '../components/TripIntelligencePanel';
 import AmbulanceMap from './AmbulanceMap';
+import LiveMissionPanel from '../components/LiveMissionPanel';
+import MissionToast from '../components/MissionToast';
 
 const Dashboard = () => {
     const { role, token } = useAuth();
@@ -183,6 +185,7 @@ const Dashboard = () => {
 
     return (
         <>
+            <MissionToast />
 
             {/* Simplified Header */}
             <div className="relative z-[9999]">
@@ -293,13 +296,16 @@ const Dashboard = () => {
                         endLocName={ambulanceTelemetry.endLocName}
                     />
                 ) : (
-                    <TrafficStatsPanel
-                        totalVehicles={simulationStarted ? totalVehicles : '--'}
-                        maxCongestion={simulationStarted ? `Lane ${maxCongestionLane?.id || '?'}` : '--'}
-                        systemStatus={simulationStarted ? trafficData.systemStatus : 'IDLE'}
-                        emergencyEvents={simulationStarted ? emergencyEvents : '--'}
-                        priorityOverrides={simulationStarted ? priorityOverrides : '--'}
-                    />
+                    <>
+                        <TrafficStatsPanel
+                            totalVehicles={simulationStarted ? totalVehicles : '--'}
+                            maxCongestion={simulationStarted ? `Lane ${maxCongestionLane?.id || '?'}` : '--'}
+                            systemStatus={simulationStarted ? trafficData.systemStatus : 'IDLE'}
+                            emergencyEvents={simulationStarted ? emergencyEvents : '--'}
+                            priorityOverrides={simulationStarted ? priorityOverrides : '--'}
+                        />
+                        <LiveMissionPanel />
+                    </>
                 )}
             </div>
 

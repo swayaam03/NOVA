@@ -21,6 +21,9 @@ const io = new Server(server, {
     }
 });
 
+// Make io accessible in routes via req.app.get('io')
+app.set('io', io);
+
 // Socket connection handshakes
 io.on('connection', (socket) => {
     console.log(`[Socket] Client connected: ${socket.id}`);
