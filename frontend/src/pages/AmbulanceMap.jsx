@@ -450,42 +450,48 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
                     </div>
 
                     {/* Routing Fields */}
-                    <div className="flex flex-col gap-4 relative">
-                        <div className="flex flex-col gap-1.5">
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-blue-500 shadow-sm"></span> Source Location
-                            </label>
-                            <select
-                                value={startLoc}
-                                onChange={(e) => setStartLoc(e.target.value)}
-                                className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 p-3.5 outline-none transition-all appearance-none cursor-pointer"
-                                style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
-                            >
-                                <option value="">Select starting point...</option>
-                                {LOCATIONS.map(loc => (
-                                    <option key={loc.id} value={loc.id} disabled={loc.id === endLoc}>{loc.name}</option>
-                                ))}
-                            </select>
+                    <div className="flex relative">
+                        {/* Vertical Timeline Connector */}
+                        <div className="flex flex-col items-center mr-3 mt-[3px] relative z-10">
+                            <div className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-sm outline outline-2 outline-white z-10"></div>
+                            <div className="w-[2px] bg-gray-200 rounded-full flex-1 my-1"></div>
+                            <div className="w-2.5 h-2.5 rounded-full bg-red-400 shadow-sm outline outline-2 outline-white z-10" style={{ marginBottom: '56px' }}></div>
                         </div>
 
-                        {/* Visual Connector */}
-                        <div className="absolute left-[3px] top-[46px] bottom-[46px] w-[2px] bg-gray-200 z-0 rounded-full"></div>
+                        <div className="flex flex-col gap-4 flex-1 w-full">
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                    Source Location
+                                </label>
+                                <select
+                                    value={startLoc}
+                                    onChange={(e) => setStartLoc(e.target.value)}
+                                    className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 p-3.5 outline-none transition-all appearance-none cursor-pointer"
+                                    style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
+                                >
+                                    <option value="">Select starting point...</option>
+                                    {LOCATIONS.map(loc => (
+                                        <option key={loc.id} value={loc.id} disabled={loc.id === endLoc}>{loc.name}</option>
+                                    ))}
+                                </select>
+                            </div>
 
-                        <div className="flex flex-col gap-1.5 z-10">
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-red-400 shadow-sm"></span> Destination Location
-                            </label>
-                            <select
-                                value={endLoc}
-                                onChange={(e) => setEndLoc(e.target.value)}
-                                className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 p-3.5 outline-none transition-all appearance-none cursor-pointer"
-                                style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
-                            >
-                                <option value="">Select target destination...</option>
-                                {LOCATIONS.map(loc => (
-                                    <option key={loc.id} value={loc.id} disabled={loc.id === startLoc}>{loc.name}</option>
-                                ))}
-                            </select>
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                    Destination Location
+                                </label>
+                                <select
+                                    value={endLoc}
+                                    onChange={(e) => setEndLoc(e.target.value)}
+                                    className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 p-3.5 outline-none transition-all appearance-none cursor-pointer"
+                                    style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
+                                >
+                                    <option value="">Select target destination...</option>
+                                    {LOCATIONS.map(loc => (
+                                        <option key={loc.id} value={loc.id} disabled={loc.id === startLoc}>{loc.name}</option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
                     </div>
 

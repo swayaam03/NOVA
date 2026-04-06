@@ -1,5 +1,5 @@
 const Mission = require('../models/Mission');
-const { sendMissionStartEmail } = require('../services/emailService');
+const { sendMissionStartEmail, sendMissionCompletionEmail } = require('../services/emailService');
 
 // @desc    Start a new mission (route just generated)
 // @route   POST /api/missions/start
@@ -71,6 +71,9 @@ const completeMission = async (req, res) => {
         if (io) {
             io.emit('mission:completed', mission);
         }
+
+        // Send completion email asynchronously
+        sendMissionCompletionEmail(mission).catch(err => console.error('Completion email error:', err));
 
         res.status(200).json(mission);
     } catch (error) {
