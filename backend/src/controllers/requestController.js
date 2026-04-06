@@ -6,9 +6,9 @@ const { sendAmbulanceRequestEmail } = require('../services/emailService');
 // @access  People
 exports.createRequest = async (req, res) => {
     try {
-        const { patientName, illness, hospital } = req.body;
+        const { patientName, illness, hospital, pickupLocation } = req.body;
 
-        if (!patientName || !illness || !hospital) {
+        if (!patientName || !illness || !hospital || !pickupLocation) {
             return res.status(400).json({ message: 'All fields are required' });
         }
 
@@ -17,6 +17,7 @@ exports.createRequest = async (req, res) => {
             patientName,
             illness,
             hospital,
+            pickupLocation,
             requestedBy: req.user._id,
             status: 'PENDING',
         });

@@ -122,18 +122,11 @@ const HeatmapLayer = ({ points }) => {
 };
 
 // ─── Sample Locations (Mumbai) ──────────────────────────────────
-
-const LOCATIONS = [
-    { id: 'andheri', name: 'Andheri Hospital', coords: [19.1136, 72.8697] },
-    { id: 'bandra', name: 'Bandra Clinic', coords: [19.0596, 72.8295] },
-    { id: 'dadar', name: 'Dadar General', coords: [19.0176, 72.8438] },
-    { id: 'colaba', name: 'Colaba Emergency', coords: [18.9067, 72.8147] },
-    { id: 'cst', name: 'CST Medical Hub', coords: [18.9398, 72.8354] }
-];
+import { LOCATIONS } from '../data/locations';
 
 // ─── Main Component ─────────────────────────────────────────────
 
-const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
+const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }) => {
     const { token } = useAuth();
     const [startLoc, setStartLoc] = useState('');
     const [endLoc, setEndLoc] = useState('');
@@ -211,7 +204,99 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate }) => {
         };
     }, [showTrafficHeatmap]);
 
+    // ─── Auto-dispatch from accepted request ─────────────
+    useEffect(() => {
+        if (!dispatchRequest) return;
+        // Find the LOCATION ids for pickup and hospital
+        const pickupLoc = LOCATIONS.find(l => l.name === dispatchRequest.pickupLocation || l.id === dispatchRequest.pickupLocation);
+        const hospitalLoc = LOCATIONS.find(l => l.name === dispatchRequest.hospital || l.id === dispatchRequest.hospital);
+
+        if (pickupLoc && hospitalLoc && pickupLoc.id !== hospitalLoc.id) {
+            setStartLoc(pickupLoc.id);
+            setEndLoc(hospitalLoc.id);
+            // Trigger route generation after a short delay to let state settle
+            setTimeout(() => {
+                handleGenerateRouteForDispatch(pickupLoc.id, hospitalLoc.id);
+            }, 300);
+        }
+    }, [dispatchRequest]);
+
     // ─── Route Generation (OSRM) ────────────────────────
+
+    // Dispatch version: called from auto-dispatch with explicit IDs (avoids stale state)
+    const handleGenerateRouteForDispatch = async (srcId, destId) => {
+        const start = LOCATIONS.find(l => l.id === srcId)?.coords;
+        const end = LOCATIONS.find(l => l.id === destId)?.coords;
+        if (!start || !end || srcId === destId) return;
+
+        setLoadingRoute(true);
+        try {
+            const response = await fetch(
+                `https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`
+            );
+            const data = await response.json();
+
+            if (data.routes && data.routes.length > 0) {
+                const r = data.routes[0];
+                const coordinates = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+                const rawDistanceMs = r.distance;
+                const rawDurationSecs = r.duration;
+                const distanceStr = (rawDistanceMs / 1000).toFixed(1) + " km";
+                const durationMins = Math.ceil(rawDurationSecs / 60);
+                const currentOptimizedETA = durationMins;
+                const currentNormalETA = Math.ceil(durationMins * 1.5);
+                const etaStr = durationMins > 60
+                    ? Math.floor(durationMins / 60) + " hr " + (durationMins % 60) + " min"
+                    : durationMins + " min";
+                const mockTotalSignals = Math.floor(rawDistanceMs / 800) + 3;
+                const avgSpeedStr = Math.round((rawDistanceMs / 1000) / (rawDurationSecs / 3600)) + " km/h";
+
+                setRoute(coordinates);
+                setIsGreenCorridor(false);
+                setShowTimeSaved(false);
+                setNormalETA(currentNormalETA);
+                setOptimizedETA(currentOptimizedETA);
+                setAmbulancePos(coordinates[0]);
+                setIsSimulating(false);
+                setRouteGenerated(true);
+                if (simulationRef.current) clearInterval(simulationRef.current);
+
+                const srcName = LOCATIONS.find(l => l.id === srcId)?.name || "Pickup";
+                const destName = LOCATIONS.find(l => l.id === destId)?.name || "Hospital";
+
+                updateTelemetry(prev => ({
+                    ...prev,
+                    distance: distanceStr,
+                    eta: etaStr,
+                    signalsCleared: 0,
+                    totalSignals: mockTotalSignals,
+                    avgSpeed: avgSpeedStr,
+                    status: 'Dispatch Route Ready',
+                    location: srcName,
+                    trafficDensity: 'MEDIUM',
+                    progress: 0,
+                    startLocName: srcName,
+                    endLocName: destName
+                }));
+
+                setTempMissionData({
+                    source: srcName,
+                    destination: destName,
+                    distance: parseFloat(distanceStr),
+                    timeTaken: durationMins,
+                    signalsCleared: mockTotalSignals,
+                    normalETA: currentNormalETA,
+                    optimizedETA: currentOptimizedETA,
+                    timeSaved: Math.ceil(durationMins * 0.5),
+                    coordinates
+                });
+            }
+        } catch (error) {
+            console.error("Error fetching dispatch route:", error);
+        } finally {
+            setLoadingRoute(false);
+        }
+    };
 
     const handleGenerateRoute = async () => {
         if (!startLoc || !endLoc) return;

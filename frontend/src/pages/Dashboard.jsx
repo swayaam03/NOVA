@@ -37,6 +37,7 @@ const Dashboard = () => {
     // ─── Ambulance: Incoming Request State ───
     const [incomingRequests, setIncomingRequests] = useState([]);
     const [acceptingId, setAcceptingId] = useState(null);
+    const [dispatchRequest, setDispatchRequest] = useState(null);
 
     // Listen for new requests if ambulance
     useEffect(() => {
@@ -68,6 +69,8 @@ const Dashboard = () => {
 
     const handleAcceptRequest = async (id) => {
         setAcceptingId(id);
+        // Grab request data before removing from list
+        const requestData = incomingRequests.find(r => r._id === id);
         try {
             const res = await fetch(apiUrl(`/api/requests/${id}/accept`), {
                 method: 'POST',
@@ -76,6 +79,16 @@ const Dashboard = () => {
             });
             if (res.ok) {
                 setIncomingRequests(prev => prev.filter(r => r._id !== id));
+                // Auto-dispatch: set source (pickup) and destination (hospital)
+                if (requestData) {
+                    setDispatchRequest({
+                        pickupLocation: requestData.pickupLocation,
+                        hospital: requestData.hospital,
+                        patientName: requestData.patientName,
+                        illness: requestData.illness,
+                        requestId: requestData.requestId
+                    });
+                }
             }
         } catch (err) {
             console.error('Error accepting request:', err);
@@ -266,7 +279,8 @@ const Dashboard = () => {
                                         <span className="text-[10px] font-bold text-gray-400">{req.requestId}</span>
                                     </div>
                                     <p className="text-sm font-bold text-gray-900 mt-1 truncate">👤 {req.patientName}</p>
-                                    <p className="text-xs font-semibold text-gray-500 mt-0.5">🩺 {req.illness} • 🏥 {req.hospital}</p>
+                                    <p className="text-xs font-semibold text-gray-500 mt-0.5">🩺 {req.illness}</p>
+                                    <p className="text-xs font-semibold text-blue-600 mt-1">📍 {req.pickupLocation} → 🏥 {req.hospital}</p>
                                 </div>
                             </div>
                             <div className="flex gap-2 mt-3">
@@ -319,7 +333,7 @@ const Dashboard = () => {
             {/* View changes based on Role */}
             {role === 'ambulance' ? (
                 <div className="flex-1 w-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden relative min-h-[500px]">
-                    <AmbulanceMap isEmbedded={true} onTelemetryUpdate={setAmbulanceTelemetry} />
+                    <AmbulanceMap isEmbedded={true} onTelemetryUpdate={setAmbulanceTelemetry} dispatchRequest={dispatchRequest} />
                 </div>
             ) : (
                 <div className="flex-1 flex flex-col min-h-0 relative">

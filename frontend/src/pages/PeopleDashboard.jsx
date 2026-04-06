@@ -1,18 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiUrl, authHeaders } from '../services/api';
+import { LOCATIONS } from '../data/locations';
 import socket from '../services/socket';
-
-const HOSPITALS = [
-    'Andheri Hospital',
-    'Bandra Clinic',
-    'Dadar General',
-    'Colaba Emergency',
-    'Powai Medical',
-    'Borivali Hospital',
-    'Sion Hospital',
-    'Lilavati Hospital',
-];
 
 const ILLNESSES = [
     'Heart Attack',
@@ -34,6 +24,7 @@ const STATUS_STEPS = [
 const PeopleDashboard = () => {
     const { token, user } = useAuth();
     const [hospital, setHospital] = useState('');
+    const [pickupLocation, setPickupLocation] = useState('');
     const [patientName, setPatientName] = useState('');
     const [illness, setIllness] = useState('');
     const [loading, setLoading] = useState(false);
@@ -107,7 +98,7 @@ const PeopleDashboard = () => {
             const res = await fetch(apiUrl('/api/requests'), {
                 method: 'POST',
                 headers: authHeaders(token),
-                body: JSON.stringify({ patientName, illness, hospital })
+                body: JSON.stringify({ patientName, illness, hospital, pickupLocation })
             });
 
             const data = await res.json();
@@ -118,6 +109,7 @@ const PeopleDashboard = () => {
             setPatientName('');
             setIllness('');
             setHospital('');
+            setPickupLocation('');
         } catch (err) {
             setError(err.message);
         } finally {
@@ -169,7 +161,11 @@ const PeopleDashboard = () => {
                                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Illness</p>
                                 <p className="text-sm font-bold text-red-600 mt-0.5">{activeRequest.illness}</p>
                             </div>
-                            <div className="col-span-2">
+                            <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Pickup Location</p>
+                                <p className="text-sm font-bold text-gray-900 mt-0.5">📍 {activeRequest.pickupLocation}</p>
+                            </div>
+                            <div>
                                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Hospital</p>
                                 <p className="text-sm font-bold text-gray-900 mt-0.5">🏥 {activeRequest.hospital}</p>
                             </div>
@@ -193,7 +189,6 @@ const PeopleDashboard = () => {
                             {STATUS_STEPS.map((step, index) => {
                                 const isActive = index === currentStep;
                                 const isCompleted = index < currentStep;
-                                const isPending = index > currentStep;
 
                                 return (
                                     <div key={step.key} className="flex items-start gap-4">
@@ -252,7 +247,7 @@ const PeopleDashboard = () => {
         );
     }
 
-    // ─── Request Form ─────────────────────
+    // ─── Request Form ─────────────────────────────────────
     return (
         <div className="flex flex-col gap-5 animate-[fadeIn_0.3s_ease-out]">
             {/* Header */}
@@ -284,10 +279,28 @@ const PeopleDashboard = () => {
                     </div>
                 )}
 
+                {/* Pickup Location */}
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                        📍 Patient Location (Where to come)
+                    </label>
+                    <select
+                        value={pickupLocation}
+                        onChange={(e) => setPickupLocation(e.target.value)}
+                        required
+                        className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-red-500/20 focus:border-red-500 p-3.5 outline-none transition-all"
+                    >
+                        <option value="">Select patient location...</option>
+                        {LOCATIONS.map(loc => (
+                            <option key={loc.id} value={loc.name}>{loc.name}</option>
+                        ))}
+                    </select>
+                </div>
+
                 {/* Hospital */}
                 <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                        🏥 Nearest Hospital
+                        🏥 Destination Hospital
                     </label>
                     <select
                         value={hospital}
@@ -296,8 +309,8 @@ const PeopleDashboard = () => {
                         className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-red-500/20 focus:border-red-500 p-3.5 outline-none transition-all"
                     >
                         <option value="">Select hospital...</option>
-                        {HOSPITALS.map(h => (
-                            <option key={h} value={h}>{h}</option>
+                        {LOCATIONS.filter(loc => loc.name !== pickupLocation).map(loc => (
+                            <option key={loc.id} value={loc.name}>{loc.name}</option>
                         ))}
                     </select>
                 </div>
@@ -338,7 +351,7 @@ const PeopleDashboard = () => {
                 {/* Submit */}
                 <button
                     type="submit"
-                    disabled={loading || !hospital || !patientName || !illness}
+                    disabled={loading || !hospital || !pickupLocation || !patientName || !illness}
                     className="w-full py-4 bg-red-500 hover:bg-red-600 text-white font-bold rounded-2xl shadow-[0_4px_14px_rgba(239,68,68,0.3)] hover:shadow-[0_6px_20px_rgba(239,68,68,0.4)] active:scale-[0.98] disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none transition-all text-sm flex items-center justify-center gap-2"
                 >
                     {loading ? (

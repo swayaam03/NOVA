@@ -20,6 +20,10 @@ const ambulanceRequestSchema = new mongoose.Schema(
             type: String,
             required: [true, 'Hospital is required'],
         },
+        pickupLocation: {
+            type: String,
+            required: [true, 'Pickup location is required'],
+        },
         status: {
             type: String,
             enum: ['PENDING', 'ACCEPTED', 'REJECTED', 'EN_ROUTE', 'COMPLETED'],
