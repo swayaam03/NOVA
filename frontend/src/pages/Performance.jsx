@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/TopBar';
+import { apiUrl } from '../services/api';
 
 import {
     BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
@@ -17,7 +18,7 @@ const Performance = () => {
     useEffect(() => {
         const fetchMissions = async () => {
             try {
-                const response = await fetch('http://localhost:5000/api/missions', {
+                const response = await fetch(apiUrl('/api/missions'), {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (response.ok) {

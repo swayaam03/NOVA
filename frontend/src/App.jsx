@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import DashboardLayout from './layouts/DashboardLayout';
+import PeopleLayout from './layouts/PeopleLayout';
 import LoadingScreen from './components/LoadingScreen';
 
 // Pages
@@ -19,6 +20,8 @@ import MissionHistory from './pages/MissionHistory';
 import Analytics from './pages/Analytics';
 import MLTest from './pages/MLTest';
 import Logs from './pages/Logs';
+import PeopleDashboard from './pages/PeopleDashboard';
+import PeopleProfile from './pages/PeopleProfile';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -34,10 +37,10 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
 
-            {/* Protected Routes Wrapper */}
+            {/* Protected Routes Wrapper (Operators, Admin, Police, Ambulance) */}
             <Route element={<DashboardLayout />}>
-              {/* Accessible to everyone who is authenticated */}
-              <Route element={<ProtectedRoute />}>
+              {/* Accessible to everyone who is authenticated (except People) */}
+              <Route element={<ProtectedRoute allowedRoles={['Admin', 'Traffic Police', 'Operator', 'ambulance']} />}>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/mission-history" element={<MissionHistory />} />
                 <Route path="/performance" element={<Performance />} />
@@ -52,6 +55,14 @@ function App() {
                 <Route path="/analytics" element={<Analytics />} />
                 <Route path="/ml-test" element={<MLTest />} />
                 <Route path="/logs" element={<Logs />} />
+              </Route>
+            </Route>
+
+            {/* People Role — Standalone Layout */}
+            <Route element={<PeopleLayout />}>
+              <Route element={<ProtectedRoute allowedRoles={['People']} />}>
+                <Route path="/people" element={<PeopleDashboard />} />
+                <Route path="/people/profile" element={<PeopleProfile />} />
               </Route>
             </Route>
 

@@ -15,10 +15,11 @@ const ProtectedRoute = ({ allowedRoles }) => {
         return <Navigate to="/login" replace />;
     }
 
-    // Authenticated but wrong role? Redirect to default dashboard.
+    // Authenticated but wrong role? Redirect to correct dashboard.
     if (allowedRoles && !allowedRoles.includes(role)) {
-        console.log(`ProtectedRoute: Role ${role} not allowed here. Redirecting to dashboard.`);
-        return <Navigate to="/dashboard" replace />;
+        console.log(`ProtectedRoute: Role ${role} not allowed here. Redirecting.`);
+        const redirectTo = role === 'People' ? '/people' : '/dashboard';
+        return <Navigate to={redirectTo} replace />;
     }
 
     // Authorized. Render the nested routes.

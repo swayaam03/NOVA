@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import TopBar from '../components/TopBar';
-
+import { apiUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell
@@ -59,7 +59,7 @@ const NavigationInsights = () => {
     useEffect(() => {
         const fetchMissions = async () => {
             try {
-                const response = await fetch('http://localhost:5000/api/missions', {
+                const response = await fetch(apiUrl('/api/missions'), {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (response.ok) {

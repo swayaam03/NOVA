@@ -43,7 +43,9 @@ io.on('connection', (socket) => {
 // Start the real-time simulation broadcast
 startSimulation(io);
 
-// Start server
-server.listen(PORT, () => {
+// Start server on all interfaces (0.0.0.0) for LAN access
+server.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+    console.log(`  Local:   http://localhost:${PORT}`);
+    console.log(`  Network: http://0.0.0.0:${PORT}`);
 });

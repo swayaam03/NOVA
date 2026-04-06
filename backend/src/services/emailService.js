@@ -196,7 +196,71 @@ const sendMissionCompletionEmail = async (missionData) => {
     }
 };
 
+/**
+ * Send email notification to admin when a new ambulance request is created.
+ */
+const sendAmbulanceRequestEmail = async (request) => {
+    const transporter = createTransporter();
+    const adminEmail = process.env.ADMIN_EMAIL;
+
+    const htmlContent = `
+    <div style="font-family: 'Segoe UI', Tahoma, Geneva, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden;">
+        <div style="background: linear-gradient(135deg, #DC2626, #F97316); padding: 28px 32px; text-align: center;">
+            <h1 style="color: #fff; margin: 0; font-size: 22px;">🚨 New Ambulance Request</h1>
+            <p style="color: rgba(255,255,255,0.85); margin: 6px 0 0; font-size: 13px;">A civilian has requested emergency assistance</p>
+        </div>
+        <div style="padding: 28px 32px; background: #fff;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #f3f4f6; color: #6b7280; font-size: 13px; font-weight: 600;">Request ID</td>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #f3f4f6; color: #111827; font-size: 14px; font-weight: 700; text-align: right;">${request.requestId}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #f3f4f6; color: #6b7280; font-size: 13px; font-weight: 600;">Patient Name</td>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #f3f4f6; color: #111827; font-size: 14px; font-weight: 700; text-align: right;">${request.patientName}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #f3f4f6; color: #6b7280; font-size: 13px; font-weight: 600;">Illness</td>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #f3f4f6; color: #DC2626; font-size: 14px; font-weight: 700; text-align: right;">${request.illness}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px 0; color: #6b7280; font-size: 13px; font-weight: 600;">Hospital</td>
+                    <td style="padding: 12px 0; color: #111827; font-size: 14px; font-weight: 700; text-align: right;">${request.hospital}</td>
+                </tr>
+            </table>
+        </div>
+        <div style="padding: 16px 32px; background: #FEF2F2; border-top: 1px solid #FECACA; text-align: center;">
+            <p style="margin: 0; font-size: 12px; color: #991B1B;">Awaiting ambulance dispatch • NOVA Emergency System</p>
+        </div>
+    </div>`;
+
+    if (!transporter) {
+        console.log('───── SIMULATED AMBULANCE REQUEST EMAIL ─────');
+        console.log(`To: ${adminEmail || 'admin@nova.com'}`);
+        console.log(`Subject: 🚨 New Ambulance Request - ${request.requestId}`);
+        console.log(`Patient: ${request.patientName} | Illness: ${request.illness} | Hospital: ${request.hospital}`);
+        console.log('──────────────────────────────────────────────');
+        return true;
+    }
+
+    try {
+        await transporter.sendMail({
+            from: `"NOVA Emergency" <${process.env.EMAIL_USER}>`,
+            to: adminEmail,
+            subject: `🚨 New Ambulance Request - ${request.requestId}`,
+            html: htmlContent
+        });
+        console.log(`[Email] Request notification sent for ${request.requestId}`);
+        return true;
+    } catch (error) {
+        console.error('[Email] Error sending request notification:', error.message);
+        return false;
+    }
+};
+
 module.exports = {
     sendMissionStartEmail,
-    sendMissionCompletionEmail
+    sendMissionCompletionEmail,
+    sendAmbulanceRequestEmail
 };
+

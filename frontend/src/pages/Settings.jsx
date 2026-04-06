@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import TopBar from '../components/TopBar';
+import { apiUrl } from '../services/api';
 
 
 const Settings = () => {
@@ -42,7 +43,7 @@ const Settings = () => {
     useEffect(() => {
         const fetchSettings = async () => {
             try {
-                const res = await axios.get('http://localhost:5000/api/admin/settings');
+                const res = await axios.get(apiUrl('/api/admin/settings'));
                 const data = res.data;
                 if (data) {
                     setSystemConfig({
@@ -94,7 +95,7 @@ const Settings = () => {
         };
 
         try {
-            const res = await axios.post('http://localhost:5000/api/admin/settings', payload);
+            const res = await axios.post(apiUrl('/api/admin/settings'), payload);
             if (res.status === 200 || res.status === 201) {
                 setShowSuccessMsj(true);
                 setTimeout(() => setShowSuccessMsj(false), 3000);

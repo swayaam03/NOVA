@@ -1,0 +1,142 @@
+const AmbulanceRequest = require('../models/AmbulanceRequest');
+const { sendAmbulanceRequestEmail } = require('../services/emailService');
+
+// @desc    Create a new ambulance request (People role)
+// @route   POST /api/requests
+// @access  People
+exports.createRequest = async (req, res) => {
+    try {
+        const { patientName, illness, hospital } = req.body;
+
+        if (!patientName || !illness || !hospital) {
+            return res.status(400).json({ message: 'All fields are required' });
+        }
+
+        const request = await AmbulanceRequest.create({
+            requestId: `REQ-${Date.now()}`,
+            patientName,
+            illness,
+            hospital,
+            requestedBy: req.user._id,
+            status: 'PENDING',
+        });
+
+        // Emit socket event to ambulance dashboards
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('request:new', request);
+        }
+
+        // Send admin email notification asynchronously
+        sendAmbulanceRequestEmail(request).catch(err =>
+            console.error('Request email error:', err)
+        );
+
+        res.status(201).json(request);
+    } catch (error) {
+        console.error('Error creating request:', error);
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Get all pending requests (for ambulance dashboard)
+// @route   GET /api/requests/pending
+// @access  ambulance
+exports.getPendingRequests = async (req, res) => {
+    try {
+        const requests = await AmbulanceRequest.find({ status: 'PENDING' })
+            .populate('requestedBy', 'name email')
+            .sort({ createdAt: -1 });
+        res.json(requests);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Accept a request (ambulance driver)
+// @route   POST /api/requests/:id/accept
+// @access  ambulance
+exports.acceptRequest = async (req, res) => {
+    try {
+        const request = await AmbulanceRequest.findById(req.params.id);
+
+        if (!request) {
+            return res.status(404).json({ message: 'Request not found' });
+        }
+
+        if (request.status !== 'PENDING') {
+            return res.status(400).json({ message: 'Request is no longer pending' });
+        }
+
+        request.status = 'ACCEPTED';
+        request.acceptedBy = req.user._id;
+        request.assignedAmbulance = req.body.ambulanceId || 'AMB-001';
+        await request.save();
+
+        // Notify the requesting user
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('request:accepted', request);
+            io.emit('request:statusUpdate', { requestId: request.requestId, status: 'ACCEPTED', ambulanceId: request.assignedAmbulance });
+        }
+
+        res.json(request);
+    } catch (error) {
+        console.error('Error accepting request:', error);
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Reject a request
+// @route   POST /api/requests/:id/reject
+// @access  ambulance
+exports.rejectRequest = async (req, res) => {
+    try {
+        const request = await AmbulanceRequest.findById(req.params.id);
+
+        if (!request) {
+            return res.status(404).json({ message: 'Request not found' });
+        }
+
+        request.status = 'REJECTED';
+        await request.save();
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('request:rejected', request);
+            io.emit('request:statusUpdate', { requestId: request.requestId, status: 'REJECTED' });
+        }
+
+        res.json(request);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Get all requests (Admin views)
+// @route   GET /api/requests
+// @access  Admin
+exports.getAllRequests = async (req, res) => {
+    try {
+        const requests = await AmbulanceRequest.find()
+            .populate('requestedBy', 'name email')
+            .populate('acceptedBy', 'name email')
+            .sort({ createdAt: -1 });
+        res.json(requests);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Get own request status (People polls)
+// @route   GET /api/requests/my
+// @access  People
+exports.getMyRequests = async (req, res) => {
+    try {
+        const requests = await AmbulanceRequest.find({ requestedBy: req.user._id })
+            .sort({ createdAt: -1 });
+        res.json(requests);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};

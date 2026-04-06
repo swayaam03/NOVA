@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import socket from '../services/socket';
+import { apiUrl, authHeaders } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import TopBar from '../components/TopBar';
 import CameraCard from '../components/CameraCard';
@@ -32,6 +33,68 @@ const Dashboard = () => {
     const [priorityOverrides, setPriorityOverrides] = useState(0);
     const [manualEmergencyLaneId, setManualEmergencyLaneId] = useState(null);
     const simulationLockRef = useRef(false);
+
+    // ─── Ambulance: Incoming Request State ───
+    const [incomingRequests, setIncomingRequests] = useState([]);
+    const [acceptingId, setAcceptingId] = useState(null);
+
+    // Listen for new requests if ambulance
+    useEffect(() => {
+        if (role !== 'ambulance') return;
+
+        // Fetch existing pending requests
+        const fetchPending = async () => {
+            try {
+                const res = await fetch(apiUrl('/api/requests/pending'), {
+                    headers: authHeaders(token)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    setIncomingRequests(data);
+                }
+            } catch (err) {
+                console.error('Failed to fetch pending requests:', err);
+            }
+        };
+        fetchPending();
+
+        const handleNewRequest = (request) => {
+            setIncomingRequests(prev => [request, ...prev]);
+        };
+
+        socket.on('request:new', handleNewRequest);
+        return () => socket.off('request:new', handleNewRequest);
+    }, [role, token]);
+
+    const handleAcceptRequest = async (id) => {
+        setAcceptingId(id);
+        try {
+            const res = await fetch(apiUrl(`/api/requests/${id}/accept`), {
+                method: 'POST',
+                headers: authHeaders(token),
+                body: JSON.stringify({ ambulanceId: 'AMB-001' })
+            });
+            if (res.ok) {
+                setIncomingRequests(prev => prev.filter(r => r._id !== id));
+            }
+        } catch (err) {
+            console.error('Error accepting request:', err);
+        } finally {
+            setAcceptingId(null);
+        }
+    };
+
+    const handleRejectRequest = async (id) => {
+        try {
+            await fetch(apiUrl(`/api/requests/${id}/reject`), {
+                method: 'POST',
+                headers: authHeaders(token)
+            });
+            setIncomingRequests(prev => prev.filter(r => r._id !== id));
+        } catch (err) {
+            console.error('Error rejecting request:', err);
+        }
+    };
 
     useEffect(() => {
         socket.on('laneUpdate', (data) => {
@@ -87,7 +150,7 @@ const Dashboard = () => {
         }
 
         try {
-            const res = await fetch('http://localhost:5000/api/simulate', {
+            const res = await fetch(apiUrl('/api/simulate'), {
                 method: 'POST',
                 body: formData
             });
@@ -186,6 +249,51 @@ const Dashboard = () => {
     return (
         <>
             <MissionToast />
+
+            {/* ─── Incoming Request Popup (Ambulance Only) ─── */}
+            {role === 'ambulance' && incomingRequests.length > 0 && (
+                <div className="fixed top-4 right-4 z-[99999] flex flex-col gap-3 max-w-sm w-full">
+                    {incomingRequests.slice(0, 3).map((req) => (
+                        <div
+                            key={req._id}
+                            className="bg-white rounded-2xl border border-red-200 shadow-xl p-4 animate-[slideInRight_0.3s_ease-out]"
+                        >
+                            <div className="flex items-start gap-3">
+                                <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center text-lg shrink-0">🚨</div>
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex justify-between items-center">
+                                        <p className="text-xs font-black text-red-600 uppercase tracking-wider">Ambulance Request</p>
+                                        <span className="text-[10px] font-bold text-gray-400">{req.requestId}</span>
+                                    </div>
+                                    <p className="text-sm font-bold text-gray-900 mt-1 truncate">👤 {req.patientName}</p>
+                                    <p className="text-xs font-semibold text-gray-500 mt-0.5">🩺 {req.illness} • 🏥 {req.hospital}</p>
+                                </div>
+                            </div>
+                            <div className="flex gap-2 mt-3">
+                                <button
+                                    onClick={() => handleAcceptRequest(req._id)}
+                                    disabled={acceptingId === req._id}
+                                    className="flex-1 bg-green-500 hover:bg-green-600 text-white text-xs font-bold py-2.5 rounded-xl transition-all shadow-sm disabled:opacity-60 flex items-center justify-center gap-1.5"
+                                >
+                                    {acceptingId === req._id ? (
+                                        <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                    ) : '✓'} Accept
+                                </button>
+                                <button
+                                    onClick={() => handleRejectRequest(req._id)}
+                                    className="flex-1 bg-gray-100 hover:bg-red-50 hover:text-red-600 text-gray-600 text-xs font-bold py-2.5 rounded-xl transition-all"
+                                >
+                                    ✕ Decline
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            <style dangerouslySetInnerHTML={{ __html: `
+                @keyframes slideInRight { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+            `}} />
 
             {/* Simplified Header */}
             <div className="relative z-[9999]">

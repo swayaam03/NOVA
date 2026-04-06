@@ -1,16 +1,13 @@
-const API_BASE = 'http://localhost:5000/api/missions';
+import { apiUrl, authHeaders } from './api';
 
-const authHeaders = (token) => ({
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`
-});
+const MISSIONS_URL = apiUrl('/api/missions');
 
 /**
  * Start a new mission when route is generated.
  * Returns the created mission object (includes missionId).
  */
 export const startMission = async (token, { source, destination, distance, normalETA, optimizedETA, ambulanceId }) => {
-    const res = await fetch(`${API_BASE}/start`, {
+    const res = await fetch(`${MISSIONS_URL}/start`, {
         method: 'POST',
         headers: authHeaders(token),
         body: JSON.stringify({ source, destination, distance, normalETA, optimizedETA, ambulanceId })
@@ -23,7 +20,7 @@ export const startMission = async (token, { source, destination, distance, norma
  * Mark an active mission as completed when ambulance arrives.
  */
 export const completeMission = async (token, { missionId, signalsCleared, timeSaved, timeTaken }) => {
-    const res = await fetch(`${API_BASE}/complete`, {
+    const res = await fetch(`${MISSIONS_URL}/complete`, {
         method: 'POST',
         headers: authHeaders(token),
         body: JSON.stringify({ missionId, signalsCleared, timeSaved, timeTaken })
@@ -36,7 +33,7 @@ export const completeMission = async (token, { missionId, signalsCleared, timeSa
  * Fetch all missions sorted by date.
  */
 export const getMissions = async (token) => {
-    const res = await fetch(API_BASE, {
+    const res = await fetch(MISSIONS_URL, {
         headers: authHeaders(token)
     });
     if (!res.ok) throw new Error('Failed to fetch missions');

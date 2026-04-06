@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { jwtDecode } from 'jwt-decode';
+import { apiUrl } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -21,7 +22,7 @@ export const AuthProvider = ({ children }) => {
                     // Basic sanity check first
                     if (decoded.exp * 1000 > Date.now()) {
                         // Robust backend validation
-                        const response = await fetch('http://localhost:5000/api/auth/me', {
+                        const response = await fetch(apiUrl('/api/auth/me'), {
                             headers: {
                                 'Authorization': `Bearer ${storedToken}`
                             }

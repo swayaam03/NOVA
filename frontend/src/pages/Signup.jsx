@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiUrl } from '../services/api';
 
 const Signup = () => {
     const [name, setName] = useState('');
@@ -18,7 +19,7 @@ const Signup = () => {
         setIsLoading(true);
 
         try {
-            const response = await fetch('http://localhost:5000/api/auth/register', {
+            const response = await fetch(apiUrl('/api/auth/register'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name, email, password, role })
@@ -31,7 +32,7 @@ const Signup = () => {
             }
 
             login(data.token);
-            navigate('/dashboard'); // Redirect to protected route natively automatically via AuthContext
+            navigate(role === 'People' ? '/people' : '/dashboard');
         } catch (err) {
             setError(err.message);
         } finally {
@@ -108,6 +109,7 @@ const Signup = () => {
                             <option value="Traffic Police">Traffic Police</option>
                             <option value="Admin">Admin</option>
                             <option value="ambulance">Ambulance (Emergency Services)</option>
+                            <option value="People">People (Request Ambulance)</option>
                         </select>
                     </div>
 

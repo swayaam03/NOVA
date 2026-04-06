@@ -1,8 +1,9 @@
 /**
  * Frontend Analytics Service to consume Backend Aggregation APIs
  */
+import { apiUrl } from './api';
 
-const API_URL = 'http://localhost:5000/api/analytics';
+const API_URL = apiUrl('/api/analytics');
 
 export const fetchAnalyticsOverview = async (token) => {
     const response = await fetch(`${API_URL}/overview`, {

@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import TopBar from '../components/TopBar';
-
+import { apiUrl } from '../services/api';
 import axios from 'axios';
 
 const MLTest = () => {
@@ -48,7 +48,7 @@ const MLTest = () => {
 
         try {
             // In a real app, URL should come from an environment variable (e.g. import.meta.env.VITE_API_BASE_URL)
-            const response = await axios.post('http://localhost:5000/api/ml/analyze', formData, {
+            const response = await axios.post(apiUrl('/api/ml/analyze'), formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                     'Authorization': `Bearer ${token}`

@@ -9,6 +9,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const laneRoutes = require('./routes/laneRoutes');
 const missionRoutes = require('./routes/missionRoutes');
 const simulationRoutes = require('./routes/simulationRoutes');
+const requestRoutes = require('./routes/requestRoutes');
 const app = express();
 
 // Middleware
@@ -24,6 +25,7 @@ app.use('/api/missions', missionRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/lane', laneRoutes);
 app.use('/api/simulate', simulationRoutes);
+app.use('/api/requests', requestRoutes);
 
 // Root route
 app.get('/', (req, res) => {

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import socket from '../services/socket';
+import { apiUrl } from '../services/api';
 
 const LiveMissionPanel = () => {
     const [missions, setMissions] = useState([]);
@@ -11,7 +12,7 @@ const LiveMissionPanel = () => {
                 const token = sessionStorage.getItem('token');
                 if (!token) return;
                 
-                const res = await fetch('http://localhost:5000/api/missions', {
+                const res = await fetch(apiUrl('/api/missions'), {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.ok) {

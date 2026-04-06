@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiUrl } from '../services/api';
+import { jwtDecode } from 'jwt-decode';
 
 const Login = () => {
     const [email, setEmail] = useState('');
@@ -8,14 +10,14 @@ const Login = () => {
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
-    const { login, isAuthenticated } = useAuth();
+    const { login, isAuthenticated, role } = useAuth();
 
     React.useEffect(() => {
         if (isAuthenticated) {
-            console.log("User already authenticated, redirecting to dashboard");
-            navigate('/dashboard');
+            console.log("User already authenticated, redirecting...");
+            navigate(role === 'People' ? '/people' : '/dashboard');
         }
-    }, [isAuthenticated, navigate]);
+    }, [isAuthenticated, navigate, role]);
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -23,7 +25,7 @@ const Login = () => {
         setIsLoading(true);
 
         try {
-            const response = await fetch('http://localhost:5000/api/auth/login', {
+            const response = await fetch(apiUrl('/api/auth/login'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password })
@@ -36,7 +38,9 @@ const Login = () => {
             }
 
             login(data.token);
-            navigate('/dashboard'); // Redirect to protected route
+            // Redirect based on role
+            const decoded = jwtDecode(data.token);
+            navigate(decoded.role === 'People' ? '/people' : '/dashboard');
         } catch (err) {
             setError(err.message);
         } finally {
