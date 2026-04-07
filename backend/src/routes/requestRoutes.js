@@ -9,12 +9,14 @@ const {
     rejectRequest,
     getAllRequests,
     getMyRequests,
+    getRequestsByUser,
     updateRequestStatus
 } = require('../controllers/requestController');
 
 // People: create requests and check own status
 router.post('/', protect, authorize('People'), createRequest);
 router.get('/my', protect, authorize('People'), getMyRequests);
+router.get('/user/:userId', protect, authorize('People', 'Admin'), getRequestsByUser);
 
 // Ambulance: view pending and accept/reject/update status
 router.get('/pending', protect, authorize('ambulance'), getPendingRequests);

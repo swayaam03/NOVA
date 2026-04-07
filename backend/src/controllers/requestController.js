@@ -142,6 +142,31 @@ exports.getMyRequests = async (req, res) => {
     }
 };
 
+// @desc    Get request history by userId
+// @route   GET /api/requests/user/:userId
+// @access  People, Admin
+exports.getRequestsByUser = async (req, res) => {
+    try {
+        console.log(`[Backend] Fetching history for user: ${req.params.userId}`);
+        console.log(`[Backend] Requested by user (role: ${req.user.role}): ${req.user._id}`);
+
+        // Only allow users to view their own requests unless admin
+        if (req.user.role !== 'Admin' && req.user._id.toString() !== req.params.userId) {
+            console.warn(`[Backend] Unauthorized access attempt by ${req.user._id} to ${req.params.userId}`);
+            return res.status(403).json({ message: 'Not authorized to view these requests' });
+        }
+        
+        const requests = await AmbulanceRequest.find({ requestedBy: req.params.userId })
+            .sort({ createdAt: -1 });
+        
+        console.log(`[Backend] Found ${requests.length} requests`);
+        res.json(requests);
+    } catch (error) {
+        console.error('[Backend] Error in getRequestsByUser:', error);
+        res.status(500).json({ message: error.message });
+    }
+};
+
 // @desc    Update request status (EN_ROUTE, COMPLETED)
 // @route   POST /api/requests/:id/status
 // @access  ambulance

@@ -10,6 +10,7 @@ const laneRoutes = require('./routes/laneRoutes');
 const missionRoutes = require('./routes/missionRoutes');
 const simulationRoutes = require('./routes/simulationRoutes');
 const requestRoutes = require('./routes/requestRoutes');
+const hospitalRoutes = require('./routes/hospitalRoutes');
 const app = express();
 
 // Middleware
@@ -26,6 +27,9 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/lane', laneRoutes);
 app.use('/api/simulate', simulationRoutes);
 app.use('/api/requests', requestRoutes);
+app.use('/api/request', requestRoutes); // alias for singular requests
+app.use('/api/hospitals', hospitalRoutes);
+
 
 // Root route
 app.get('/', (req, res) => {

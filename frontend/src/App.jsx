@@ -20,8 +20,10 @@ import MissionHistory from './pages/MissionHistory';
 import Analytics from './pages/Analytics';
 import MLTest from './pages/MLTest';
 import Logs from './pages/Logs';
+import HospitalManagement from './pages/HospitalManagement';
 import PeopleDashboard from './pages/PeopleDashboard';
 import PeopleProfile from './pages/PeopleProfile';
+import PeopleRequestHistory from './pages/PeopleRequestHistory';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -53,6 +55,7 @@ function App() {
                 <Route path="/navigation-insights" element={<NavigationInsights />} />
                 <Route path="/ambulance-map" element={<AmbulanceMap />} />
                 <Route path="/analytics" element={<Analytics />} />
+                <Route path="/hospitals" element={<HospitalManagement />} />
                 <Route path="/ml-test" element={<MLTest />} />
                 <Route path="/logs" element={<Logs />} />
               </Route>
@@ -62,6 +65,7 @@ function App() {
             <Route element={<PeopleLayout />}>
               <Route element={<ProtectedRoute allowedRoles={['People']} />}>
                 <Route path="/people" element={<PeopleDashboard />} />
+                <Route path="/people/history" element={<PeopleRequestHistory />} />
                 <Route path="/people/profile" element={<PeopleProfile />} />
               </Route>
             </Route>
