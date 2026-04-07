@@ -21,6 +21,7 @@ import Analytics from './pages/Analytics';
 import MLTest from './pages/MLTest';
 import Logs from './pages/Logs';
 import HospitalManagement from './pages/HospitalManagement';
+import SmartDispatch from './pages/SmartDispatch';
 import PeopleDashboard from './pages/PeopleDashboard';
 import PeopleProfile from './pages/PeopleProfile';
 import PeopleRequestHistory from './pages/PeopleRequestHistory';
@@ -56,6 +57,7 @@ function App() {
                 <Route path="/ambulance-map" element={<AmbulanceMap />} />
                 <Route path="/analytics" element={<Analytics />} />
                 <Route path="/hospitals" element={<HospitalManagement />} />
+                <Route path="/dispatch" element={<SmartDispatch />} />
                 <Route path="/ml-test" element={<MLTest />} />
                 <Route path="/logs" element={<Logs />} />
               </Route>

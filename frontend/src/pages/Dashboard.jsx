@@ -63,9 +63,73 @@ const Dashboard = () => {
             setIncomingRequests(prev => [request, ...prev]);
         };
 
+        // Listen for dispatch assignments (from Smart Dispatch Center)
+        const handleDispatchAssigned = async (data) => {
+            console.log('[Dashboard] Dispatch assigned event received:', data);
+            // Remove from incoming requests list
+            setIncomingRequests(prev => prev.filter(r => r.requestId !== data.requestId));
+
+            // Fetch the full request data to auto-load route on map
+            try {
+                const res = await fetch(apiUrl('/api/requests/pending'), {
+                    headers: authHeaders(token)
+                });
+                if (res.ok) {
+                    const allRequests = await res.json();
+                    // Also check accepted requests
+                    const allRes = await fetch(apiUrl('/api/requests'), {
+                        headers: authHeaders(token)
+                    });
+                    if (allRes.ok) {
+                        const all = await allRes.json();
+                        const assigned = all.find(r => r.requestId === data.requestId);
+                        if (assigned) {
+                            setDispatchRequest({
+                                _id: assigned._id,
+                                pickupLocation: assigned.pickupLocation,
+                                hospital: assigned.hospital,
+                                patientName: assigned.patientName,
+                                illness: assigned.illness,
+                                requestId: assigned.requestId
+                            });
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to fetch dispatch request details:', err);
+            }
+        };
+
+        // Also listen for request:accepted in case the assignment was done from Dispatch
+        const handleRequestAccepted = (request) => {
+            console.log('[Dashboard] Request accepted event received:', request);
+            // Remove from incoming requests popup
+            setIncomingRequests(prev => prev.filter(r => r._id !== request._id));
+
+            // If we don't already have a dispatch loaded, auto-load this one
+            if (!dispatchRequest && request.pickupLocation && request.hospital) {
+                setDispatchRequest({
+                    _id: request._id,
+                    pickupLocation: request.pickupLocation,
+                    hospital: request.hospital,
+                    patientName: request.patientName,
+                    illness: request.illness,
+                    requestId: request.requestId
+                });
+            }
+        };
+
         socket.on('request:new', handleNewRequest);
-        return () => socket.off('request:new', handleNewRequest);
-    }, [role, token]);
+        socket.on('dispatch:assigned', handleDispatchAssigned);
+        socket.on('request:accepted', handleRequestAccepted);
+
+        return () => {
+            socket.off('request:new', handleNewRequest);
+            socket.off('dispatch:assigned', handleDispatchAssigned);
+            socket.off('request:accepted', handleRequestAccepted);
+        };
+    }, [role, token, dispatchRequest]);
+
 
     const handleAcceptRequest = async (id) => {
         setAcceptingId(id);

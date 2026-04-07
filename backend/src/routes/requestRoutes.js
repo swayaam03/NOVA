@@ -24,7 +24,7 @@ router.post('/:id/accept', protect, authorize('ambulance'), acceptRequest);
 router.post('/:id/reject', protect, authorize('ambulance'), rejectRequest);
 router.post('/:id/status', protect, authorize('ambulance'), updateRequestStatus);
 
-// Admin: view all requests
-router.get('/', protect, authorize('Admin'), getAllRequests);
+// Admin, Ambulance, Traffic Police: view all requests
+router.get('/', protect, authorize('Admin', 'ambulance', 'Traffic Police'), getAllRequests);
 
 module.exports = router;
