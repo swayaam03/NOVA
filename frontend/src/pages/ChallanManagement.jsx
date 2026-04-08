@@ -20,7 +20,9 @@ import {
     IdentificationCard,
     Eye,
     TrafficSignal,
-    Funnel
+    Funnel,
+    CaretLeft,
+    CaretRight
 } from '@phosphor-icons/react';
 
 const ChallanManagement = () => {
@@ -32,6 +34,15 @@ const ChallanManagement = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedChallan, setSelectedChallan] = useState(null);
     const [payingId, setPayingId] = useState(null);
+
+    // Pagination state
+    const [currentPage, setCurrentPage] = useState(1);
+    const ITEMS_PER_PAGE = 10;
+
+    // Reset pagination when search or filters change
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchQuery, statusFilter]);
 
     const fetchChallans = useCallback(async () => {
         try {
@@ -162,6 +173,9 @@ const ChallanManagement = () => {
             </>
         );
     }
+
+    const totalPages = Math.ceil(challans.length / ITEMS_PER_PAGE);
+    const paginatedChallans = challans.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
     return (
         <>
@@ -296,7 +310,7 @@ const ChallanManagement = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {challans.map((challan) => (
+                                {paginatedChallans.map((challan) => (
                                     <tr
                                         key={challan._id}
                                         tabIndex={0}
@@ -403,14 +417,71 @@ const ChallanManagement = () => {
 
                     {/* Footer */}
                     {challans.length > 0 && (
-                        <div className="flex items-center justify-between border-t border-border-base bg-bg-elevated/60 px-6 py-3">
-                            <span className="text-xs font-bold text-text-muted">
-                                Showing {challans.length} of {stats.total} challans
-                            </span>
-                            <span className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
-                                Pending fines: <span className="font-black text-red-500">{formatCurrency(stats.totalPending)}</span>
-                            </span>
-                        </div>
+                        <div className="flex flex-col gap-4 border-t border-border-base bg-bg-elevated/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-center gap-4">
+                                <span className="text-xs font-bold text-text-muted">
+                                    Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1} – {Math.min(currentPage * ITEMS_PER_PAGE, challans.length)} of {challans.length} challans
+                                </span>
+                                <span className="hidden h-4 w-px bg-border-base sm:block" aria-hidden />
+                                <span className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
+                                    Pending fines: <span className="font-black text-red-500">{formatCurrency(stats.totalPending)}</span>
+                                    </span>
+                                </div>
+
+                                {/* Pagination Controls */}
+                                {totalPages > 1 && (
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                                            disabled={currentPage === 1}
+                                            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-border-base bg-bg-secondary text-text-primary transition-all hover:bg-bg-elevated disabled:opacity-50 disabled:hover:bg-bg-secondary"
+                                            aria-label="Previous page"
+                                        >
+                                            <CaretLeft className="h-3.5 w-3.5" weight="bold" />
+                                        </button>
+                                        
+                                        <div className="flex items-center gap-1">
+                                            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                                                if (
+                                                    totalPages <= 5 ||
+                                                    page === 1 ||
+                                                    page === totalPages ||
+                                                    (page >= currentPage - 1 && page <= currentPage + 1)
+                                                ) {
+                                                    return (
+                                                        <button
+                                                            key={page}
+                                                            onClick={() => setCurrentPage(page)}
+                                                            className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold transition-all ${
+                                                                currentPage === page
+                                                                    ? 'bg-slate-900 text-white shadow-md'
+                                                                    : 'border border-transparent bg-transparent text-text-secondary hover:bg-bg-elevated'
+                                                            }`}
+                                                        >
+                                                            {page}
+                                                        </button>
+                                                    );
+                                                } else if (
+                                                    page === currentPage - 2 ||
+                                                    page === currentPage + 2
+                                                ) {
+                                                    return <span key={page} className="text-text-muted px-1 text-xs">...</span>;
+                                                }
+                                                return null;
+                                            })}
+                                        </div>
+
+                                        <button
+                                            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                                            disabled={currentPage === totalPages}
+                                            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-border-base bg-bg-secondary text-text-primary transition-all hover:bg-bg-elevated disabled:opacity-50 disabled:hover:bg-bg-secondary"
+                                            aria-label="Next page"
+                                        >
+                                            <CaretRight className="h-3.5 w-3.5" weight="bold" />
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                     )}
                 </div>
             </main>
