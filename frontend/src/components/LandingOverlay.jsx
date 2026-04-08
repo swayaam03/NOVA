@@ -16,14 +16,14 @@ const sectionsData = [
         glow: "rgba(255,59,48,0.8)"
     },
     {
-        title: "Police Traffic Control",
-        desc: "Real-time traffic supervision tools that help officers manage congestion and respond quickly to road incidents.",
-        action: "Officer Portal",
+        title: "Emergency Request System",
+        desc: "Instantly request emergency ambulance services with a seamless, mobile-friendly interface designed for rapid response and real-time tracking.",
+        action: "Request Ambulance",
         features: [
-            { label: "Live Traffic Monitoring", text: "View real-time congestion levels across major roads." },
-            { label: "Manual Signal Control", text: "Override signals instantly when necessary to manage flow." },
-            { label: "Congestion Management", text: "Redirect traffic dynamically during heavy congestion." },
-            { label: "Emergency Route Prep", text: "Assist in rapidly clearing routes for critical events." }
+            { label: "Quick Ambulance Request", text: "Request emergency assistance in seconds with minimal input." },
+            { label: "Real-Time Status Tracking", text: "Track ambulance assignment and arrival status live." },
+            { label: "Smart Hospital Selection", text: "Choose nearby hospitals for faster response times." },
+            { label: "Request History", text: "View all past emergency requests and their outcomes." }
         ],
         accentColor: "yellow",
         glow: "rgba(255,204,0,0.8)"
@@ -88,7 +88,7 @@ const LandingOverlay = ({ section, setSection }) => {
             {/* Top Navigation */}
             <div className="fixed top-0 w-full flex justify-between items-center px-8 md:px-16 py-8 z-50 pointer-events-auto bg-transparent">
                 <div className="flex items-center gap-4 cursor-pointer group" onClick={() => navigate('/')}>
-                    <span className="font-black text-2xl tracking-tighter text-white">NOVA</span>
+                    <span className="font-display font-bold text-2xl tracking-tighter text-white">NOVA</span>
                     <span className={`w-px h-5 bg-bg-secondary/20 inline-block transition-colors group-hover:${highlight.dot} group-hover:bg-opacity-50`}></span>
                     <span className="text-sm text-text-muted font-medium hidden sm:inline-block tracking-wide">Neural Optimization & Vision Analytics</span>
                 </div>
@@ -119,7 +119,7 @@ const LandingOverlay = ({ section, setSection }) => {
                     </div>
                     <div className={`flex items-center gap-4 transition-all duration-500 cursor-pointer ${section === 1 ? 'opacity-100 text-white translate-x-2' : 'opacity-40 text-text-muted hover:opacity-70'}`} onClick={() => setSection(1)}>
                         <div className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${section === 1 ? 'bg-yellow-500 shadow-[0_0_10px_rgba(255,204,0,0.8)] scale-150' : 'bg-gray-600'}`}></div>
-                        <span className="hidden sm:inline-block tracking-[0.2em]">Police</span>
+                        <span className="hidden sm:inline-block tracking-[0.2em]">Citizen</span>
                     </div>
                     <div className={`flex items-center gap-4 transition-all duration-500 cursor-pointer ${section === 2 ? 'opacity-100 text-white translate-x-2' : 'opacity-40 text-text-muted hover:opacity-70'}`} onClick={() => setSection(2)}>
                         <div className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${section === 2 ? 'bg-green-500 shadow-[0_0_10px_rgba(52,199,89,0.8)] scale-150' : 'bg-gray-600'}`}></div>
@@ -146,19 +146,13 @@ const LandingOverlay = ({ section, setSection }) => {
                     <div style={containerStyle} className="w-full md:w-1/2 pointer-events-auto flex flex-col justify-center">
                         
                         {/* Heading & CTA */}
-                        <div className="mb-12">
-                            <h1 className="text-5xl md:text-6xl lg:text-7xl font-black mb-6 tracking-tighter text-white leading-[1.1]">
+                        <div className="mb-8">
+                            <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-extrabold mb-6 tracking-tighter text-white leading-[1.1]">
                                 {currentData.title}
                             </h1>
-                            <p className="text-text-muted text-lg md:text-xl mb-10 leading-relaxed font-light max-w-lg">
+                            <p className="text-gray-300 text-lg md:text-xl leading-relaxed font-light max-w-lg">
                                 {currentData.desc}
                             </p>
-                            <button 
-                                onClick={() => navigate('/login')}
-                                className="group relative px-8 py-4 bg-[#050505] text-white border border-border-base font-medium text-sm uppercase tracking-widest overflow-hidden transition-all duration-300 hover:bg-bg-secondary hover:text-black hover:border-white shadow-[0_0_20px_rgba(255,255,255,0.05)] hover:shadow-[0_0_30px_rgba(255,255,255,0.15)]"
-                            >
-                                <span className="relative z-10">{currentData.action}</span>
-                            </button>
                         </div>
 
                         {/* Interactive Features */}
