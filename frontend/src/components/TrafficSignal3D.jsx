@@ -28,7 +28,12 @@ const TrafficSignal3D = ({ section }) => {
         let yellowTarget = 0.0;
         let greenTarget = 0.0;
 
-        if (section === 0) redTarget = 8.0;
+        const time = state.clock.getElapsedTime();
+
+        if (section === 0) {
+            // Add subtle pulse to red light
+            redTarget = 7.0 + Math.sin(time * 4.0) * 1.5;
+        }
         if (section === 1) yellowTarget = 8.0;
         if (section === 2) greenTarget = 8.0;
 
@@ -42,7 +47,6 @@ const TrafficSignal3D = ({ section }) => {
             rotationOffset.current = THREE.MathUtils.lerp(rotationOffset.current, 0, delta * 4.0);
 
             // Subtle parallax and breathing
-            const time = state.clock.getElapsedTime();
             const idleRotY = Math.sin(time * 0.4) * 0.08 + 0.35 + rotationOffset.current;
             const idleRotX = Math.sin(time * 0.3) * 0.03;
             const idleY = Math.sin(time * 1.5) * 0.06;
@@ -85,6 +89,10 @@ const TrafficSignal3D = ({ section }) => {
                         toneMapped={false} 
                     />
                 </mesh>
+                {/* Radial Glow */}
+                {section === 0 && (
+                    <pointLight color="#ff1e10" intensity={4.0} distance={8} decay={2} position={[0, 0, 0.8]} />
+                )}
             </group>
 
             {/* YELLOW (Middle) */}

@@ -171,7 +171,7 @@ const Logs = () => {
                             weight="duotone"
                             aria-hidden
                         />
-                        <span className="text-sm font-bold uppercase tracking-widest text-slate-400">
+                        <span className="text-sm font-bold uppercase tracking-widest text-text-muted">
                             {logsPageCopy.loadingLabel}
                         </span>
                     </div>
@@ -189,7 +189,7 @@ const Logs = () => {
             <main className="flex w-full flex-1 flex-col gap-6" id="trip-logs-main">
                 <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                        <h1 className="flex items-center gap-3 text-2xl font-black tracking-tight text-slate-900">
+                        <h1 className="flex items-center gap-3 text-2xl font-black tracking-tight text-text-primary">
                             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-100">
                                 <ClipboardIcon className="h-6 w-6" weight="duotone" aria-hidden />
                             </span>
@@ -201,7 +201,7 @@ const Logs = () => {
                                 </span>
                             </span>
                         </h1>
-                        <p className="mt-1 text-sm font-medium text-slate-500">{logsPageCopy.subtitle}</p>
+                        <p className="mt-1 text-sm font-medium text-text-secondary">{logsPageCopy.subtitle}</p>
                     </div>
                     <button
                         type="button"
@@ -220,7 +220,7 @@ const Logs = () => {
                         return (
                             <div
                                 key={card.metric}
-                                className="flex flex-col gap-1.5 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md motion-reduce:transition-none"
+                                className="flex flex-col gap-1.5 rounded-2xl border border-border-base bg-bg-secondary p-5 shadow-sm transition-shadow hover:shadow-md motion-reduce:transition-none"
                             >
                                 <div className="flex items-center gap-2">
                                     <div
@@ -228,7 +228,7 @@ const Logs = () => {
                                     >
                                         {CardIcon && <CardIcon className="h-5 w-5" weight="duotone" aria-hidden />}
                                     </div>
-                                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
                                         {card.label}
                                     </span>
                                 </div>
@@ -238,8 +238,8 @@ const Logs = () => {
                     })}
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-                    <div className="flex flex-col items-start justify-between gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
+                <div className="overflow-hidden rounded-2xl border border-border-base bg-bg-secondary shadow-sm">
+                    <div className="flex flex-col items-start justify-between gap-4 border-b border-border-base p-5 sm:flex-row sm:items-center">
                         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by status">
                             {logsStatusFilters.map((f) => {
                                 const count =
@@ -258,12 +258,12 @@ const Logs = () => {
                                         className={`rounded-full px-4 py-2 text-sm font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
                                             active
                                                 ? 'bg-slate-900 text-white shadow-sm'
-                                                : 'border border-slate-100 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                                                : 'border border-border-base bg-bg-elevated text-text-secondary hover:bg-bg-elevated'
                                         }`}
                                     >
                                         {f.label}
                                         <span
-                                            className={`ml-1.5 text-xs tabular-nums ${active ? 'text-slate-300' : 'text-slate-400'}`}
+                                            className={`ml-1.5 text-xs tabular-nums ${active ? 'text-slate-300' : 'text-text-muted'}`}
                                         >
                                             {count}
                                         </span>
@@ -277,7 +277,7 @@ const Logs = () => {
                                 Search trips
                             </label>
                             <SearchIcon
-                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
                                 weight="duotone"
                                 aria-hidden
                             />
@@ -288,13 +288,13 @@ const Logs = () => {
                                 placeholder={logsPageCopy.searchPlaceholder}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                                className="w-full rounded-xl border border-border-base bg-bg-secondary py-2.5 pl-10 pr-10 text-sm font-medium text-text-primary outline-none transition-all placeholder:text-text-muted focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
                             />
                             {searchQuery && (
                                 <button
                                     type="button"
                                     onClick={() => setSearchQuery('')}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 transition-colors hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-text-muted transition-colors hover:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                                     aria-label="Clear search"
                                 >
                                     <XIcon className="h-4 w-4" weight="bold" aria-hidden />
@@ -305,7 +305,7 @@ const Logs = () => {
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm" id="trip-logs-table">
-                            <thead className="border-b border-slate-100 bg-slate-50/90 text-xs font-bold uppercase tracking-wider text-slate-500">
+                            <thead className="border-b border-border-base bg-bg-elevated/90 text-xs font-bold uppercase tracking-wider text-text-secondary">
                                 <tr>
                                     {logsPageCopy.tableHeaders.map((h) => (
                                         <th key={h.id} scope="col" className="px-6 py-4">
@@ -320,7 +320,7 @@ const Logs = () => {
                                         key={mission._id || mission.missionId}
                                         tabIndex={0}
                                         aria-label={`Trip ${mission.missionId}, ${mission.ambulanceId || 'ambulance'}. Press Enter to open details.`}
-                                        className="group cursor-pointer border-b border-slate-50 transition-colors hover:bg-slate-50/90 focus:outline-none focus-visible:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500"
+                                        className="group cursor-pointer border-b border-border-base transition-colors hover:bg-bg-elevated/90 focus:outline-none focus-visible:bg-bg-elevated focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500"
                                         onClick={() => openMission(mission)}
                                         onKeyDown={(e) => onRowKeyDown(e, mission)}
                                     >
@@ -329,17 +329,17 @@ const Logs = () => {
                                                 <div
                                                     className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                                                         mission.status === 'In Progress'
-                                                            ? 'bg-amber-100 text-amber-700'
-                                                            : 'bg-emerald-100 text-emerald-700'
+                                                            ? 'bg-amber-500/20 text-amber-500'
+                                                            : 'bg-emerald-500/20 text-emerald-500'
                                                     }`}
                                                 >
                                                     <AmbulanceIcon className="h-4 w-4" weight="duotone" aria-hidden />
                                                 </div>
                                                 <div className="flex flex-col">
-                                                    <span className="font-black text-slate-900 transition-colors group-hover:text-sky-600">
+                                                    <span className="font-black text-text-primary transition-colors group-hover:text-sky-600">
                                                         {mission.ambulanceId || 'AMB-001'}
                                                     </span>
-                                                    <span className="text-[11px] font-semibold text-slate-400">
+                                                    <span className="text-[11px] font-semibold text-text-muted">
                                                         #{mission.missionId}
                                                     </span>
                                                 </div>
@@ -350,7 +350,7 @@ const Logs = () => {
                                             <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
                                                 <span className="max-w-[120px] truncate">{mission.source}</span>
                                                 <ArrowRightIcon
-                                                    className="h-4 w-4 shrink-0 text-slate-400"
+                                                    className="h-4 w-4 shrink-0 text-text-muted"
                                                     weight="bold"
                                                     aria-hidden
                                                 />
@@ -360,7 +360,7 @@ const Logs = () => {
 
                                         <td className="px-6 py-4">
                                             {mission.status === 'In Progress' ? (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-black text-amber-800">
+                                                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-black text-amber-500">
                                                     <LiveIcon className="h-3.5 w-3.5" weight="fill" aria-hidden />
                                                     <span className="relative flex h-2 w-2" aria-hidden>
                                                         <span className="absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75 motion-safe:animate-ping motion-reduce:animate-none" />
@@ -369,35 +369,35 @@ const Logs = () => {
                                                     Ongoing
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-800">
+                                                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-black text-emerald-500">
                                                     <CheckCircleIcon className="h-3.5 w-3.5" weight="fill" aria-hidden />
                                                     Completed
                                                 </span>
                                             )}
                                         </td>
 
-                                        <td className="px-6 py-4 font-bold text-slate-900">
+                                        <td className="px-6 py-4 font-bold text-text-primary">
                                             {mission.timeTaken ? `${mission.timeTaken} min` : '—'}
                                         </td>
 
                                         <td className="px-6 py-4">
                                             {mission.timeSaved > 0 ? (
-                                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-900">
+                                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-black text-emerald-500">
                                                     <TrendUpIcon className="h-3.5 w-3.5" weight="duotone" aria-hidden />
                                                     {mission.timeSaved} min
                                                 </span>
                                             ) : (
-                                                <span className="font-medium text-slate-400">—</span>
+                                                <span className="font-medium text-text-muted">—</span>
                                             )}
                                         </td>
 
                                         <td className="px-6 py-4">
-                                            <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-black text-sky-800 tabular-nums">
+                                            <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs font-black text-sky-500 tabular-nums">
                                                 {mission.signalsCleared || 0}
                                             </span>
                                         </td>
 
-                                        <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-slate-500">
+                                        <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-text-secondary">
                                             {formatDate(mission.startTime || mission.date)}
                                         </td>
                                     </tr>
@@ -407,17 +407,17 @@ const Logs = () => {
                                     <tr>
                                         <td colSpan={7} className="px-6 py-16 text-center">
                                             <div className="flex flex-col items-center gap-3">
-                                                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-50 ring-1 ring-slate-100">
+                                                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-bg-elevated ring-1 ring-slate-100">
                                                     <ClipboardIcon className="h-8 w-8 text-slate-300" weight="duotone" aria-hidden />
                                                 </div>
-                                                <div className="text-sm font-bold text-slate-400">
+                                                <div className="text-sm font-bold text-text-muted">
                                                     {searchQuery
                                                         ? `No trips matching “${searchQuery}”`
                                                         : statusFilter !== 'all'
                                                           ? `No ${statusFilter} trips found`
                                                           : 'No emergency trips recorded yet'}
                                                 </div>
-                                                <p className="max-w-sm text-xs font-medium text-slate-400">
+                                                <p className="max-w-sm text-xs font-medium text-text-muted">
                                                     {logsPageCopy.emptyHint}
                                                 </p>
                                             </div>
@@ -429,11 +429,11 @@ const Logs = () => {
                     </div>
 
                     {filteredMissions.length > 0 && (
-                        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-6 py-3">
-                            <span className="text-xs font-bold text-slate-400">
+                        <div className="flex items-center justify-between border-t border-border-base bg-bg-elevated/60 px-6 py-3">
+                            <span className="text-xs font-bold text-text-muted">
                                 {logsPageCopy.footerShowing(filteredMissions.length, totalTrips)}
                             </span>
-                            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+                            <span className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
                                 <PlugsIcon className="h-3.5 w-3.5 text-emerald-600" weight="duotone" aria-hidden />
                                 <span className="relative flex h-2 w-2" aria-hidden>
                                     <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping motion-reduce:animate-none" />
@@ -456,13 +456,13 @@ const Logs = () => {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="trip-log-dialog-title"
-                        className="relative w-full max-w-lg animate-[modalPop_0.25s_ease-out] rounded-3xl border border-slate-100 bg-white p-8 shadow-2xl"
+                        className="relative w-full max-w-lg animate-[modalPop_0.25s_ease-out] rounded-3xl border border-border-base bg-bg-secondary p-8 shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <button
                             type="button"
                             onClick={() => setSelectedMission(null)}
-                            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-all hover:bg-slate-200 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-bg-elevated text-text-secondary transition-all hover:bg-white/10 hover:text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                             aria-label="Close details"
                         >
                             <XIcon className="h-4 w-4" weight="bold" aria-hidden />
@@ -474,17 +474,17 @@ const Logs = () => {
                                     <AmbulanceIcon className="h-6 w-6" weight="duotone" aria-hidden />
                                 </div>
                                 <div>
-                                    <h2 id="trip-log-dialog-title" className="text-xl font-black text-slate-900">
+                                    <h2 id="trip-log-dialog-title" className="text-xl font-black text-text-primary">
                                         {selectedMission.ambulanceId || 'AMB-001'}
                                     </h2>
-                                    <span className="text-xs font-bold text-slate-400">#{selectedMission.missionId}</span>
+                                    <span className="text-xs font-bold text-text-muted">#{selectedMission.missionId}</span>
                                 </div>
                             </div>
                             <span
                                 className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-black ${
                                     selectedMission.status === 'Completed'
-                                        ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
-                                        : 'border border-amber-200 bg-amber-50 text-amber-800'
+                                        ? 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-500'
+                                        : 'border border-amber-500/30 bg-amber-500/10 text-amber-500'
                                 }`}
                             >
                                 {selectedMission.status === 'Completed' ? (
@@ -496,7 +496,7 @@ const Logs = () => {
                             </span>
                         </div>
 
-                        <div className="mb-5 rounded-xl border border-slate-100 bg-slate-50 p-4">
+                        <div className="mb-5 rounded-xl border border-border-base bg-bg-elevated p-4">
                             <div className="flex items-center gap-3">
                                 <div className="flex flex-col items-center gap-1">
                                     <div className="h-2.5 w-2.5 rounded-full bg-sky-500" />
@@ -505,46 +505,46 @@ const Logs = () => {
                                 </div>
                                 <div className="flex flex-1 flex-col gap-4">
                                     <div>
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        <div className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
                                             {logsPageCopy.modalSource}
                                         </div>
-                                        <div className="text-sm font-bold text-slate-800">{selectedMission.source}</div>
+                                        <div className="text-sm font-bold text-text-primary">{selectedMission.source}</div>
                                     </div>
                                     <div>
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        <div className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
                                             {logsPageCopy.modalDestination}
                                         </div>
-                                        <div className="text-sm font-bold text-slate-800">{selectedMission.destination}</div>
+                                        <div className="text-sm font-bold text-text-primary">{selectedMission.destination}</div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div className="mb-5 grid grid-cols-2 gap-3">
-                            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <div className="rounded-xl border border-border-base bg-bg-elevated p-4">
+                                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">
                                     {logsPageCopy.modalDistance}
                                 </div>
-                                <div className="text-lg font-black text-slate-900">{selectedMission.distance || 0} km</div>
+                                <div className="text-lg font-black text-text-primary">{selectedMission.distance || 0} km</div>
                             </div>
-                            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <div className="rounded-xl border border-border-base bg-bg-elevated p-4">
+                                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">
                                     {logsPageCopy.modalSignals}
                                 </div>
                                 <div className="text-lg font-black text-sky-600 tabular-nums">
                                     {selectedMission.signalsCleared || 0}
                                 </div>
                             </div>
-                            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <div className="rounded-xl border border-border-base bg-bg-elevated p-4">
+                                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">
                                     {logsPageCopy.modalNormalEta}
                                 </div>
-                                <div className="text-lg font-black text-slate-900 tabular-nums">
+                                <div className="text-lg font-black text-text-primary tabular-nums">
                                     {selectedMission.normalETA || 0} min
                                 </div>
                             </div>
-                            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <div className="rounded-xl border border-border-base bg-bg-elevated p-4">
+                                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">
                                     {logsPageCopy.modalOptimizedEta}
                                 </div>
                                 <div className="text-lg font-black text-emerald-600 tabular-nums">
@@ -554,9 +554,9 @@ const Logs = () => {
                         </div>
 
                         {selectedMission.timeSaved > 0 && (
-                            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                                <span className="flex items-center gap-2 text-sm font-bold text-emerald-950">
-                                    <TimerIcon className="h-5 w-5 text-emerald-600" weight="duotone" aria-hidden />
+                            <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+                                <span className="flex items-center gap-2 text-sm font-bold text-emerald-500">
+                                    <TimerIcon className="h-5 w-5" weight="duotone" aria-hidden />
                                     {logsPageCopy.modalTimeSaved}
                                 </span>
                                 <span className="text-2xl font-black tabular-nums text-emerald-600">
@@ -565,7 +565,7 @@ const Logs = () => {
                             </div>
                         )}
 
-                        <div className="mt-5 flex justify-between border-t border-slate-100 pt-4 text-xs font-medium text-slate-400">
+                        <div className="mt-5 flex justify-between border-t border-border-base pt-4 text-xs font-medium text-text-muted">
                             <span>
                                 {logsPageCopy.modalStarted}: {formatDate(selectedMission.startTime)}
                             </span>

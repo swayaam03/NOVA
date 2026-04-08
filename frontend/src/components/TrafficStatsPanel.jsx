@@ -8,16 +8,16 @@ const TrafficStatsPanel = ({ totalVehicles, maxCongestion, systemStatus, emergen
             isEmergency ? 'ring-2 ring-red-400/40 shadow-[0_0_15px_rgba(255,59,48,0.15)]' : ''
         }`}>
             <div className="flex flex-col items-center md:items-start justify-center">
-                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Total Vehicles</span>
-                <span className="text-3xl font-bold text-gray-900 tracking-tight">{totalVehicles || 0}</span>
+                <span className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">Total Vehicles</span>
+                <span className="text-3xl font-bold text-text-primary tracking-tight">{totalVehicles || 0}</span>
             </div>
 
             <div className="w-full md:w-px h-px md:h-12 bg-gray-200"></div>
 
             <div className="flex flex-col items-center md:items-start justify-center">
-                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Max Congestion</span>
+                <span className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">Max Congestion</span>
                 <div className="flex items-center gap-2">
-                    <span className="text-3xl font-bold text-gray-900 tracking-tight">{maxCongestion || '-'}</span>
+                    <span className="text-3xl font-bold text-text-primary tracking-tight">{maxCongestion || '-'}</span>
                     <div className="w-2.5 h-2.5 rounded-full bg-signal-red shadow-[0_0_8px_rgba(255,59,48,0.6)] animate-pulse"></div>
                 </div>
             </div>
@@ -25,7 +25,7 @@ const TrafficStatsPanel = ({ totalVehicles, maxCongestion, systemStatus, emergen
             <div className="w-full md:w-px h-px md:h-12 bg-gray-200"></div>
 
             <div className="flex flex-col items-center md:items-start justify-center">
-                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">System Status</span>
+                <span className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">System Status</span>
                 {isEmergency ? (
                     <span className="text-lg font-bold text-[#FF3B30] flex items-center gap-1.5 bg-[#FF3B30]/10 px-3 py-1 rounded-full uppercase animate-pulse">
                         🚨
@@ -44,15 +44,15 @@ const TrafficStatsPanel = ({ totalVehicles, maxCongestion, systemStatus, emergen
             <div className="w-full md:w-px h-px md:h-12 bg-gray-200"></div>
 
             <div className="flex flex-col items-center md:items-start justify-center">
-                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Emergency Events</span>
-                <span className={`text-3xl font-bold tracking-tight ${emergencyEvents > 0 ? 'text-[#FF3B30]' : 'text-gray-900'}`}>{emergencyEvents}</span>
+                <span className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">Emergency Events</span>
+                <span className={`text-3xl font-bold tracking-tight ${emergencyEvents > 0 ? 'text-[#FF3B30]' : 'text-text-primary'}`}>{emergencyEvents}</span>
             </div>
 
             <div className="w-full md:w-px h-px md:h-12 bg-gray-200"></div>
 
             <div className="flex flex-col items-center md:items-start justify-center">
-                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Priority Overrides</span>
-                <span className={`text-3xl font-bold tracking-tight ${priorityOverrides > 0 ? 'text-orange-500' : 'text-gray-900'}`}>{priorityOverrides}</span>
+                <span className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">Priority Overrides</span>
+                <span className={`text-3xl font-bold tracking-tight ${priorityOverrides > 0 ? 'text-orange-500' : 'text-text-primary'}`}>{priorityOverrides}</span>
             </div>
         </div>
     );

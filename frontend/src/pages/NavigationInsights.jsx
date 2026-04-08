@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import TopBar from '../components/TopBar';
 import { apiUrl, authHeaders } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { MapContainer, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -64,14 +65,15 @@ const PanelTitle = ({ title, subtitle, Icon }) => (
             <Icon className="h-5 w-5" weight="duotone" aria-hidden />
         </span>
         <div>
-            <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-            {subtitle ? <p className="text-sm text-slate-500">{subtitle}</p> : null}
+            <h2 className="text-lg font-semibold text-text-primary">{title}</h2>
+            {subtitle ? <p className="text-sm text-text-secondary">{subtitle}</p> : null}
         </div>
     </div>
 );
 
 const NavigationInsights = () => {
     const { token } = useAuth();
+    const { theme } = useTheme();
     const [missions, setMissions] = useState([]);
     const [loading, setLoading] = useState(true);
     const { loading: LoadingIcon, emptyChart: EmptyChartIcon, routeArrow: RouteArrowIcon, trend: TrendUpIcon } = pageIcons;
@@ -231,9 +233,9 @@ const NavigationInsights = () => {
             </div>
 
             <div className="flex flex-1 flex-col gap-8">
-                <header className="border-b border-slate-200/80 pb-6">
-                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Navigation insights</h1>
-                    <p className="mt-1 max-w-3xl text-base leading-relaxed text-slate-600">
+                <header className="border-b border-border-base pb-6">
+                    <h1 className="text-2xl font-semibold tracking-tight text-text-primary">Navigation insights</h1>
+                    <p className="mt-1 max-w-3xl text-base leading-relaxed text-text-secondary">
                         Emergency-route analytics and traffic patterns derived from mission history.
                     </p>
                 </header>
@@ -242,26 +244,26 @@ const NavigationInsights = () => {
                     {impactStatSpec.map(({ id, label, sublabel, Icon, iconWrap, valueKey, format }) => (
                         <div
                             key={id}
-                            className="group flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm ring-1 ring-slate-900/4 transition duration-200 ease-out motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:shadow-md"
+                            className="group flex items-center gap-4 rounded-2xl border border-border-base bg-bg-secondary p-5 shadow-sm ring-1 ring-slate-900/4 transition duration-200 ease-out motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:shadow-md"
                         >
                             <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconWrap}`}>
                                 <Icon className="h-6 w-6" weight="duotone" aria-hidden />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">{label}</p>
                                 <p
-                                    className={`mt-0.5 font-semibold tracking-tight text-slate-900 ${format === 'text' ? 'text-2xl' : 'text-2xl tabular-nums'}`}
+                                    className={`mt-0.5 font-semibold tracking-tight text-text-primary ${format === 'text' ? 'text-2xl' : 'text-2xl tabular-nums'}`}
                                 >
                                     {summary[valueKey]}
                                 </p>
-                                <p className="mt-0.5 text-xs text-slate-500">{sublabel}</p>
+                                <p className="mt-0.5 text-xs text-text-secondary">{sublabel}</p>
                             </div>
                         </div>
                     ))}
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                    <section className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                         <PanelTitle
                             title={sectionSpec.hospitals.title}
                             Icon={sectionSpec.hospitals.Icon}
@@ -270,33 +272,33 @@ const NavigationInsights = () => {
                             {topHospitals.map((hospital, idx) => (
                                 <div
                                     key={hospital.name}
-                                    className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 p-4 transition duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-sm"
+                                    className="flex items-center justify-between gap-3 rounded-2xl border border-border-base bg-bg-elevated/80 p-4 transition duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-sm"
                                 >
                                     <div className="flex min-w-0 items-center gap-3">
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-sm font-semibold tabular-nums text-sky-800 ring-1 ring-sky-500/20">
                                             {idx + 1}
                                         </span>
                                         <div className="flex min-w-0 items-center gap-2">
-                                            <HospitalRowIcon className="h-5 w-5 shrink-0 text-slate-400" weight="duotone" aria-hidden />
-                                            <span className="truncate font-semibold text-slate-900">{hospital.name}</span>
+                                            <HospitalRowIcon className="h-5 w-5 shrink-0 text-text-muted" weight="duotone" aria-hidden />
+                                            <span className="truncate font-semibold text-text-primary">{hospital.name}</span>
                                         </div>
                                     </div>
                                     <div className="flex flex-col items-end shrink-0">
-                                        <span className="text-xl font-semibold tabular-nums text-slate-900">{hospital.visits}</span>
-                                        <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Visits</span>
+                                        <span className="text-xl font-semibold tabular-nums text-text-primary">{hospital.visits}</span>
+                                        <span className="text-[11px] font-semibold uppercase tracking-wide text-text-secondary">Visits</span>
                                     </div>
                                 </div>
                             ))}
                             {topHospitals.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-200 py-10 text-center">
-                                    <EmptyChartIcon className="h-10 w-10 text-slate-400" weight="duotone" aria-hidden />
-                                    <p className="text-sm font-medium text-slate-600">No mission data yet</p>
+                                <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border-base py-10 text-center">
+                                    <EmptyChartIcon className="h-10 w-10 text-text-muted" weight="duotone" aria-hidden />
+                                    <p className="text-sm font-medium text-text-secondary">No mission data yet</p>
                                 </div>
                             ) : null}
                         </div>
                     </section>
 
-                    <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                    <section className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                         <PanelTitle
                             title={sectionSpec.speed.title}
                             subtitle={sectionSpec.speed.subtitle}
@@ -347,14 +349,14 @@ const NavigationInsights = () => {
                                 </ResponsiveContainer>
                             ) : (
                                 <div className="flex h-full min-h-[280px] flex-col items-center justify-center gap-2 text-center">
-                                    <EmptyChartIcon className="h-10 w-10 text-slate-400" weight="duotone" aria-hidden />
-                                    <p className="text-sm font-medium text-slate-600">Insufficient data for speed breakdown</p>
+                                    <EmptyChartIcon className="h-10 w-10 text-text-muted" weight="duotone" aria-hidden />
+                                    <p className="text-sm font-medium text-text-secondary">Insufficient data for speed breakdown</p>
                                 </div>
                             )}
                         </div>
                     </section>
 
-                    <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                    <section className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                         <PanelTitle title={sectionSpec.missionsByZone.title} Icon={sectionSpec.missionsByZone.Icon} />
                         <div
                             className="h-64 w-full"
@@ -394,14 +396,14 @@ const NavigationInsights = () => {
                                 </ResponsiveContainer>
                             ) : (
                                 <div className="flex h-full flex-col items-center justify-center gap-2">
-                                    <EmptyChartIcon className="h-10 w-10 text-slate-400" weight="duotone" aria-hidden />
-                                    <p className="text-sm font-medium text-slate-600">Insufficient zone data</p>
+                                    <EmptyChartIcon className="h-10 w-10 text-text-muted" weight="duotone" aria-hidden />
+                                    <p className="text-sm font-medium text-text-secondary">Insufficient zone data</p>
                                 </div>
                             )}
                         </div>
                     </section>
 
-                    <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                    <section className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                         <PanelTitle title={sectionSpec.corridors.title} Icon={sectionSpec.corridors.Icon} />
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             {topCorridors.map((corridor) => {
@@ -410,26 +412,26 @@ const NavigationInsights = () => {
                                 return (
                                     <div
                                         key={corridor.id}
-                                        className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-slate-100 bg-slate-50/80 p-5 transition duration-200 motion-safe:hover:shadow-md"
+                                        className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border-base bg-bg-elevated/80 p-5 transition duration-200 motion-safe:hover:shadow-md"
                                     >
                                         <div
                                             className="absolute bottom-0 left-0 top-0 w-1 bg-sky-500 opacity-0 transition-opacity motion-safe:group-hover:opacity-100"
                                             aria-hidden
                                         />
                                         <div>
-                                            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                                            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
                                                 Route
                                             </p>
                                             <div className="flex items-center gap-2">
                                                 <span
-                                                    className="max-w-[40%] truncate text-sm font-semibold text-slate-900"
+                                                    className="max-w-[40%] truncate text-sm font-semibold text-text-primary"
                                                     title={corridor.from}
                                                 >
                                                     {corridor.from}
                                                 </span>
                                                 <RouteArrowIcon className="h-4 w-4 shrink-0 text-sky-600" weight="bold" aria-hidden />
                                                 <span
-                                                    className="max-w-[40%] truncate text-sm font-semibold text-slate-900"
+                                                    className="max-w-[40%] truncate text-sm font-semibold text-text-primary"
                                                     title={corridor.to}
                                                 >
                                                     {corridor.to}
@@ -437,14 +439,14 @@ const NavigationInsights = () => {
                                             </div>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">
-                                            <div className="flex flex-col justify-center rounded-xl border border-slate-100 bg-white p-3">
-                                                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                            <div className="flex flex-col justify-center rounded-xl border border-border-base bg-bg-secondary p-3">
+                                                <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
                                                     Avg time
                                                 </span>
-                                                <span className="text-sm font-semibold tabular-nums text-slate-800">{corridor.avgTime}</span>
+                                                <span className="text-sm font-semibold tabular-nums text-text-primary">{corridor.avgTime}</span>
                                             </div>
-                                            <div className="flex flex-col justify-center rounded-xl border border-slate-100 bg-white p-3">
-                                                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                            <div className="flex flex-col justify-center rounded-xl border border-border-base bg-bg-secondary p-3">
+                                                <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
                                                     Load
                                                 </span>
                                                 <span
@@ -460,16 +462,16 @@ const NavigationInsights = () => {
                             })}
                             {topCorridors.length === 0 ? (
                                 <div className="col-span-full flex flex-col items-center justify-center gap-2 py-8 text-center">
-                                    <EmptyChartIcon className="h-10 w-10 text-slate-400" weight="duotone" aria-hidden />
-                                    <p className="text-sm font-medium text-slate-600">No corridor pairs in mission data</p>
+                                    <EmptyChartIcon className="h-10 w-10 text-text-muted" weight="duotone" aria-hidden />
+                                    <p className="text-sm font-medium text-text-secondary">No corridor pairs in mission data</p>
                                 </div>
                             ) : null}
                         </div>
                     </section>
 
-                    <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4 lg:col-span-2">
+                    <section className="relative overflow-hidden rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4 lg:col-span-2">
                         <PanelTitle title={sectionSpec.map.title} Icon={sectionSpec.map.Icon} />
-                        <div className="relative z-0 h-64 w-full overflow-hidden rounded-2xl border border-slate-200 shadow-inner sm:h-80">
+                        <div className="relative z-0 h-64 w-full overflow-hidden rounded-2xl border border-border-base shadow-inner sm:h-80">
                             <MapContainer
                                 center={[19.076, 72.8777]}
                                 zoom={11}
@@ -479,11 +481,11 @@ const NavigationInsights = () => {
                                 scrollWheelZoom={false}
                                 aria-label="Simulated Mumbai traffic heatmap"
                             >
-                                <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
+                                <TileLayer url={theme === 'dark' ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"} />
                                 <TrafficHeatmapLayer />
                             </MapContainer>
                             <div
-                                className="absolute bottom-4 right-4 z-[1000] flex items-center gap-3 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 text-xs font-semibold text-slate-600 shadow-md backdrop-blur-sm"
+                                className="absolute bottom-4 right-4 z-[1000] flex items-center gap-3 rounded-xl border border-border-base bg-bg-secondary/95 px-3 py-2 text-xs font-semibold text-text-secondary shadow-md backdrop-blur-sm"
                                 role="list"
                                 aria-label="Heatmap intensity legend"
                             >
@@ -497,22 +499,22 @@ const NavigationInsights = () => {
                         </div>
                     </section>
 
-                    <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4 lg:col-span-2">
+                    <section className="relative overflow-hidden rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4 lg:col-span-2">
                         <PanelTitle title={sectionSpec.ai.title} Icon={sectionSpec.ai.Icon} />
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                            <div className="flex flex-col justify-center rounded-2xl border border-slate-100 bg-slate-50/80 p-5">
-                                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            <div className="flex flex-col justify-center rounded-2xl border border-border-base bg-bg-elevated/80 p-5">
+                                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                                     Peak congestion
                                 </p>
-                                <p className="text-base font-semibold leading-snug text-slate-900">
+                                <p className="text-base font-semibold leading-snug text-text-primary">
                                     {worstCorridor ? `${worstCorridor.from} → ${worstCorridor.to}` : 'No congestion pattern detected'}
                                 </p>
                             </div>
-                            <div className="flex flex-col justify-center rounded-2xl border border-slate-100 bg-slate-50/80 p-5">
-                                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            <div className="flex flex-col justify-center rounded-2xl border border-border-base bg-bg-elevated/80 p-5">
+                                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                                     Suggested alternate
                                 </p>
-                                <p className="flex items-center gap-2 text-base font-semibold text-slate-900">
+                                <p className="flex items-center gap-2 text-base font-semibold text-text-primary">
                                     {worstCorridor ? 'Via Eastern Express Highway' : 'Standard routes'}
                                     <TrendUpIcon className="h-5 w-5 shrink-0 text-emerald-600" weight="duotone" aria-hidden />
                                 </p>

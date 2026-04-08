@@ -82,32 +82,32 @@ const MLTest = () => {
             </div>
 
             <div className="flex-1 flex flex-col items-center justify-center gap-6 pb-20">
-                <div className="w-full max-w-4xl bg-white p-8 rounded-3xl shadow-modern border border-gray-100 flex flex-col backdrop-blur-sm">
+                <div className="w-full max-w-4xl bg-bg-secondary p-8 rounded-3xl shadow-modern border border-border-base flex flex-col backdrop-blur-sm">
 
                     <div className="flex items-center justify-between border-b pb-4 mb-6">
-                        <h2 className="text-2xl font-black text-gray-800">ML Video Testing</h2>
-                        {role && <span className="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-sm font-bold">{role}</span>}
+                        <h2 className="text-2xl font-black text-text-primary">ML Video Testing</h2>
+                        {role && <span className="bg-bg-elevated/50 text-text-secondary px-3 py-1 rounded-full text-sm font-bold">{role}</span>}
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
                         {/* Upload Section */}
                         <div className="space-y-6">
-                            <div className="text-sm font-bold text-gray-500 uppercase tracking-wider">Video Input</div>
+                            <div className="text-sm font-bold text-text-secondary uppercase tracking-wider">Video Input</div>
 
                             {!file ? (
                                 <div
-                                    className="border-2 border-dashed border-gray-300 rounded-2xl p-10 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors"
+                                    className="border-2 border-dashed border-gray-300 rounded-2xl p-10 flex flex-col items-center justify-center cursor-pointer hover:bg-bg-elevated transition-colors"
                                     onClick={() => fileInputRef.current?.click()}
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-text-muted mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                                     </svg>
-                                    <p className="text-gray-600 font-medium">Click to upload traffic video</p>
-                                    <p className="text-gray-400 text-xs mt-2">.mp4, .mov supported</p>
+                                    <p className="text-text-secondary font-medium">Click to upload traffic video</p>
+                                    <p className="text-text-muted text-xs mt-2">.mp4, .mov supported</p>
                                 </div>
                             ) : (
-                                <div className="rounded-2xl overflow-hidden shadow-sm border border-gray-200 bg-black relative">
+                                <div className="rounded-2xl overflow-hidden shadow-sm border border-border-base bg-black relative">
                                     <video src={previewUrl} controls className="w-full max-h-64 object-contain" />
                                     <button
                                         onClick={clearSelection}
@@ -153,11 +153,11 @@ const MLTest = () => {
                         </div>
 
                         {/* Analysis Result Section */}
-                        <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
-                            <div className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">ML Telemetry Output</div>
+                        <div className="bg-bg-elevated rounded-2xl p-6 border border-border-base">
+                            <div className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-4">ML Telemetry Output</div>
 
                             {!result && !loading && (
-                                <div className="h-full min-h-[250px] flex flex-col items-center justify-center text-gray-400">
+                                <div className="h-full min-h-[250px] flex flex-col items-center justify-center text-text-muted">
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 mb-2 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                     </svg>
@@ -196,29 +196,29 @@ const MLTest = () => {
 
                                     {/* Performance Metrics */}
                                     <div className="grid grid-cols-2 gap-3">
-                                        <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-center">
-                                            <span className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1">Inference Time</span>
-                                            <span className="font-black text-xl text-gray-900">{result.inferenceTimeMs} <span className="text-sm font-medium text-gray-400">ms</span></span>
+                                        <div className="bg-bg-secondary p-4 rounded-xl border border-border-base shadow-sm flex flex-col justify-center">
+                                            <span className="text-xs text-text-secondary font-bold uppercase tracking-wider mb-1">Inference Time</span>
+                                            <span className="font-black text-xl text-text-primary">{result.inferenceTimeMs} <span className="text-sm font-medium text-text-muted">ms</span></span>
                                         </div>
-                                        <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-center">
-                                            <span className="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1">Frames Analyzed</span>
-                                            <span className="font-black text-xl text-gray-900">{result.framesProcessed}</span>
+                                        <div className="bg-bg-secondary p-4 rounded-xl border border-border-base shadow-sm flex flex-col justify-center">
+                                            <span className="text-xs text-text-secondary font-bold uppercase tracking-wider mb-1">Frames Analyzed</span>
+                                            <span className="font-black text-xl text-text-primary">{result.framesProcessed}</span>
                                         </div>
                                     </div>
 
                                     {/* Multi-Lane Distribution */}
                                     <div>
-                                        <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block mb-2 mt-4">Lane Density</span>
-                                        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                                        <span className="text-xs text-text-secondary font-bold uppercase tracking-wider block mb-2 mt-4">Lane Density</span>
+                                        <div className="bg-bg-secondary rounded-xl border border-border-base shadow-sm overflow-hidden">
                                             {result.lanes && result.lanes.map((lane, index) => (
-                                                <div key={lane.laneId} className={`p-4 flex items-center justify-between ${index !== result.lanes.length - 1 ? 'border-b border-gray-100' : ''}`}>
+                                                <div key={lane.laneId} className={`p-4 flex items-center justify-between ${index !== result.lanes.length - 1 ? 'border-b border-border-base' : ''}`}>
                                                     <div className="flex items-center gap-3">
-                                                        <span className="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold flex items-center justify-center text-sm">{lane.laneId}</span>
+                                                        <span className="w-8 h-8 rounded-full bg-bg-elevated/50 text-text-secondary font-bold flex items-center justify-center text-sm">{lane.laneId}</span>
                                                         <span className="font-bold text-gray-700">Lane {lane.laneId}</span>
                                                     </div>
                                                     <div className="flex items-center gap-2">
-                                                        <span className="font-black text-lg text-gray-900">{lane.vehicleCount}</span>
-                                                        <span className="text-xs text-gray-400">vehicles</span>
+                                                        <span className="font-black text-lg text-text-primary">{lane.vehicleCount}</span>
+                                                        <span className="text-xs text-text-muted">vehicles</span>
                                                     </div>
                                                 </div>
                                             ))}

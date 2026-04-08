@@ -6,7 +6,7 @@ const ProtectedRoute = ({ allowedRoles }) => {
     const { isAuthenticated, role, loading } = useAuth();
 
     if (loading) {
-        return <div className="flex items-center justify-center min-h-screen text-gray-500">Loading auth state...</div>;
+        return <div className="flex items-center justify-center min-h-screen text-text-secondary">Loading auth state...</div>;
     }
 
     // Not authenticated? Redirect to login.

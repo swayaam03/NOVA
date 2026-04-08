@@ -45,20 +45,20 @@ const LiveMissionPanel = () => {
 
     if (missions.length === 0) {
         return (
-            <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm mt-6">
-                <h3 className="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2">
+            <div className="bg-bg-secondary p-6 rounded-2xl border border-border-base shadow-sm mt-6">
+                <h3 className="text-lg font-bold text-text-primary mb-2 flex items-center gap-2">
                     <span className="text-xl">📡</span> Live Mission Feed
                 </h3>
-                <div className="py-8 text-center bg-gray-50 rounded-xl border border-dashed border-gray-300">
-                    <p className="text-gray-500 font-medium">No active or recent missions</p>
+                <div className="py-8 text-center bg-bg-elevated rounded-xl border border-dashed border-gray-300">
+                    <p className="text-text-secondary font-medium">No active or recent missions</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm mt-6">
-            <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center justify-between">
+        <div className="bg-bg-secondary p-6 rounded-2xl border border-border-base shadow-sm mt-6">
+            <h3 className="text-lg font-bold text-text-primary mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <span className="text-xl">📡</span> Live Mission Feed
                 </div>
@@ -73,32 +73,32 @@ const LiveMissionPanel = () => {
             <div className="flex flex-col gap-3">
                 {missions.map(mission => (
                     <div key={mission.missionId} className={`p-4 rounded-xl border flex items-center justify-between transition-all ${
-                        mission.status === 'In Progress' ? 'bg-red-50 border-red-100 shadow-sm' : 'bg-gray-50 border-gray-100'
+                        mission.status === 'In Progress' ? 'bg-accent-red/10 border-accent-red/20 shadow-sm' : 'bg-bg-elevated border-border-base'
                     }`}>
                         <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2">
                                 <span className={`text-xs font-bold px-2 py-1 rounded w-fit ${
-                                    mission.status === 'In Progress' ? 'bg-red-500 text-white' : 'bg-gray-200 text-gray-600'
+                                    mission.status === 'In Progress' ? 'bg-red-500 text-white' : 'bg-bg-secondary text-text-secondary border border-border-base'
                                 }`}>
                                     {mission.status === 'In Progress' ? 'ACTIVE' : 'COMPLETED'}
                                 </span>
-                                <span className="text-sm font-bold text-gray-800">{mission.ambulanceId}</span>
+                                <span className="text-sm font-bold text-text-primary">{mission.ambulanceId}</span>
                             </div>
-                            <span className="text-sm font-medium text-gray-600 mt-1">
-                                {mission.source} <span className="mx-1 text-gray-400 font-bold">→</span> {mission.destination}
+                            <span className="text-sm font-medium text-text-secondary mt-1">
+                                {mission.source} <span className="mx-1 text-text-muted font-bold">→</span> {mission.destination}
                             </span>
                         </div>
                         
                         <div className="flex flex-col items-end gap-1">
                             {mission.status === 'In Progress' ? (
                                 <>
-                                    <span className="text-xs font-bold text-red-600">ETA: {mission.optimizedETA}m</span>
-                                    <span className="text-xs font-medium text-gray-500">Started: {new Date(mission.startTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                                    <span className="text-xs font-bold text-red-500">ETA: {mission.optimizedETA}m</span>
+                                    <span className="text-xs font-medium text-text-secondary">Started: {new Date(mission.startTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
                                 </>
                             ) : (
                                 <>
                                     <span className="text-xs font-bold text-green-600">Saved: {mission.timeSaved}m</span>
-                                    <span className="text-xs font-medium text-gray-500">{mission.timeTaken} mins total</span>
+                                    <span className="text-xs font-medium text-text-secondary">{mission.timeTaken} mins total</span>
                                 </>
                             )}
                         </div>

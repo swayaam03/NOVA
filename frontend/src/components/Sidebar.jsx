@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 const Sidebar = ({ role: propRole, isCollapsed, setIsCollapsed }) => {
     const { role: authRole } = useAuth();
+    const { theme } = useTheme();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     const activeRole = (propRole || authRole || '').toLowerCase();
@@ -107,7 +109,7 @@ const Sidebar = ({ role: propRole, isCollapsed, setIsCollapsed }) => {
             <div className="md:hidden fixed z-[9999] bottom-6 right-6">
                 <button
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                    className="p-4 bg-gray-900 text-white rounded-full shadow-lg hover:bg-gray-800 transition-colors focus:outline-none flex items-center justify-center"
+                    className="p-4 bg-bg-elevated border border-border-base text-text-primary rounded-full shadow-lg hover:-translate-y-0.5 transition-all focus:outline-none flex items-center justify-center"
                 >
                     {isMobileMenuOpen ? (
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -131,22 +133,22 @@ const Sidebar = ({ role: propRole, isCollapsed, setIsCollapsed }) => {
 
             {/* Sidebar */}
             <aside
-                className={`fixed top-0 left-0 h-screen bg-white border-r border-gray-100 shadow-sm z-[9995] flex flex-col transition-all duration-300 ease-in-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+                className={`fixed top-0 left-0 h-screen bg-bg-secondary border-r border-border-base shadow-[0_0_20px_rgba(0,0,0,0.05)] z-[9995] flex flex-col transition-all duration-300 ease-in-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
                     } ${isCollapsed ? 'w-20' : 'w-64'}`}
             >
                 {/* Sidebar Desktop Toggle Button */}
                 <button
                     onClick={() => setIsCollapsed(!isCollapsed)}
-                    className={`hidden md:flex absolute top-6 -right-4 w-8 h-8 bg-white border border-gray-200 rounded-full shadow-md items-center justify-center z-[10000] text-gray-500 hover:text-blue-600 hover:border-blue-200 transition-all ${isCollapsed ? 'rotate-180' : ''}`}
+                    className={`hidden md:flex absolute top-6 -right-4 w-8 h-8 bg-bg-elevated border border-border-base rounded-full shadow-md items-center justify-center z-[10000] text-text-muted hover:text-text-primary hover:border-border-base transition-all ${isCollapsed ? 'rotate-180' : ''}`}
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>
                 {/* Logo Area */}
-                <div className="h-20 flex items-center justify-center border-b border-gray-100/50 shrink-0">
+                <div className="h-20 flex items-center justify-center border-b border-border-base shrink-0">
                     <img
-                        src="/assets/nova-logo-light.png"
+                        src={theme === 'dark' ? '/assets/nova-logo-dark.png' : '/assets/nova-logo-light.png'}
                         alt="NOVA"
                         title="NOVA"
                         style={{ height: '100px', width: 'auto', objectFit: 'contain' }}
@@ -160,17 +162,22 @@ const Sidebar = ({ role: propRole, isCollapsed, setIsCollapsed }) => {
                             key={tab.name}
                             to={tab.path}
                             className={({ isActive }) =>
-                                `flex items-center py-3 rounded-xl font-bold text-sm tracking-wide transition-all ${isActive
-                                    ? 'bg-gray-900 text-white shadow-md'
-                                    : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                                `flex items-center py-3 rounded-xl font-bold text-sm tracking-wide transition-all relative ${isActive
+                                    ? 'bg-bg-elevated text-text-primary shadow-sm'
+                                    : 'text-text-secondary hover:text-text-primary hover:bg-bg-elevated/50'
                                 } ${isCollapsed ? 'justify-center px-0' : 'px-4'}`
                             }
                             title={isCollapsed ? tab.name : undefined}
                         >
-                            <div className="flex items-center justify-center">
-                                <div className={({ isActive }) => isActive ? "text-white flex-shrink-0" : "flex-shrink-0"}>{renderIcon(tab.name)}</div>
-                                {!isCollapsed && <span className="ml-3 whitespace-nowrap">{tab.name}</span>}
-                            </div>
+                            {({ isActive }) => (
+                                <>
+                                    {isActive && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-3/5 bg-accent-red rounded-r-md shadow-[var(--shadow-glow-red)]" />}
+                                    <div className="flex items-center justify-center w-full">
+                                        <div className={isActive ? "text-accent-red flex-shrink-0 drop-shadow-[0_0_8px_rgba(255,59,59,0.3)]" : "flex-shrink-0"}>{renderIcon(tab.name)}</div>
+                                        {!isCollapsed && <span className="ml-3 whitespace-nowrap">{tab.name}</span>}
+                                    </div>
+                                </>
+                            )}
                         </NavLink>
                     ))}
                 </nav>

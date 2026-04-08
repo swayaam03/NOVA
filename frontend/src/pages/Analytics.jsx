@@ -98,24 +98,24 @@ const Analytics = () => {
                 {/* MIDDLE: 2 CHARTS */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Bar Chart */}
-                    <div className="bg-white p-6 rounded-3xl shadow-modern border border-gray-100 flex flex-col backdrop-blur-sm">
-                        <h3 className="text-lg font-bold text-gray-800 mb-6">Historical Lane Distribution</h3>
+                    <div className="bg-bg-secondary p-6 rounded-3xl shadow-modern border border-border-base flex flex-col backdrop-blur-sm">
+                        <h3 className="text-lg font-bold text-text-primary mb-6">Historical Lane Distribution</h3>
                         <div className="h-64 w-full">
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={laneDist}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                                    <XAxis dataKey="laneId" tickFormatter={(v) => `Lane ${v}`} axisLine={false} tickLine={false} />
-                                    <YAxis axisLine={false} tickLine={false} />
-                                    <Tooltip cursor={{ fill: 'transparent' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                                    <Bar dataKey="count" fill="#111827" radius={[6, 6, 0, 0]} barSize={40} />
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-base)" />
+                                    <XAxis dataKey="laneId" tickFormatter={(v) => `Lane ${v}`} axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)' }} />
+                                    <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)' }} />
+                                    <Tooltip cursor={{ fill: 'var(--bg-elevated)' }} contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderRadius: '12px', border: '1px solid var(--border-base)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} itemStyle={{ color: 'var(--text-primary)' }} />
+                                    <Bar dataKey="count" fill="var(--text-primary)" radius={[6, 6, 0, 0]} barSize={40} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
                     </div>
 
                     {/* Pie Chart */}
-                    <div className="bg-white p-6 rounded-3xl shadow-modern border border-gray-100 flex flex-col backdrop-blur-sm">
-                        <h3 className="text-lg font-bold text-gray-800 mb-2">Overrides by Role</h3>
+                    <div className="bg-bg-secondary p-6 rounded-3xl shadow-modern border border-border-base flex flex-col backdrop-blur-sm">
+                        <h3 className="text-lg font-bold text-text-primary mb-2">Overrides by Role</h3>
                         <div className="h-64 w-full">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
@@ -133,8 +133,8 @@ const Analytics = () => {
                                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                         ))}
                                     </Pie>
-                                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                                    <Legend verticalAlign="bottom" height={36} iconType="circle" />
+                                    <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderRadius: '12px', border: '1px solid var(--border-base)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} itemStyle={{ color: 'var(--text-primary)' }} />
+                                    <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{ color: 'var(--text-primary)' }} />
                                 </PieChart>
                             </ResponsiveContainer>
                         </div>
@@ -142,16 +142,16 @@ const Analytics = () => {
                 </div>
 
                 {/* BOTTOM: LINE CHART */}
-                <div className="bg-white p-6 rounded-3xl shadow-modern border border-gray-100 flex flex-col mb-4 backdrop-blur-sm">
-                    <h3 className="text-lg font-bold text-gray-800 mb-6">Traffic Load Trend</h3>
+                <div className="bg-bg-secondary p-6 rounded-3xl shadow-modern border border-border-base flex flex-col mb-4 backdrop-blur-sm">
+                    <h3 className="text-lg font-bold text-text-primary mb-6">Traffic Load Trend</h3>
                     <div className="h-72 w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={trendData}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                                <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#6B7280' }} minTickGap={30} />
-                                <YAxis axisLine={false} tickLine={false} />
-                                <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                                <Line type="monotone" dataKey="load" stroke="#111827" strokeWidth={3} dot={{ r: 4, fill: '#111827', strokeWidth: 0 }} activeDot={{ r: 6 }} />
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-base)" />
+                                <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} minTickGap={30} />
+                                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)' }} />
+                                <Tooltip cursor={{ stroke: 'var(--border-base)', strokeWidth: 1 }} contentStyle={{ backgroundColor: 'var(--bg-secondary)', borderRadius: '12px', border: '1px solid var(--border-base)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} itemStyle={{ color: 'var(--text-primary)' }} />
+                                <Line type="monotone" dataKey="load" stroke="var(--text-primary)" strokeWidth={3} dot={{ r: 4, fill: 'var(--text-primary)', strokeWidth: 0 }} activeDot={{ r: 6, fill: 'var(--text-primary)', strokeWidth: 0 }} />
                             </LineChart>
                         </ResponsiveContainer>
                     </div>
@@ -164,12 +164,12 @@ const Analytics = () => {
 
 // Sub-component for clean rendering
 const StatCard = ({ title, value, icon }) => (
-    <div className="bg-white rounded-3xl p-6 shadow-modern border border-gray-100 flex items-center justify-between backdrop-blur-sm">
+    <div className="bg-bg-secondary rounded-3xl p-6 shadow-modern border border-border-base flex items-center justify-between backdrop-blur-sm">
         <div>
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-1">{title}</p>
-            <h4 className="text-3xl font-black text-gray-900">{value}</h4>
+            <p className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-1">{title}</p>
+            <h4 className="text-3xl font-black text-text-primary">{value}</h4>
         </div>
-        <div className="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center text-gray-400">
+        <div className="w-12 h-12 bg-bg-elevated rounded-2xl flex items-center justify-center text-text-muted">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon} />
             </svg>

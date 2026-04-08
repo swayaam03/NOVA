@@ -74,41 +74,41 @@ export const logsSummaryCards = [
         metric: 'total',
         label: 'Total trips',
         iconKey: 'ambulance',
-        tileClass: 'bg-slate-50 text-sky-600 ring-1 ring-slate-100',
-        valueClass: 'text-slate-900',
+        tileClass: 'bg-sky-500/10 text-sky-500 ring-1 ring-sky-500/20',
+        valueClass: 'text-sky-500',
     },
     {
         metric: 'active',
         label: 'Active now',
         iconKey: 'broadcast',
-        tileClass: 'bg-amber-50 text-amber-600 ring-1 ring-amber-100',
-        valueClass: 'text-amber-700',
+        tileClass: 'bg-amber-500/10 text-amber-500 ring-1 ring-amber-500/20',
+        valueClass: 'text-amber-500',
     },
     {
         metric: 'timeSaved',
         label: 'Time saved',
         iconKey: 'clock',
-        tileClass: 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100',
-        valueClass: 'text-emerald-700',
+        tileClass: 'bg-emerald-500/10 text-emerald-500 ring-1 ring-emerald-500/20',
+        valueClass: 'text-emerald-500',
     },
     {
         metric: 'avgSignals',
         label: 'Avg signals',
         iconKey: 'trafficSignal',
-        tileClass: 'bg-sky-50 text-sky-600 ring-1 ring-sky-100',
-        valueClass: 'text-sky-700',
+        tileClass: 'bg-indigo-500/10 text-indigo-500 ring-1 ring-indigo-500/20',
+        valueClass: 'text-indigo-500',
     },
 ];
 
 export const logsToastUi = {
     started: {
-        panelClass: 'border-amber-200/80 bg-amber-50/95 text-amber-950',
+        panelClass: 'border-amber-500/20 bg-bg-elevated/95 text-text-primary',
         iconKey: 'siren',
-        iconClass: 'text-amber-600',
+        iconClass: 'text-amber-500',
     },
     completed: {
-        panelClass: 'border-emerald-200/80 bg-emerald-50/95 text-emerald-950',
+        panelClass: 'border-emerald-500/20 bg-bg-elevated/95 text-text-primary',
         iconKey: 'checkCircle',
-        iconClass: 'text-emerald-600',
+        iconClass: 'text-emerald-500',
     },
 };

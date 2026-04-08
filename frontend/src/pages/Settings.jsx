@@ -7,7 +7,7 @@ import { settingsSectionHeaders, settingsPageIcons } from '../config/settingsPag
 const SectionHeader = ({ spec }) => {
     const Icon = spec.Icon;
     return (
-        <h3 className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4 text-lg font-semibold text-slate-900">
+        <h3 className="mb-5 flex items-center gap-3 border-b border-border-base pb-4 text-lg font-semibold text-text-primary">
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${spec.iconWrap}`}>
                 <Icon className="h-5 w-5" weight="duotone" aria-hidden />
             </span>
@@ -131,7 +131,7 @@ const Settings = () => {
         'relative inline-flex shrink-0 cursor-pointer items-center focus-within:outline-none focus-within:ring-2 focus-within:ring-sky-500 focus-within:ring-offset-2 rounded-full';
 
     const toggleTrack =
-        'peer h-6 w-11 rounded-full bg-slate-300 transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all peer-checked:bg-sky-600 peer-checked:after:translate-x-full peer-checked:after:border-white';
+        'peer h-6 w-11 rounded-full bg-slate-300 transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-bg-secondary after:transition-all peer-checked:bg-sky-600 peer-checked:after:translate-x-full peer-checked:after:border-white';
 
     return (
         <>
@@ -141,7 +141,7 @@ const Settings = () => {
 
             <div className="relative flex flex-1 flex-col gap-8 pb-20">
                 {isLoading ? (
-                    <div className="absolute inset-0 z-50 flex items-center justify-center rounded-2xl bg-white/85 backdrop-blur-sm">
+                    <div className="absolute inset-0 z-50 flex items-center justify-center rounded-2xl bg-bg-secondary/85 backdrop-blur-sm">
                         <div className="flex flex-col items-center gap-3">
                             <SaveBusyIcon
                                 className="h-11 w-11 motion-safe:animate-spin text-sky-600"
@@ -154,10 +154,10 @@ const Settings = () => {
                     </div>
                 ) : null}
 
-                <header className="flex flex-col gap-4 border-b border-slate-200/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
+                <header className="flex flex-col gap-4 border-b border-border-base pb-6 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Admin control panel</h1>
-                        <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-600">
+                        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">Admin control panel</h1>
+                        <p className="mt-1 max-w-xl text-sm leading-relaxed text-text-secondary">
                             Signal timing, corridor behavior, traffic thresholds, and analytics retention.
                         </p>
                     </div>
@@ -198,7 +198,7 @@ const Settings = () => {
 
                 <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                     <div className="flex flex-col gap-6">
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                        <div className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                             <SectionHeader spec={settingsSectionHeaders.system} />
 
                             <div className="flex flex-col gap-2">
@@ -209,7 +209,7 @@ const Settings = () => {
                                     id="signal-mode"
                                     value={systemConfig.signalTimingMode}
                                     onChange={(e) => setSystemConfig({ ...systemConfig, signalTimingMode: e.target.value })}
-                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
+                                    className="min-h-[48px] w-full rounded-xl border border-border-base bg-bg-elevated p-3 text-sm font-medium text-text-primary outline-none transition focus:border-sky-400 focus:bg-bg-secondary focus:ring-2 focus:ring-sky-500/20"
                                 >
                                     <option value="auto">Auto (AI controlled)</option>
                                     <option value="manual">Manual override</option>
@@ -225,14 +225,14 @@ const Settings = () => {
                                     type="number"
                                     value={systemConfig.defaultCycleDuration}
                                     onChange={(e) => setSystemConfig({ ...systemConfig, defaultCycleDuration: e.target.value })}
-                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
+                                    className="min-h-[48px] w-full rounded-xl border border-border-base bg-bg-elevated p-3 text-sm font-medium text-text-primary outline-none transition focus:border-sky-400 focus:bg-bg-secondary focus:ring-2 focus:ring-sky-500/20"
                                 />
                             </div>
 
-                            <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                            <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-border-base bg-bg-elevated p-4">
                                 <div className="min-w-0 pr-2">
-                                    <span className="text-sm font-semibold text-slate-900">AI optimization</span>
-                                    <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+                                    <span className="text-sm font-semibold text-text-primary">AI optimization</span>
+                                    <p className="mt-1 text-xs font-medium leading-relaxed text-text-secondary">
                                         Adaptive signal timing from live analytics.
                                     </p>
                                 </div>
@@ -250,13 +250,13 @@ const Settings = () => {
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                        <div className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                             <SectionHeader spec={settingsSectionHeaders.corridor} />
 
-                            <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                            <div className="flex items-center justify-between gap-4 rounded-2xl border border-border-base bg-bg-elevated p-4">
                                 <div className="min-w-0 pr-2">
-                                    <span className="text-sm font-semibold text-slate-900">Auto green corridor</span>
-                                    <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+                                    <span className="text-sm font-semibold text-text-primary">Auto green corridor</span>
+                                    <p className="mt-1 text-xs font-medium leading-relaxed text-text-secondary">
                                         Trigger corridors when emergencies are detected.
                                     </p>
                                 </div>
@@ -285,7 +285,7 @@ const Settings = () => {
                                     type="number"
                                     value={corridorSettings.activationDelay}
                                     onChange={(e) => setCorridorSettings({ ...corridorSettings, activationDelay: e.target.value })}
-                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
+                                    className="min-h-[48px] w-full rounded-xl border border-border-base bg-bg-elevated p-3 text-sm font-medium text-text-primary outline-none transition focus:border-sky-400 focus:bg-bg-secondary focus:ring-2 focus:ring-sky-500/20"
                                 />
                             </div>
 
@@ -297,7 +297,7 @@ const Settings = () => {
                                     id="amb-priority"
                                     value={corridorSettings.ambulancePriority}
                                     onChange={(e) => setCorridorSettings({ ...corridorSettings, ambulancePriority: e.target.value })}
-                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
+                                    className="min-h-[48px] w-full rounded-xl border border-border-base bg-bg-elevated p-3 text-sm font-medium text-text-primary outline-none transition focus:border-sky-400 focus:bg-bg-secondary focus:ring-2 focus:ring-sky-500/20"
                                 >
                                     <option value="high">High (standard emergency)</option>
                                     <option value="critical">Critical (immediate override)</option>
@@ -307,7 +307,7 @@ const Settings = () => {
                     </div>
 
                     <div className="flex flex-col gap-6">
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                        <div className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                             <SectionHeader spec={settingsSectionHeaders.traffic} />
 
                             <div className="flex flex-col gap-2">
@@ -318,7 +318,7 @@ const Settings = () => {
                                     id="congestion"
                                     value={trafficControl.congestionThreshold}
                                     onChange={(e) => setTrafficControl({ ...trafficControl, congestionThreshold: e.target.value })}
-                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
+                                    className="min-h-[48px] w-full rounded-xl border border-border-base bg-bg-elevated p-3 text-sm font-medium text-text-primary outline-none transition focus:border-sky-400 focus:bg-bg-secondary focus:ring-2 focus:ring-sky-500/20"
                                 >
                                     <option value="low">Low (standard)</option>
                                     <option value="medium">Medium (moderate traffic)</option>
@@ -335,14 +335,14 @@ const Settings = () => {
                                     type="number"
                                     value={trafficControl.maxGreenDuration}
                                     onChange={(e) => setTrafficControl({ ...trafficControl, maxGreenDuration: e.target.value })}
-                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
+                                    className="min-h-[48px] w-full rounded-xl border border-border-base bg-bg-elevated p-3 text-sm font-medium text-text-primary outline-none transition focus:border-sky-400 focus:bg-bg-secondary focus:ring-2 focus:ring-sky-500/20"
                                 />
                             </div>
 
-                            <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                            <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-border-base bg-bg-elevated p-4">
                                 <div className="min-w-0 pr-2">
-                                    <span className="text-sm font-semibold text-slate-900">Emergency override mode</span>
-                                    <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+                                    <span className="text-sm font-semibold text-text-primary">Emergency override mode</span>
+                                    <p className="mt-1 text-xs font-medium leading-relaxed text-text-secondary">
                                         Allow traffic police to override signals manually.
                                     </p>
                                 </div>
@@ -363,7 +363,7 @@ const Settings = () => {
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                        <div className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                             <SectionHeader spec={settingsSectionHeaders.data} />
 
                             <div className="flex flex-col gap-2">
@@ -375,7 +375,7 @@ const Settings = () => {
                                     type="number"
                                     value={dataAnalytics.refreshInterval}
                                     onChange={(e) => setDataAnalytics({ ...dataAnalytics, refreshInterval: e.target.value })}
-                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
+                                    className="min-h-[48px] w-full rounded-xl border border-border-base bg-bg-elevated p-3 text-sm font-medium text-text-primary outline-none transition focus:border-sky-400 focus:bg-bg-secondary focus:ring-2 focus:ring-sky-500/20"
                                 />
                             </div>
 
@@ -387,17 +387,17 @@ const Settings = () => {
                                     id="logging"
                                     value={dataAnalytics.loggingLevel}
                                     onChange={(e) => setDataAnalytics({ ...dataAnalytics, loggingLevel: e.target.value })}
-                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
+                                    className="min-h-[48px] w-full rounded-xl border border-border-base bg-bg-elevated p-3 text-sm font-medium text-text-primary outline-none transition focus:border-sky-400 focus:bg-bg-secondary focus:ring-2 focus:ring-sky-500/20"
                                 >
                                     <option value="basic">Basic</option>
                                     <option value="detailed">Detailed (debug)</option>
                                 </select>
                             </div>
 
-                            <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                            <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-border-base bg-bg-elevated p-4">
                                 <div className="min-w-0 pr-2">
-                                    <span className="text-sm font-semibold text-slate-900">Store historical data</span>
-                                    <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+                                    <span className="text-sm font-semibold text-text-primary">Store historical data</span>
+                                    <p className="mt-1 text-xs font-medium leading-relaxed text-text-secondary">
                                         Retain logs and metrics for analytics.
                                     </p>
                                 </div>
@@ -420,14 +420,14 @@ const Settings = () => {
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                <div className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                     <SectionHeader spec={settingsSectionHeaders.alerts} />
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-border-base bg-bg-elevated p-4">
                             <div className="min-w-0 pr-2">
-                                <span className="text-sm font-semibold text-slate-900">Emergency alerts</span>
-                                <p className="mt-1 text-xs font-medium text-slate-500">Critical emergency notifications.</p>
+                                <span className="text-sm font-semibold text-text-primary">Emergency alerts</span>
+                                <p className="mt-1 text-xs font-medium text-text-secondary">Critical emergency notifications.</p>
                             </div>
                             <label className={toggleClass}>
                                 <input
@@ -440,10 +440,10 @@ const Settings = () => {
                             </label>
                         </div>
 
-                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-border-base bg-bg-elevated p-4">
                             <div className="min-w-0 pr-2">
-                                <span className="text-sm font-semibold text-slate-900">System warnings</span>
-                                <p className="mt-1 text-xs font-medium text-slate-500">Errors, camera loss, and faults.</p>
+                                <span className="text-sm font-semibold text-text-primary">System warnings</span>
+                                <p className="mt-1 text-xs font-medium text-text-secondary">Errors, camera loss, and faults.</p>
                             </div>
                             <label className={toggleClass}>
                                 <input
@@ -456,10 +456,10 @@ const Settings = () => {
                             </label>
                         </div>
 
-                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-border-base bg-bg-elevated p-4">
                             <div className="min-w-0 pr-2">
-                                <span className="text-sm font-semibold text-slate-900">Traffic overload</span>
-                                <p className="mt-1 text-xs font-medium text-slate-500">When congestion exceeds thresholds.</p>
+                                <span className="text-sm font-semibold text-text-primary">Traffic overload</span>
+                                <p className="mt-1 text-xs font-medium text-text-secondary">When congestion exceeds thresholds.</p>
                             </div>
                             <label className={toggleClass}>
                                 <input

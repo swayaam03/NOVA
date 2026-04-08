@@ -17,8 +17,8 @@ const PanelTitle = ({ title, subtitle, Icon }) => (
             <Icon className="h-5 w-5" weight="duotone" aria-hidden />
         </span>
         <div>
-            <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-            {subtitle ? <p className="text-sm text-slate-500">{subtitle}</p> : null}
+            <h2 className="text-lg font-semibold text-text-primary">{title}</h2>
+            {subtitle ? <p className="text-sm text-text-secondary">{subtitle}</p> : null}
         </div>
     </div>
 );
@@ -145,9 +145,9 @@ const Performance = () => {
             </div>
 
             <div className="flex flex-1 flex-col gap-8">
-                <header className="border-b border-slate-200/80 pb-6">
-                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">System performance</h1>
-                    <p className="mt-1 max-w-2xl text-base leading-relaxed text-slate-600">
+                <header className="border-b border-border-base pb-6">
+                    <h1 className="text-2xl font-semibold tracking-tight text-text-primary">System performance</h1>
+                    <p className="mt-1 max-w-2xl text-base leading-relaxed text-text-secondary">
                         Impact of the green corridor system on missions, time saved, and congestion exposure.
                     </p>
                 </header>
@@ -161,17 +161,17 @@ const Performance = () => {
                             return (
                                 <div
                                     key={id}
-                                    className="group flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm ring-1 ring-slate-900/4 transition duration-200 ease-out motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:shadow-md"
+                                    className="group flex items-center gap-4 rounded-2xl border border-border-base bg-bg-secondary p-5 shadow-sm ring-1 ring-slate-900/4 transition duration-200 ease-out motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:shadow-md"
                                 >
                                     <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconWrap}`}>
                                         <Icon className="h-6 w-6" weight="duotone" aria-hidden />
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{title}</p>
+                                        <p className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">{title}</p>
                                         <p className={`mt-0.5 text-2xl font-semibold tabular-nums tracking-tight ${valueClass}`}>
                                             {display}
                                         </p>
-                                        <p className="mt-0.5 text-xs text-slate-500">{sublabel}</p>
+                                        <p className="mt-0.5 text-xs text-text-secondary">{sublabel}</p>
                                     </div>
                                 </div>
                             );
@@ -180,7 +180,7 @@ const Performance = () => {
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                    <section className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                         <PanelTitle
                             title={performanceChartSpec.missionsPerDay.title}
                             subtitle={performanceChartSpec.missionsPerDay.subtitle}
@@ -214,14 +214,14 @@ const Performance = () => {
                                 </ResponsiveContainer>
                             ) : (
                                 <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-                                    <EmptyIcon className="h-10 w-10 text-slate-400" weight="duotone" aria-hidden />
-                                    <p className="text-sm font-medium text-slate-600">Insufficient data</p>
+                                    <EmptyIcon className="h-10 w-10 text-text-muted" weight="duotone" aria-hidden />
+                                    <p className="text-sm font-medium text-text-secondary">Insufficient data</p>
                                 </div>
                             )}
                         </div>
                     </section>
 
-                    <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                    <section className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                         <PanelTitle
                             title={performanceChartSpec.severity.title}
                             subtitle={performanceChartSpec.severity.subtitle}
@@ -261,14 +261,14 @@ const Performance = () => {
                                 </ResponsiveContainer>
                             ) : (
                                 <div className="flex h-full flex-col items-center justify-center gap-2">
-                                    <EmptyIcon className="h-10 w-10 text-slate-400" weight="duotone" aria-hidden />
-                                    <p className="text-sm font-medium text-slate-600">Insufficient data</p>
+                                    <EmptyIcon className="h-10 w-10 text-text-muted" weight="duotone" aria-hidden />
+                                    <p className="text-sm font-medium text-text-secondary">Insufficient data</p>
                                 </div>
                             )}
                         </div>
                     </section>
 
-                    <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4 lg:col-span-2">
+                    <section className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4 lg:col-span-2">
                         <PanelTitle
                             title={performanceChartSpec.eta.title}
                             subtitle={performanceChartSpec.eta.subtitle}
@@ -315,8 +315,8 @@ const Performance = () => {
                                 </ResponsiveContainer>
                             ) : (
                                 <div className="flex h-full flex-col items-center justify-center gap-2">
-                                    <EmptyIcon className="h-10 w-10 text-slate-400" weight="duotone" aria-hidden />
-                                    <p className="text-sm font-medium text-slate-600">Insufficient ETA data</p>
+                                    <EmptyIcon className="h-10 w-10 text-text-muted" weight="duotone" aria-hidden />
+                                    <p className="text-sm font-medium text-text-secondary">Insufficient ETA data</p>
                                 </div>
                             )}
                         </div>

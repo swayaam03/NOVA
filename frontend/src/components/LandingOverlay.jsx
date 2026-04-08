@@ -89,13 +89,13 @@ const LandingOverlay = ({ section, setSection }) => {
             <div className="fixed top-0 w-full flex justify-between items-center px-8 md:px-16 py-8 z-50 pointer-events-auto bg-transparent">
                 <div className="flex items-center gap-4 cursor-pointer group" onClick={() => navigate('/')}>
                     <span className="font-black text-2xl tracking-tighter text-white">NOVA</span>
-                    <span className={`w-px h-5 bg-white/20 inline-block transition-colors group-hover:${highlight.dot} group-hover:bg-opacity-50`}></span>
-                    <span className="text-sm text-gray-400 font-medium hidden sm:inline-block tracking-wide">Neural Optimization & Vision Analytics</span>
+                    <span className={`w-px h-5 bg-bg-secondary/20 inline-block transition-colors group-hover:${highlight.dot} group-hover:bg-opacity-50`}></span>
+                    <span className="text-sm text-text-muted font-medium hidden sm:inline-block tracking-wide">Neural Optimization & Vision Analytics</span>
                 </div>
                 
-                <div className="hidden md:flex gap-10 text-sm font-medium text-gray-400">
-                    <span className="hover:text-white cursor-pointer transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-full after:origin-bottom-right after:scale-x-0 after:bg-white after:transition-transform after:duration-300 hover:after:origin-bottom-left hover:after:scale-x-100">About</span>
-                    <span className="hover:text-white cursor-pointer transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-full after:origin-bottom-right after:scale-x-0 after:bg-white after:transition-transform after:duration-300 hover:after:origin-bottom-left hover:after:scale-x-100">Contact</span>
+                <div className="hidden md:flex gap-10 text-sm font-medium text-text-muted">
+                    <span className="hover:text-white cursor-pointer transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-full after:origin-bottom-right after:scale-x-0 after:bg-bg-secondary after:transition-transform after:duration-300 hover:after:origin-bottom-left hover:after:scale-x-100">About</span>
+                    <span className="hover:text-white cursor-pointer transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-full after:origin-bottom-right after:scale-x-0 after:bg-bg-secondary after:transition-transform after:duration-300 hover:after:origin-bottom-left hover:after:scale-x-100">Contact</span>
                     <button onClick={() => navigate('/login')} className={`text-white font-semibold transition-colors ${highlight.hoverText}`}>Sign In / Login</button>
                 </div>
             </div>
@@ -104,7 +104,7 @@ const LandingOverlay = ({ section, setSection }) => {
             <div className="absolute left-6 md:left-12 top-1/2 -translate-y-1/2 flex flex-col gap-6 pointer-events-auto z-50">
                 <button 
                     onClick={() => setSection(Math.max(0, section - 1))} 
-                    className={`p-3 rounded-full backdrop-blur-md transition-all duration-300 flex items-center justify-center w-12 h-12 border ${section === 0 ? 'bg-white/5 border-white/5 text-gray-600 cursor-not-allowed' : 'bg-black/50 border-white/20 text-white hover:bg-white hover:text-black active:scale-95 shadow-[0_0_15px_rgba(255,255,255,0.05)]'}`}
+                    className={`p-3 rounded-full backdrop-blur-md transition-all duration-300 flex items-center justify-center w-12 h-12 border ${section === 0 ? 'bg-bg-secondary/5 border-border-base text-text-secondary cursor-not-allowed' : 'bg-black/50 border-border-base text-white hover:bg-bg-secondary hover:text-black active:scale-95 shadow-[0_0_15px_rgba(255,255,255,0.05)]'}`}
                     disabled={section === 0 || animState !== 'idle'}
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -113,15 +113,15 @@ const LandingOverlay = ({ section, setSection }) => {
                 </button>
                 
                 <div className="flex flex-col gap-5 font-semibold text-xs tracking-widest uppercase ml-1 my-4">
-                    <div className={`flex items-center gap-4 transition-all duration-500 cursor-pointer ${section === 0 ? 'opacity-100 text-white translate-x-2' : 'opacity-40 text-gray-400 hover:opacity-70'}`} onClick={() => setSection(0)}>
+                    <div className={`flex items-center gap-4 transition-all duration-500 cursor-pointer ${section === 0 ? 'opacity-100 text-white translate-x-2' : 'opacity-40 text-text-muted hover:opacity-70'}`} onClick={() => setSection(0)}>
                         <div className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${section === 0 ? 'bg-red-500 shadow-[0_0_10px_rgba(255,59,48,0.8)] scale-150' : 'bg-gray-600'}`}></div>
                         <span className="hidden sm:inline-block tracking-[0.2em]">Admin</span>
                     </div>
-                    <div className={`flex items-center gap-4 transition-all duration-500 cursor-pointer ${section === 1 ? 'opacity-100 text-white translate-x-2' : 'opacity-40 text-gray-400 hover:opacity-70'}`} onClick={() => setSection(1)}>
+                    <div className={`flex items-center gap-4 transition-all duration-500 cursor-pointer ${section === 1 ? 'opacity-100 text-white translate-x-2' : 'opacity-40 text-text-muted hover:opacity-70'}`} onClick={() => setSection(1)}>
                         <div className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${section === 1 ? 'bg-yellow-500 shadow-[0_0_10px_rgba(255,204,0,0.8)] scale-150' : 'bg-gray-600'}`}></div>
                         <span className="hidden sm:inline-block tracking-[0.2em]">Police</span>
                     </div>
-                    <div className={`flex items-center gap-4 transition-all duration-500 cursor-pointer ${section === 2 ? 'opacity-100 text-white translate-x-2' : 'opacity-40 text-gray-400 hover:opacity-70'}`} onClick={() => setSection(2)}>
+                    <div className={`flex items-center gap-4 transition-all duration-500 cursor-pointer ${section === 2 ? 'opacity-100 text-white translate-x-2' : 'opacity-40 text-text-muted hover:opacity-70'}`} onClick={() => setSection(2)}>
                         <div className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${section === 2 ? 'bg-green-500 shadow-[0_0_10px_rgba(52,199,89,0.8)] scale-150' : 'bg-gray-600'}`}></div>
                         <span className="hidden sm:inline-block tracking-[0.2em]">Emergency</span>
                     </div>
@@ -129,7 +129,7 @@ const LandingOverlay = ({ section, setSection }) => {
 
                 <button 
                     onClick={() => setSection(Math.min(2, section + 1))} 
-                    className={`p-3 rounded-full backdrop-blur-md transition-all duration-300 flex items-center justify-center w-12 h-12 border ${section === 2 ? 'bg-white/5 border-white/5 text-gray-600 cursor-not-allowed' : 'bg-black/50 border-white/20 text-white hover:bg-white hover:text-black active:scale-95 shadow-[0_0_15px_rgba(255,255,255,0.05)]'}`}
+                    className={`p-3 rounded-full backdrop-blur-md transition-all duration-300 flex items-center justify-center w-12 h-12 border ${section === 2 ? 'bg-bg-secondary/5 border-border-base text-text-secondary cursor-not-allowed' : 'bg-black/50 border-border-base text-white hover:bg-bg-secondary hover:text-black active:scale-95 shadow-[0_0_15px_rgba(255,255,255,0.05)]'}`}
                     disabled={section === 2 || animState !== 'idle'}
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -150,12 +150,12 @@ const LandingOverlay = ({ section, setSection }) => {
                             <h1 className="text-5xl md:text-6xl lg:text-7xl font-black mb-6 tracking-tighter text-white leading-[1.1]">
                                 {currentData.title}
                             </h1>
-                            <p className="text-gray-400 text-lg md:text-xl mb-10 leading-relaxed font-light max-w-lg">
+                            <p className="text-text-muted text-lg md:text-xl mb-10 leading-relaxed font-light max-w-lg">
                                 {currentData.desc}
                             </p>
                             <button 
                                 onClick={() => navigate('/login')}
-                                className="group relative px-8 py-4 bg-[#050505] text-white border border-white/20 font-medium text-sm uppercase tracking-widest overflow-hidden transition-all duration-300 hover:bg-white hover:text-black hover:border-white shadow-[0_0_20px_rgba(255,255,255,0.05)] hover:shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+                                className="group relative px-8 py-4 bg-[#050505] text-white border border-border-base font-medium text-sm uppercase tracking-widest overflow-hidden transition-all duration-300 hover:bg-bg-secondary hover:text-black hover:border-white shadow-[0_0_20px_rgba(255,255,255,0.05)] hover:shadow-[0_0_30px_rgba(255,255,255,0.15)]"
                             >
                                 <span className="relative z-10">{currentData.action}</span>
                             </button>
@@ -166,7 +166,7 @@ const LandingOverlay = ({ section, setSection }) => {
                             {currentData.features.map((feature, idx) => (
                                 <div 
                                     key={idx} 
-                                    className="group p-5 rounded-2xl border border-white/5 bg-white/[0.01] backdrop-blur-sm transition-all duration-500 hover:bg-white/[0.04] hover:border-white/10 hover:-translate-y-1 hover:shadow-2xl cursor-default"
+                                    className="group p-5 rounded-2xl border border-border-base bg-bg-secondary/[0.01] backdrop-blur-sm transition-all duration-500 hover:bg-bg-secondary/[0.04] hover:border-border-base hover:-translate-y-1 hover:shadow-2xl cursor-default"
                                 >
                                     <div className="flex items-center gap-4 mb-3">
                                         <div className={`w-2 h-2 rounded-full ${highlight.dot} bg-opacity-50 transition-all duration-500 group-hover:bg-opacity-100 group-hover:scale-150`} style={{ boxShadow: `0 0 0px ${currentData.glow}` }}>
@@ -174,7 +174,7 @@ const LandingOverlay = ({ section, setSection }) => {
                                         </div>
                                         <h3 className="text-white font-semibold tracking-wide transition-transform duration-500 group-hover:translate-x-1">{feature.label}</h3>
                                     </div>
-                                    <p className="text-gray-500 text-sm leading-relaxed pl-6 transition-colors duration-500 group-hover:text-gray-300 font-light">
+                                    <p className="text-text-secondary text-sm leading-relaxed pl-6 transition-colors duration-500 group-hover:text-gray-300 font-light">
                                         {feature.text}
                                     </p>
                                 </div>

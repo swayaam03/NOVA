@@ -14,6 +14,7 @@ import {
 import TopBar from '../components/TopBar';
 import { leafletMarkerHtml } from '../config/ambulanceMapPage';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { apiUrl, authHeaders } from '../services/api';
 import { startMission as apiStartMission, completeMission as apiCompleteMission } from '../services/missionService';
 import MissionReport from '../components/MissionReport';
@@ -139,6 +140,7 @@ import { LOCATIONS } from '../data/locations';
 
 const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }) => {
     const { token } = useAuth();
+    const { theme } = useTheme();
     const [startLoc, setStartLoc] = useState('');
     const [endLoc, setEndLoc] = useState('');
     const [route, setRoute] = useState([]);
@@ -542,10 +544,10 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
         <div className={`flex flex-col lg:flex-row gap-6 w-full ${isEmbedded ? 'h-full' : ''}`}>
             
             {/* ─── Control Panel ─── */}
-            <div className={`flex flex-col shrink-0 ${isEmbedded ? 'w-[320px] bg-white border-r border-slate-100' : 'w-full lg:w-[400px] bg-white rounded-3xl p-6 shadow-[0_10px_30px_rgba(15,23,42,0.06)] border border-slate-100'}`}>
+            <div className={`flex flex-col shrink-0 ${isEmbedded ? 'w-[320px] bg-bg-secondary border-r border-border-base' : 'w-full lg:w-[400px] bg-bg-secondary rounded-3xl p-6 shadow-[0_10px_30px_rgba(15,23,42,0.06)] border border-border-base'}`}>
                 
-                <div className={`pb-4 border-b border-slate-100 mb-6 flex justify-between items-center ${isEmbedded ? 'p-4 border-none mb-2' : ''}`}>
-                    <h2 className="text-xl font-black text-slate-800 flex items-center gap-2.5 tracking-tight">
+                <div className={`pb-4 border-b border-border-base mb-6 flex justify-between items-center ${isEmbedded ? 'p-4 border-none mb-2' : ''}`}>
+                    <h2 className="text-xl font-black text-text-primary flex items-center gap-2.5 tracking-tight">
                         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-sky-100 motion-safe:transition-colors">
                             <Ambulance className="h-6 w-6" weight="duotone" aria-hidden />
                         </span>
@@ -555,13 +557,13 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                 </div>
 
                 <div className={`flex flex-col gap-6 overflow-y-auto flex-1 ${isEmbedded ? 'px-4 pb-4' : ''}`}>
-                    <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-4 ring-0 transition-shadow focus-within:ring-2 focus-within:ring-sky-500/25">
+                    <div className="flex items-center justify-between gap-4 rounded-2xl border border-border-base bg-bg-elevated/80 p-4 ring-0 transition-shadow focus-within:ring-2 focus-within:ring-sky-500/25">
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="flex items-center gap-2 text-sm font-bold text-slate-800">
+                            <span className="flex items-center gap-2 text-sm font-bold text-text-primary">
                                 <MapTrifold className="h-5 w-5 shrink-0 text-sky-600" weight="duotone" aria-hidden />
                                 Traffic Heatmap
                             </span>
-                            <span className="text-[11px] font-medium text-slate-500">Real-time congestion analytics</span>
+                            <span className="text-[11px] font-medium text-text-secondary">Real-time congestion analytics</span>
                         </div>
                         <label className="relative inline-flex shrink-0 cursor-pointer items-center">
                             <input
@@ -571,7 +573,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                                 onChange={(e) => setShowTrafficHeatmap(e.target.checked)}
                                 aria-label="Toggle traffic heatmap"
                             />
-                            <span className="relative block h-6 w-11 rounded-full bg-slate-200 transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-200 after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500 peer-focus-visible:ring-offset-2 peer-checked:bg-sky-600 peer-checked:after:translate-x-5" />
+                            <span className="relative block h-6 w-11 rounded-full bg-slate-200 transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-border-base after:bg-bg-secondary after:shadow-sm after:transition-transform after:content-[''] peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500 peer-focus-visible:ring-offset-2 peer-checked:bg-sky-600 peer-checked:after:translate-x-5" />
                         </label>
                     </div>
 
@@ -586,7 +588,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
 
                         <div className="flex flex-col gap-4 flex-1 w-full">
                             <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">
                                     Source Location
                                 </label>
                                 <select
@@ -598,7 +600,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                                         setAmbulancePos(null);
                                         setShowTimeSaved(false);
                                     }}
-                                    className="w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white p-3.5 text-sm font-semibold text-slate-800 outline-none transition-all hover:border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                                    className="w-full cursor-pointer appearance-none rounded-xl border border-border-base bg-bg-secondary p-3.5 text-sm font-semibold text-text-primary outline-none transition-all hover:border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
                                     style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
                                 >
                                     <option value="">Select starting point...</option>
@@ -612,7 +614,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                             </div>
 
                             <div className="flex flex-col gap-1.5">
-                                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                <label className="text-xs font-bold text-text-secondary uppercase tracking-wider">
                                     Destination Location
                                 </label>
                                 <select
@@ -624,7 +626,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                                         setAmbulancePos(null);
                                         setShowTimeSaved(false);
                                     }}
-                                    className="w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white p-3.5 text-sm font-semibold text-slate-800 outline-none transition-all hover:border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                                    className="w-full cursor-pointer appearance-none rounded-xl border border-border-base bg-bg-secondary p-3.5 text-sm font-semibold text-text-primary outline-none transition-all hover:border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
                                     style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
                                 >
                                     <option value="">Select target destination...</option>
@@ -642,7 +644,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                             <button
                                 onClick={handleGenerateRoute}
                                 disabled={!startLoc || !endLoc || loadingRoute}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-4 text-sm font-bold tracking-wide text-white shadow-[0_4px_14px_rgba(2,132,199,0.25)] transition-all hover:bg-sky-700 hover:shadow-[0_6px_20px_rgba(2,132,199,0.35)] active:scale-[0.98] motion-reduce:transition-none disabled:cursor-not-allowed disabled:border disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none animate-[fadeIn_0.3s_ease-out]"
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-4 text-sm font-bold tracking-wide text-white shadow-[0_4px_14px_rgba(2,132,199,0.25)] transition-all hover:bg-sky-700 hover:shadow-[0_6px_20px_rgba(2,132,199,0.35)] active:scale-[0.98] motion-reduce:transition-none disabled:cursor-not-allowed disabled:border disabled:border-border-base disabled:bg-bg-elevated disabled:text-text-muted disabled:shadow-none animate-[fadeIn_0.3s_ease-out]"
                             >
                                 {loadingRoute ? (
                                     <>
@@ -660,7 +662,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                             !isSimulating && !isGreenCorridor && (
                                 <button 
                                     onClick={handleStartMission} 
-                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-4 text-sm font-bold text-white shadow-[0_4px_14px_rgba(225,29,72,0.25)] transition-all hover:bg-rose-700 hover:shadow-[0_6px_20px_rgba(225,29,72,0.35)] active:scale-[0.98] motion-reduce:transition-none animate-[fadeIn_0.3s_ease-out]"
+                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent-red px-4 py-4 text-sm font-bold text-white shadow-[0_4px_14px_rgba(225,29,72,0.25)] transition-all hover:bg-rose-700 hover:shadow-[0_6px_20px_rgba(225,29,72,0.35)] active:scale-[0.98] motion-reduce:transition-none animate-[fadeIn_0.3s_ease-out]"
                                 >
                                     <RocketLaunch className="h-5 w-5 shrink-0" weight="duotone" aria-hidden />
                                     Start Emergency Mission
@@ -671,8 +673,8 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
 
                     {/* Status Card */}
                     {route.length > 0 && (
-                        <div className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)]">
-                            <h3 className="border-b border-slate-100 pb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Mission Status</h3>
+                        <div className="flex flex-col gap-3 rounded-2xl border border-border-base bg-bg-elevated/50 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)]">
+                            <h3 className="border-b border-border-base pb-2 text-xs font-bold uppercase tracking-widest text-text-muted">Mission Status</h3>
                             <div className="flex items-center gap-3">
                                 <div className={`w-2.5 h-2.5 rounded-full ${isGreenCorridor ? 'bg-green-500 animate-[pulse_1.5s_ease-in-out_infinite]' : 'bg-yellow-400'}`}></div>
                                 <span className="text-sm font-semibold text-gray-700">{isGreenCorridor ? 'Green Corridor Active' : 'Preparing Route...'}</span>
@@ -686,22 +688,22 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
 
                     {/* Time Saved Card */}
                     {showTimeSaved && normalETA && optimizedETA && (
-                        <div className="bg-green-50/50 border border-green-100 rounded-2xl p-5 flex flex-col gap-2 mt-auto animate-[slideUp_0.3s_ease-out]">
+                        <div className="bg-green-500/10 border border-green-500/20 rounded-2xl p-5 flex flex-col gap-2 mt-auto animate-[slideUp_0.3s_ease-out]">
                             <div className="flex justify-between items-center text-sm">
-                                <span className="font-semibold text-gray-500">Normal ETA</span>
-                                <span className="font-bold text-gray-400 line-through decoration-gray-300">{normalETA} min</span>
+                                <span className="font-semibold text-text-secondary">Normal ETA</span>
+                                <span className="font-bold text-text-muted line-through decoration-slate-500/50">{normalETA} min</span>
                             </div>
                             <div className="flex justify-between items-center">
-                                <span className="text-sm font-bold text-gray-800">Green Corridor ETA</span>
-                                <span className="text-xl font-black text-green-600">{optimizedETA} min</span>
+                                <span className="text-sm font-bold text-text-primary">Green Corridor ETA</span>
+                                <span className="text-xl font-black text-green-500">{optimizedETA} min</span>
                             </div>
                             
-                            <div className="mt-3 bg-white rounded-xl border border-green-100 p-3 flex flex-col items-center gap-2">
-                                <span className="text-xs font-black text-green-600 tracking-widest flex items-center gap-1.5">
+                            <div className="mt-3 bg-bg-secondary rounded-xl border border-green-500/20 p-3 flex flex-col items-center gap-2">
+                                <span className="text-xs font-black text-green-500 tracking-widest flex items-center gap-1.5">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                     TIME SAVED: {normalETA - optimizedETA} MIN
                                 </span>
-                                <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+                                <div className="w-full bg-bg-elevated/50 rounded-full h-1.5 overflow-hidden">
                                     <div className="bg-green-500 h-1.5 rounded-full transition-all duration-700" style={{ width: `${normalETA ? ((normalETA - optimizedETA) / normalETA) * 100 : 0}%` }}></div>
                                 </div>
                             </div>
@@ -711,8 +713,8 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
             </div>
 
             {/* ─── Map Area ─── */}
-            <div className={`relative flex flex-1 flex-col ${isEmbedded ? '' : 'rounded-3xl border border-slate-100 bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)]'}`}>
-                <div className={`relative w-full overflow-hidden bg-white ${isEmbedded ? 'h-full flex-1' : 'h-[600px] rounded-2xl border border-slate-100'}`}>
+            <div className={`relative flex flex-1 flex-col ${isEmbedded ? '' : 'rounded-3xl border border-border-base bg-bg-secondary p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)]'}`}>
+                <div className={`relative w-full overflow-hidden bg-bg-secondary ${isEmbedded ? 'h-full flex-1' : 'h-[600px] rounded-2xl border border-border-base'}`}>
                     <MapContainer
                         center={[19.0760, 72.8777]}
                         zoom={13}
@@ -723,10 +725,10 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                         <MapResize />
                         <MapControls />
 
-                        {/* Light Mapbox / Minimal Theme Tiles */}
+                        {/* Light/Dark Mapbox Tiles */}
                         <TileLayer
                             attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-                            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                            url={theme === 'dark' ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"}
                         />
 
                         {/* Heatmap */}
@@ -770,8 +772,8 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                                     <div className="flex gap-2">
                                         <Hospital className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" weight="duotone" aria-hidden />
                                         <div>
-                                            <strong className="text-slate-800">{LOCATIONS.find(l => l.id === startLoc)?.name.replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, '')}</strong>
-                                            <p className="text-xs text-slate-500">Source location</p>
+                                            <strong className="text-text-primary">{LOCATIONS.find(l => l.id === startLoc)?.name.replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, '')}</strong>
+                                            <p className="text-xs text-text-secondary">Source location</p>
                                         </div>
                                     </div>
                                 </Popup>
@@ -784,8 +786,8 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                                     <div className="flex gap-2">
                                         <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" weight="duotone" aria-hidden />
                                         <div>
-                                            <strong className="text-slate-800">{LOCATIONS.find(l => l.id === endLoc)?.name}</strong>
-                                            <p className="text-xs text-slate-500">Destination</p>
+                                            <strong className="text-text-primary">{LOCATIONS.find(l => l.id === endLoc)?.name}</strong>
+                                            <p className="text-xs text-text-secondary">Destination</p>
                                         </div>
                                     </div>
                                 </Popup>
@@ -798,8 +800,8 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                                     <div className="flex gap-2">
                                         <Ambulance className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" weight="duotone" aria-hidden />
                                         <div>
-                                            <strong className="text-slate-800">Emergency vehicle</strong>
-                                            <p className="text-xs text-slate-500">{isSimulating ? 'En route' : 'Standby'}</p>
+                                            <strong className="text-text-primary">Emergency vehicle</strong>
+                                            <p className="text-xs text-text-secondary">{isSimulating ? 'En route' : 'Standby'}</p>
                                         </div>
                                     </div>
                                 </Popup>
@@ -810,7 +812,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                     </MapContainer>
 
                     {/* Live overlay tag */}
-                    <div className="pointer-events-none absolute right-4 top-4 z-[400] flex items-center gap-2 rounded-xl border border-slate-100 bg-white/90 px-3 py-2 text-xs font-bold text-slate-700 shadow-sm backdrop-blur-md motion-reduce:backdrop-blur-none">
+                    <div className="pointer-events-none absolute right-4 top-4 z-[400] flex items-center gap-2 rounded-xl border border-border-base bg-bg-secondary/90 px-3 py-2 text-xs font-bold text-slate-700 shadow-sm backdrop-blur-md motion-reduce:backdrop-blur-none">
                         <Broadcast className="h-4 w-4 text-emerald-600 motion-safe:animate-pulse" weight="duotone" aria-hidden />
                         <span className="relative flex h-2.5 w-2.5">
                             <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />

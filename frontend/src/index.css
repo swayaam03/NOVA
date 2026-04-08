@@ -1,23 +1,75 @@
 @import "tailwindcss";
 
 @theme {
-  --color-dash-bg: #eceef1;
-  --color-card: #ffffff;
-  --color-card-dark: #f8f9fa;
-  --color-btn-flat: #f3f4f6;
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-glass: var(--bg-glass);
+  
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent-red: var(--accent-red);
+  --color-border-base: var(--border-base);
+  
+  --shadow-glow-red: 0 0 20px rgba(255,59,59,0.4);
 
   /* Strict signal colors */
   --color-signal-red: #FF3B30;
   --color-signal-yellow: #FFCC00;
   --color-signal-green: #34C759;
 
-  --shadow-modern: 5px 5px 12px #d9d9d9, -5px -5px 12px #ffffff;
-  --shadow-modern-hover: 8px 8px 16px #d1d1d1, -8px -8px 16px #ffffff;
+  --shadow-modern: 5px 5px 12px var(--shadow-color-1), -5px -5px 12px var(--shadow-color-2);
+  --shadow-modern-hover: 8px 8px 16px var(--shadow-color-1), -8px -8px 16px var(--shadow-color-2);
+}
+
+:root {
+  --bg-body-gradient: none;
+  --bg-primary: #F5F7FA;
+  --bg-secondary: #FFFFFF;
+  --bg-elevated: #F3F4F6;
+  --bg-glass: rgba(255, 255, 255, 0.7);
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --accent-red: #FF3B3B;
+  --border-base: #FFFFFF;
+  
+  --shadow-color-1: #d9d9d9;
+  --shadow-color-2: #ffffff;
+  
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-body-gradient: radial-gradient(circle at top, rgba(255,0,0,0.08), transparent);
+  --bg-primary: #0A0A0A;
+  --bg-secondary: #111111;
+  --bg-elevated: #1A1A1A;
+  --bg-glass: rgba(255, 255, 255, 0.03);
+  --text-primary: #FFFFFF;
+  --text-secondary: #A1A1AA;
+  --text-muted: #52525B;
+  --accent-red: #FF3B3B;
+  --border-base: #000000;
+  
+  --shadow-color-1: #050505;
+  --shadow-color-2: #151515;
+
+  color-scheme: dark;
 }
 
 body {
-  background-color: var(--color-dash-bg);
-  color: #333333;
+  background: var(--bg-body-gradient), var(--bg-primary);
+  background-attachment: fixed;
+  color: var(--text-primary);
   margin: 0;
   min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }

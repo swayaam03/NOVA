@@ -42,7 +42,7 @@ const Signup = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 p-6 flex items-center justify-center font-sans">
-            <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm border border-gray-100 mt-6 mb-6">
+            <div className="bg-bg-secondary p-8 rounded-xl shadow-lg w-full max-w-sm border border-border-base mt-6 mb-6">
                 <div className="flex flex-col items-center mb-6">
                     <div className="mb-4">
                         <img
@@ -51,8 +51,8 @@ const Signup = () => {
                             style={{ height: '64px', width: 'auto', objectFit: 'contain' }}
                         />
                     </div>
-                    <h2 className="text-2xl font-bold text-gray-800 tracking-tight">Create Account</h2>
-                    <p className="text-sm text-gray-500 mt-1">Register for the NOVA control panel</p>
+                    <h2 className="text-2xl font-bold text-text-primary tracking-tight">Create Account</h2>
+                    <p className="text-sm text-text-secondary mt-1">Register for the NOVA control panel</p>
                 </div>
 
                 {error && (
@@ -101,7 +101,7 @@ const Signup = () => {
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
                         <select
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none bg-white"
+                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none bg-bg-secondary"
                             value={role}
                             onChange={(e) => setRole(e.target.value)}
                         >
@@ -124,7 +124,7 @@ const Signup = () => {
                 </form>
 
                 <div className="mt-6 text-center">
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-text-secondary">
                         Already have an account?{' '}
                         <Link to="/login" className="text-blue-600 hover:text-blue-800 font-medium transition-colors">
                             Sign in

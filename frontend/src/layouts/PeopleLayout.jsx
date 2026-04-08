@@ -1,18 +1,20 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { peopleNavSpec, peoplePageIcons, peopleLightLogo } from '../config/peoplePortalPage';
+import { useTheme } from '../context/ThemeContext';
+import { peopleNavSpec, peoplePageIcons } from '../config/peoplePortalPage';
 
 const PeopleLayout = () => {
     const { logout } = useAuth();
+    const { theme } = useTheme();
     const location = useLocation();
     const { logout: LogoutIcon } = peoplePageIcons;
 
     const isNavActive = (to) => location.pathname === to;
 
     return (
-        <div className="flex min-h-dvh flex-col bg-[#f4f6f8] font-sans text-slate-900 antialiased">
-            <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/90 pt-[env(safe-area-inset-top)] shadow-[0_1px_0_rgba(15,23,42,0.06)] backdrop-blur-md">
+        <div className="flex min-h-dvh flex-col bg-bg-primary font-sans text-text-primary antialiased transition-colors duration-300">
+            <header className="sticky top-0 z-40 border-b border-border-base bg-bg-glass pt-[env(safe-area-inset-top)] shadow-modern backdrop-blur-md">
                 <div className="mx-auto flex h-[52px] max-w-lg items-center justify-between gap-3 px-4 sm:h-14">
                     <Link
                         to="/people"
@@ -20,7 +22,7 @@ const PeopleLayout = () => {
                         className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
                     >
                         <img
-                            src={peopleLightLogo}
+                            src={theme === 'dark' ? '/assets/nova-logo-dark.png' : '/assets/nova-logo-light.png'}
                             alt=""
                             className="h-8 w-auto max-h-9 shrink-0 object-contain object-left sm:h-9"
                             width={220}
@@ -28,8 +30,8 @@ const PeopleLayout = () => {
                             decoding="async"
                         />
                         <div className="min-w-0 flex-col leading-tight">
-                            <span className="truncate text-sm font-semibold tracking-tight text-slate-900">NOVA</span>
-                            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400"></span>
+                            <span className="truncate text-sm font-semibold tracking-tight text-text-primary">NOVA</span>
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-text-muted"></span>
                         </div>
                     </Link>
 
@@ -37,7 +39,7 @@ const PeopleLayout = () => {
                         type="button"
                         onClick={logout}
                         aria-label="Log out"
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 md:hidden"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-text-secondary transition hover:bg-bg-elevated hover:text-accent-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-red focus-visible:ring-offset-2 md:hidden"
                     >
                         <LogoutIcon className="h-5 w-5" weight="bold" aria-hidden />
                     </button>
@@ -52,10 +54,10 @@ const PeopleLayout = () => {
                                 <Link
                                     key={to}
                                     to={to}
-                                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 ${
+                                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-red focus-visible:ring-offset-2 ${
                                         active
-                                            ? 'bg-rose-600 text-white shadow-sm shadow-rose-600/20'
-                                            : 'text-slate-600 hover:bg-slate-100'
+                                            ? 'bg-accent-red text-white shadow-sm shadow-[var(--shadow-glow-red)]'
+                                            : 'text-text-secondary hover:bg-bg-elevated'
                                     }`}
                                 >
                                     <Icon className="h-4 w-4 shrink-0" weight={active ? 'fill' : 'duotone'} aria-hidden />
@@ -66,7 +68,7 @@ const PeopleLayout = () => {
                         <button
                             type="button"
                             onClick={logout}
-                            className="ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
+                            className="ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-text-secondary transition hover:bg-bg-elevated hover:text-accent-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-red focus-visible:ring-offset-2"
                         >
                             <LogoutIcon className="h-4 w-4" aria-hidden />
                             Logout
@@ -80,7 +82,7 @@ const PeopleLayout = () => {
             </main>
 
             <nav
-                className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200/90 bg-white/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 shadow-[0_-4px_24px_rgba(15,23,42,0.06)] backdrop-blur-md md:hidden"
+                className="fixed bottom-0 left-0 right-0 z-50 border-t border-border-base bg-bg-glass pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 shadow-[0_-4px_24px_rgba(0,0,0,0.1)] backdrop-blur-md md:hidden transition-colors"
                 aria-label="Primary navigation"
             >
                 <div className="mx-auto flex max-w-lg items-stretch justify-around px-1">
@@ -90,13 +92,13 @@ const PeopleLayout = () => {
                             <Link
                                 key={to}
                                 to={to}
-                                className={`flex min-h-[52px] min-w-0 flex-1 max-w-[7.5rem] flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:scale-[0.98] motion-safe:active:scale-[0.98] ${
-                                    active ? 'text-rose-600' : 'text-slate-500'
+                                className={`flex min-h-[52px] min-w-0 flex-1 max-w-[7.5rem] flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-red focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary active:scale-[0.98] motion-safe:active:scale-[0.98] ${
+                                    active ? 'text-accent-red' : 'text-text-secondary hover:text-text-primary'
                                 }`}
                             >
                                 <span
-                                    className={`flex h-10 w-14 items-center justify-center rounded-2xl transition-colors ${
-                                        active ? 'bg-rose-50 ring-1 ring-rose-100' : 'bg-transparent'
+                                    className={`flex h-10 w-14 items-center justify-center rounded-2xl transition-all ${
+                                        active ? 'bg-accent-red/10 ring-1 ring-accent-red' : 'bg-transparent'
                                     }`}
                                 >
                                     <Icon className="h-6 w-6 shrink-0" weight={active ? 'fill' : 'duotone'} aria-hidden />

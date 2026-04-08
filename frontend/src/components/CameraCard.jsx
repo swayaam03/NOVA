@@ -25,18 +25,18 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
                 ? 'border-red-400 shadow-[0_0_20px_rgba(255,59,48,0.3)] ring-2 ring-red-400/50' 
                 : simulationStarted && signalState === 'green' 
                     ? 'border-[#34C759]/40 shadow-[0_0_15px_rgba(52,199,89,0.2)]' 
-                    : 'border-white'
+                    : 'border-border-base'
         }`}>
             <div className="flex justify-between items-center mb-6">
                 <div className="flex items-center gap-3">
-                    <span className="font-black text-gray-800 tracking-tight text-xl">Lane {lane}</span>
+                    <span className="font-black text-text-primary tracking-tight text-xl">Lane {lane}</span>
 
                     {/* Authorized Manual Override Button */}
                     {(userRole === 'admin' || userRole === 'police') && (
                         <button
                             onClick={onOverride}
                             disabled={!simulationStarted}
-                            className={`ml-2 px-3 py-1 bg-white border border-gray-200 text-[#34C759] text-[10px] font-black uppercase tracking-widest rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-1.5 focus:outline-none ${simulationStarted ? 'hover:bg-[#34C759] hover:text-white hover:border-[#34C759]' : 'opacity-50 cursor-not-allowed'}`}
+                            className={`ml-2 px-3 py-1 bg-bg-secondary border border-border-base text-[#34C759] text-[10px] font-black uppercase tracking-widest rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-1.5 focus:outline-none ${simulationStarted ? 'hover:bg-[#34C759] hover:text-white hover:border-[#34C759]' : 'opacity-50 cursor-not-allowed'}`}
                             title="Force Green Signal (10s Override)"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
@@ -53,7 +53,7 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
                             className={`ml-1 px-3 py-1 border text-[10px] font-black uppercase tracking-widest rounded-lg shadow-sm transition-all duration-200 flex items-center gap-1.5 focus:outline-none ${
                                 isManualEmergency
                                     ? 'bg-red-500 border-red-500 text-white shadow-red-500/30'
-                                    : 'bg-white border-gray-200 text-red-500 hover:bg-red-500 hover:text-white hover:border-red-500'
+                                    : 'bg-bg-secondary border-border-base text-red-500 hover:bg-red-500 hover:text-white hover:border-red-500'
                             }`}
                             title="Toggle Emergency Mode for this lane"
                         >
@@ -72,7 +72,7 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
                             🚑 Emergency Detected
                         </span>
                     )}
-                    <span className={`px-3.5 py-1.5 text-xs font-black rounded-xl tracking-wider uppercase transition-colors duration-500 ${simulationStarted ? densColor : 'bg-gray-100 text-gray-400'}`}>
+                    <span className={`px-3.5 py-1.5 text-xs font-black rounded-xl tracking-wider uppercase transition-colors duration-500 ${simulationStarted ? densColor : 'bg-bg-elevated/50 text-text-muted'}`}>
                         {simulationStarted ? density : 'IDLE'}
                     </span>
                 </div>
@@ -83,16 +83,16 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
 
                 {/* Traffic Signal Vertical Component */}
                 <div className={`w-16 shrink-0 rounded-full py-4 px-2 flex flex-col justify-between items-center shadow-inner border transition-all duration-500 ${
-                    !simulationStarted ? 'bg-[#E2E2E2] border-gray-100/50 grayscale opacity-50' : 
-                    isEmergencyActive ? 'bg-red-100 border-red-200' : 'bg-[#E2E2E2] border-gray-100/50'
+                    !simulationStarted ? 'bg-bg-elevated border-border-base grayscale opacity-50' : 
+                    isEmergencyActive ? 'bg-red-500/10 border-red-500/30' : 'bg-bg-elevated border-border-base'
                 }`}>
-                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${simulationStarted && signalState === 'red' ? 'bg-[#FF3B30] shadow-[0_0_12px_rgba(255,59,48,0.6)]' : 'bg-gray-400 opacity-20 mix-blend-multiply'}`}></div>
-                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${simulationStarted && signalState === 'yellow' ? 'bg-[#FFCC00] shadow-[0_0_12px_rgba(255,204,0,0.6)]' : 'bg-gray-400 opacity-20 mix-blend-multiply'}`}></div>
-                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${simulationStarted && signalState === 'green' ? 'bg-[#34C759] shadow-[0_0_16px_rgba(52,199,89,0.7)]' : 'bg-gray-400 opacity-20 mix-blend-multiply'}`}></div>
+                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${simulationStarted && signalState === 'red' ? 'bg-[#FF3B30] shadow-[0_0_12px_rgba(255,59,48,0.6)]' : 'bg-slate-700/50'}`}></div>
+                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${simulationStarted && signalState === 'yellow' ? 'bg-[#FFCC00] shadow-[0_0_12px_rgba(255,204,0,0.6)]' : 'bg-slate-700/50'}`}></div>
+                    <div className={`w-10 h-10 rounded-full transition-all duration-500 ${simulationStarted && signalState === 'green' ? 'bg-[#34C759] shadow-[0_0_16px_rgba(52,199,89,0.7)]' : 'bg-slate-700/50'}`}></div>
                 </div>
 
                 {/* Video Placeholder or Active Feed */}
-                <div className="flex-1 rounded-2xl bg-[#F8F9FA] shadow-[inset_0_2px_6px_rgba(0,0,0,0.05)] border border-gray-200/60 flex flex-col items-center justify-center relative overflow-hidden min-h-[160px]">
+                <div className="flex-1 rounded-2xl bg-bg-elevated/50 shadow-[inset_0_2px_6px_rgba(0,0,0,0.05)] border border-border-base flex flex-col items-center justify-center relative overflow-hidden min-h-[160px]">
                     {videoSrc ? (
                         <>
                             <video src={videoSrc} autoPlay loop muted className="w-full h-full object-cover absolute inset-0 z-0 opacity-90" />
@@ -111,17 +111,17 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
                                         ? 'bg-red-500 border-red-500/50'
                                         : 'bg-[#34C759] border-[#34C759]/50'
                                 }`}>
-                                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                                    <span className="w-1.5 h-1.5 rounded-full bg-bg-secondary animate-pulse"></span>
                                     {isEmergencyActive ? '🚑 EMERGENCY' : 'LIVE'}
                                 </div>
                             )}
                         </>
                     ) : (
                         <>
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-gray-400 mb-2 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-text-muted mb-2 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                             </svg>
-                            <span className="text-sm font-bold text-gray-400 mb-4">Feed Offline</span>
+                            <span className="text-sm font-bold text-text-muted mb-4">Feed Offline</span>
                             <button onClick={triggerUpload} className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black uppercase tracking-widest rounded-xl shadow-md shadow-blue-500/30 transition-all flex items-center gap-2">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                                 Upload Video
@@ -132,8 +132,8 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
 
                     {/* Overlay Stats */}
                     {simulationStarted && (
-                        <div className="absolute bottom-3 right-3 px-3 py-1.5 bg-white/90 backdrop-blur-md rounded-xl text-gray-900 text-sm font-black shadow-sm flex items-center gap-1.5 border border-white/50 z-20 transition-all duration-500">
-                            {vehicles} <span className="text-gray-500 font-bold text-xs uppercase tracking-wider">Veh</span>
+                        <div className="absolute bottom-3 right-3 px-3 py-1.5 bg-bg-secondary/90 backdrop-blur-md rounded-xl text-text-primary text-sm font-black shadow-sm flex items-center gap-1.5 border border-border-base z-20 transition-all duration-500">
+                            {vehicles} <span className="text-text-secondary font-bold text-xs uppercase tracking-wider">Veh</span>
                         </div>
                     )}
                 </div>

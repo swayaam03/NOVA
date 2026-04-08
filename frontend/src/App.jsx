@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import DashboardLayout from './layouts/DashboardLayout';
 import PeopleLayout from './layouts/PeopleLayout';
@@ -30,7 +31,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
 
   return (
-    <>
+    <ThemeProvider>
       {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
       <AuthProvider>
         <Router>
@@ -78,7 +79,7 @@ function App() {
           </Routes>
         </Router>
       </AuthProvider>
-    </>
+    </ThemeProvider>
   );
 }
 

@@ -50,7 +50,7 @@ const Login = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 p-6 flex items-center justify-center font-sans">
-            <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm border border-gray-100">
+            <div className="bg-bg-secondary p-8 rounded-xl shadow-lg w-full max-w-sm border border-border-base">
                 <div className="flex flex-col items-center mb-8">
                     <div className="mb-4">
                         <img
@@ -59,8 +59,8 @@ const Login = () => {
                             style={{ height: '64px', width: 'auto', objectFit: 'contain' }}
                         />
                     </div>
-                    <h2 className="text-2xl font-bold text-gray-800 tracking-tight">NOVA System Login</h2>
-                    <p className="text-sm text-gray-500 mt-1">Authenticate to access control panel</p>
+                    <h2 className="text-2xl font-bold text-text-primary tracking-tight">NOVA System Login</h2>
+                    <p className="text-sm text-text-secondary mt-1">Authenticate to access control panel</p>
                 </div>
 
                 {error && (
@@ -105,7 +105,7 @@ const Login = () => {
                 </form>
 
                 <div className="mt-6 text-center">
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-text-secondary">
                         Don't have an account?{' '}
                         <Link to="/signup" className="text-blue-600 hover:text-blue-800 font-medium transition-colors">
                             Sign up

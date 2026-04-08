@@ -11,15 +11,15 @@ const FieldLabel = ({ spec, htmlFor }) => {
         <div className="mb-2">
             <label
                 htmlFor={htmlFor}
-                className="flex cursor-pointer items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 sm:text-xs sm:tracking-wider"
+                className="flex cursor-pointer items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary sm:text-xs sm:tracking-wider"
             >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 ring-1 ring-slate-200/80">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-bg-elevated text-text-secondary ring-1 ring-slate-200/80">
                     <Icon className="h-4 w-4" weight="duotone" aria-hidden />
                 </span>
                 <span className="leading-tight">{spec.title}</span>
             </label>
             {spec.hint ? (
-                <p className="mt-1.5 pl-[2.75rem] text-xs font-medium leading-snug text-slate-400">{spec.hint}</p>
+                <p className="mt-1.5 pl-[2.75rem] text-xs font-medium leading-snug text-text-muted">{spec.hint}</p>
             ) : null}
         </div>
     );
@@ -140,43 +140,43 @@ const PeopleDashboard = () => {
         return (
             <div className="flex flex-col gap-6 motion-safe:animate-[peopleFade_0.3s_ease-out]">
                 <header className="text-center">
-                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Emergency status</h1>
-                    <p className="mt-1 text-sm font-medium text-slate-500">Live updates for your ambulance request</p>
+                    <h1 className="text-2xl font-semibold tracking-tight text-text-primary">Emergency status</h1>
+                    <p className="mt-1 text-sm font-medium text-text-secondary">Live updates for your ambulance request</p>
                 </header>
 
-                <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/4">
+                <div className="overflow-hidden rounded-3xl border border-border-base bg-bg-secondary shadow-sm ring-1 ring-slate-900/4">
                     <div className="bg-gradient-to-r from-rose-600 to-orange-500 px-6 py-5 text-white">
                         <div className="flex items-start justify-between gap-3">
                             <div>
                                 <p className="text-[10px] font-semibold uppercase tracking-widest text-white/80">Request ID</p>
                                 <p className="mt-0.5 text-lg font-semibold tabular-nums">{activeRequest.requestId}</p>
                             </div>
-                            <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+                            <span className="shrink-0 rounded-full bg-bg-secondary/20 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
                                 {activeRequest.status}
                             </span>
                         </div>
                     </div>
 
-                    <div className="border-b border-slate-100 px-6 py-4">
+                    <div className="border-b border-border-base px-6 py-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Patient</p>
-                                <p className="mt-0.5 text-sm font-semibold text-slate-900">{activeRequest.patientName}</p>
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Patient</p>
+                                <p className="mt-0.5 text-sm font-semibold text-text-primary">{activeRequest.patientName}</p>
                             </div>
                             <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Emergency</p>
-                                <p className="mt-0.5 text-sm font-semibold text-rose-600">{activeRequest.illness}</p>
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Emergency</p>
+                                <p className="mt-0.5 text-sm font-semibold text-accent-red">{activeRequest.illness}</p>
                             </div>
                             <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup</p>
-                                <p className="mt-0.5 flex items-start gap-1.5 text-sm font-semibold text-slate-900">
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Pickup</p>
+                                <p className="mt-0.5 flex items-start gap-1.5 text-sm font-semibold text-text-primary">
                                     <PickupIcon className="mt-0.5 h-4 w-4 shrink-0 text-sky-500" weight="duotone" aria-hidden />
                                     <span>{activeRequest.pickupLocation.replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, '')}</span>
                                 </p>
                             </div>
                             <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Hospital</p>
-                                <p className="mt-0.5 flex items-start gap-1.5 text-sm font-semibold text-slate-900">
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Hospital</p>
+                                <p className="mt-0.5 flex items-start gap-1.5 text-sm font-semibold text-text-primary">
                                     <HospitalIcon className="mt-0.5 h-4 w-4 shrink-0 text-sky-500" weight="duotone" aria-hidden />
                                     <span>{activeRequest.hospital}</span>
                                 </p>
@@ -212,7 +212,7 @@ const PeopleDashboard = () => {
                                                         ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200/80'
                                                         : isActive
                                                           ? `${step.activeClass} ring-2 ring-white/40`
-                                                          : 'bg-slate-100 text-slate-400'
+                                                          : 'bg-bg-elevated text-text-muted'
                                                 }`}
                                             >
                                                 {isCompleted ? (
@@ -231,13 +231,13 @@ const PeopleDashboard = () => {
                                         <div className="pt-1.5">
                                             <p
                                                 className={`text-sm font-semibold ${
-                                                    isActive ? 'text-slate-900' : isCompleted ? 'text-emerald-700' : 'text-slate-400'
+                                                    isActive ? 'text-text-primary' : isCompleted ? 'text-emerald-700' : 'text-text-muted'
                                                 }`}
                                             >
                                                 {step.label}
                                             </p>
                                             {isActive ? (
-                                                <p className="mt-0.5 text-xs font-medium text-slate-500">{step.hint}</p>
+                                                <p className="mt-0.5 text-xs font-medium text-text-secondary">{step.hint}</p>
                                             ) : null}
                                         </div>
                                     </div>
@@ -274,35 +274,35 @@ const PeopleDashboard = () => {
     return (
         <div className="flex flex-col gap-5 sm:gap-6 motion-safe:animate-[peopleFade_0.3s_ease-out]">
             <header className="text-center px-1">
-                <h1 className="text-[1.375rem] font-semibold leading-tight tracking-tight text-slate-900 sm:text-2xl">
+                <h1 className="text-[1.375rem] font-semibold leading-tight tracking-tight text-text-primary sm:text-2xl">
                     Request ambulance
                 </h1>
-                <p className="mx-auto mt-2 max-w-[20rem] text-sm font-medium leading-relaxed text-slate-500">
+                <p className="mx-auto mt-2 max-w-[20rem] text-sm font-medium leading-relaxed text-text-secondary">
                     Emergency help routed to available units
                 </p>
             </header>
 
             <div className="flex justify-center">
-                <div className="flex h-[5.5rem] w-[5.5rem] items-center justify-center rounded-[1.25rem] border border-rose-100/90 bg-gradient-to-b from-rose-50 to-rose-100/80 shadow-[0_8px_24px_rgba(225,29,72,0.12)] ring-1 ring-rose-100/60 sm:h-24 sm:w-24 sm:rounded-3xl">
-                    <HeroAmbulanceIcon className="h-11 w-11 text-rose-600 sm:h-12 sm:w-12" weight="duotone" aria-hidden />
+                <div className="flex h-[5.5rem] w-[5.5rem] items-center justify-center rounded-[1.25rem] border border-accent-red/20 bg-gradient-to-b from-accent-red/10 to-accent-red/5 shadow-[0_8px_24px_rgba(225,29,72,0.12)] ring-1 ring-accent-red/20 sm:h-24 sm:w-24 sm:rounded-3xl">
+                    <HeroAmbulanceIcon className="h-11 w-11 text-accent-red sm:h-12 sm:w-12" weight="duotone" aria-hidden />
                 </div>
             </div>
 
             {activeRequest?.status === 'REJECTED' ? (
-                <div className="rounded-2xl border border-rose-200/90 bg-rose-50 p-4 text-center ring-1 ring-rose-100/60" role="alert">
-                    <p className="text-sm font-semibold text-rose-800">Your previous request was declined.</p>
-                    <p className="mt-1 text-xs font-medium text-rose-600">Submit a new request below.</p>
+                <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-center ring-1 ring-rose-500/20" role="alert">
+                    <p className="text-sm font-semibold text-rose-500">Your previous request was declined.</p>
+                    <p className="mt-1 text-xs font-medium text-accent-red">Submit a new request below.</p>
                 </div>
             ) : null}
 
             <form
                 onSubmit={handleSubmit}
-                className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_8px_32px_rgba(15,23,42,0.06)] ring-1 ring-slate-900/[0.03] sm:gap-5 sm:rounded-3xl sm:p-6"
+                className="flex flex-col gap-4 rounded-2xl border border-border-base bg-bg-secondary p-4 shadow-[0_8px_32px_rgba(15,23,42,0.06)] ring-1 ring-slate-900/[0.03] sm:gap-5 sm:rounded-3xl sm:p-6"
                 noValidate
             >
                 {error ? (
                     <div
-                        className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-medium text-rose-800 ring-1 ring-rose-100/80"
+                        className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm font-medium text-rose-500 ring-1 ring-rose-500/20"
                         role="alert"
                     >
                         {error}
@@ -317,7 +317,7 @@ const PeopleDashboard = () => {
                         onChange={(e) => setPickupLocation(e.target.value)}
                         required
                         aria-required="true"
-                        className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base font-medium text-slate-800 outline-none transition [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 sm:min-h-[48px] sm:text-sm"
+                        className="min-h-[52px] w-full rounded-xl border border-border-base bg-bg-elevated p-3.5 text-base font-medium text-text-primary outline-none transition [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-accent-red/20 sm:min-h-[48px] sm:text-sm"
                     >
                         <option value="">Select patient location…</option>
                         {LOCATIONS.map((loc) => {
@@ -339,7 +339,7 @@ const PeopleDashboard = () => {
                         onChange={(e) => setHospital(e.target.value)}
                         required
                         aria-required="true"
-                        className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base font-medium text-slate-800 outline-none transition [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 sm:min-h-[48px] sm:text-sm"
+                        className="min-h-[52px] w-full rounded-xl border border-border-base bg-bg-elevated p-3.5 text-base font-medium text-text-primary outline-none transition [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-accent-red/20 sm:min-h-[48px] sm:text-sm"
                     >
                         <option value="">Select hospital…</option>
                         {LOCATIONS.filter((loc) => loc.name !== pickupLocation).map((loc) => (
@@ -361,7 +361,7 @@ const PeopleDashboard = () => {
                         aria-required="true"
                         placeholder="Enter patient's full name"
                         autoComplete="name"
-                        className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base font-medium text-slate-800 outline-none transition placeholder:text-slate-400 [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 sm:min-h-[48px] sm:text-sm"
+                        className="min-h-[52px] w-full rounded-xl border border-border-base bg-bg-elevated p-3.5 text-base font-medium text-text-primary outline-none transition placeholder:text-text-muted [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-accent-red/20 sm:min-h-[48px] sm:text-sm"
                     />
                 </div>
 
@@ -373,7 +373,7 @@ const PeopleDashboard = () => {
                         onChange={(e) => setIllness(e.target.value)}
                         required
                         aria-required="true"
-                        className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base font-medium text-slate-800 outline-none transition [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 sm:min-h-[48px] sm:text-sm"
+                        className="min-h-[52px] w-full rounded-xl border border-border-base bg-bg-elevated p-3.5 text-base font-medium text-text-primary outline-none transition [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-accent-red/20 sm:min-h-[48px] sm:text-sm"
                     >
                         <option value="">Select emergency type…</option>
                         {peopleIllnessOptions.map((i) => (
@@ -387,7 +387,7 @@ const PeopleDashboard = () => {
                 <button
                     type="submit"
                     disabled={loading || !hospital || !pickupLocation || !patientName || !illness}
-                    className="flex min-h-[54px] w-full touch-manipulation items-center justify-center gap-2 rounded-2xl bg-rose-600 py-4 text-base font-semibold text-white shadow-md shadow-rose-600/25 transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none motion-safe:active:scale-[0.98] sm:text-sm"
+                    className="flex min-h-[54px] w-full touch-manipulation items-center justify-center gap-2 rounded-2xl bg-accent-red py-4 text-base font-semibold text-white shadow-md shadow-rose-600/25 transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-red focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-bg-elevated disabled:text-text-muted disabled:shadow-none motion-safe:active:scale-[0.98] sm:text-sm"
                 >
                     {loading ? (
                         <>
@@ -403,7 +403,7 @@ const PeopleDashboard = () => {
                 </button>
             </form>
 
-            <p className="px-2 pb-1 text-center text-xs font-medium leading-relaxed text-slate-400">
+            <p className="px-2 pb-1 text-center text-xs font-medium leading-relaxed text-text-muted">
                 Your request goes to available ambulance crews. You will see live status updates on this screen.
             </p>
 

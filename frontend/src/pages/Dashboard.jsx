@@ -354,23 +354,23 @@ const Dashboard = () => {
                     {incomingRequests.slice(0, 3).map((req) => (
                         <div
                             key={req._id}
-                            className="rounded-2xl border border-rose-200/90 bg-white p-4 shadow-xl motion-safe:animate-[slideInRight_0.3s_ease-out]"
+                            className="rounded-2xl border border-rose-200/90 bg-bg-secondary p-4 shadow-xl motion-safe:animate-[slideInRight_0.3s_ease-out]"
                         >
                             <div className="flex items-start gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 ring-1 ring-rose-200/60">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-accent-red ring-1 ring-rose-200/60">
                                     <EmergencyIcon className="h-5 w-5" weight="fill" aria-hidden />
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center justify-between gap-2">
-                                        <p className="text-xs font-semibold uppercase tracking-wider text-rose-600">Request</p>
-                                        <span className="shrink-0 text-[10px] font-medium text-slate-400">{req.requestId}</span>
+                                        <p className="text-xs font-semibold uppercase tracking-wider text-accent-red">Request</p>
+                                        <span className="shrink-0 text-[10px] font-medium text-text-muted">{req.requestId}</span>
                                     </div>
-                                    <p className="mt-1 flex items-center gap-1.5 truncate text-sm font-semibold text-slate-900">
-                                        <PatientIcon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+                                    <p className="mt-1 flex items-center gap-1.5 truncate text-sm font-semibold text-text-primary">
+                                        <PatientIcon className="h-4 w-4 shrink-0 text-text-muted" aria-hidden />
                                         {req.patientName}
                                     </p>
-                                    <p className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                                        <IllnessIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
+                                    <p className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-text-secondary">
+                                        <IllnessIcon className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden />
                                         {req.illness}
                                     </p>
                                     <p className="mt-1 flex flex-wrap items-center gap-1 text-xs font-medium text-sky-700">
@@ -401,7 +401,7 @@ const Dashboard = () => {
                                 <button
                                     type="button"
                                     onClick={() => handleRejectRequest(req._id)}
-                                    className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-100 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+                                    className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-bg-elevated py-2.5 text-xs font-semibold text-text-secondary transition hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
                                 >
                                     <DeclineIcon className="h-4 w-4" weight="bold" aria-hidden />
                                     Decline
@@ -436,7 +436,7 @@ const Dashboard = () => {
                     className="mx-2 mb-4 flex items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 px-5 py-3.5 text-white shadow-lg shadow-rose-600/25 motion-safe:animate-pulse"
                 >
                     <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-bg-secondary/15 ring-1 ring-white/25">
                             <EmergencyIcon className="h-6 w-6" weight="fill" aria-hidden />
                         </span>
                         <div className="min-w-0">
@@ -446,7 +446,7 @@ const Dashboard = () => {
                             </p>
                         </div>
                     </div>
-                    <span className="hidden shrink-0 sm:flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
+                    <span className="hidden shrink-0 sm:flex h-11 w-11 items-center justify-center rounded-xl bg-bg-secondary/15 ring-1 ring-white/25">
                         <AmbulanceIcon className="h-6 w-6" weight="fill" aria-hidden />
                     </span>
                 </div>
@@ -454,7 +454,7 @@ const Dashboard = () => {
 
             {/* View changes based on Role */}
             {role === 'ambulance' ? (
-                <div className="flex-1 w-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden relative min-h-[500px]">
+                <div className="flex-1 w-full bg-bg-secondary rounded-2xl shadow-sm border border-border-base overflow-hidden relative min-h-[500px]">
                     <AmbulanceMap isEmbedded={true} onTelemetryUpdate={setAmbulanceTelemetry} dispatchRequest={dispatchRequest} />
                 </div>
             ) : (
@@ -462,8 +462,8 @@ const Dashboard = () => {
                     {/* Action Bar */}
                     <div className="mb-5 mt-2 flex flex-col gap-4 px-2 sm:flex-row sm:items-center sm:justify-between lg:mt-0">
                         <div>
-                            <h2 className="text-xl font-semibold tracking-tight text-slate-900 lg:text-2xl">Traffic control center</h2>
-                            <p className="mt-0.5 text-sm text-slate-500">Lanes, uploads, and simulation for live signal logic.</p>
+                            <h2 className="text-xl font-semibold tracking-tight text-text-primary lg:text-2xl">Traffic control center</h2>
+                            <p className="mt-0.5 text-sm text-text-secondary">Lanes, uploads, and simulation for live signal logic.</p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3">
@@ -471,7 +471,7 @@ const Dashboard = () => {
                                 <button
                                     type="button"
                                     onClick={handleResetSimulation}
-                                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-700 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 lg:text-sm"
+                                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-bg-elevated px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-700 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 lg:text-sm"
                                 >
                                     <ResetIcon className="h-4 w-4" aria-hidden />
                                     Reset

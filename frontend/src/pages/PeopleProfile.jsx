@@ -9,8 +9,8 @@ const PeopleProfile = () => {
     return (
         <div className="flex flex-col gap-6 motion-safe:animate-[peopleProfileFade_0.3s_ease-out]">
             <header className="text-center">
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Your profile</h1>
-                <p className="mt-1 text-sm font-medium text-slate-500">Account details for the People portal</p>
+                <h1 className="text-2xl font-semibold tracking-tight text-text-primary">Your profile</h1>
+                <p className="mt-1 text-sm font-medium text-text-secondary">Account details for the People portal</p>
             </header>
 
             <div className="flex justify-center">
@@ -19,28 +19,28 @@ const PeopleProfile = () => {
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/4">
+            <div className="overflow-hidden rounded-3xl border border-border-base bg-bg-secondary shadow-sm ring-1 ring-slate-900/4">
                 <div className="divide-y divide-slate-100">
                     <div className="flex items-center justify-between gap-4 px-6 py-4">
-                        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                            <EmailIcon className="h-4 w-4 text-slate-400" aria-hidden />
+                        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
+                            <EmailIcon className="h-4 w-4 text-text-muted" aria-hidden />
                             Email
                         </span>
-                        <span className="text-right text-sm font-semibold text-slate-900">{user?.email || '—'}</span>
+                        <span className="text-right text-sm font-semibold text-text-primary">{user?.email || '—'}</span>
                     </div>
                     <div className="flex items-center justify-between gap-4 px-6 py-4">
-                        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                            <RoleIcon className="h-4 w-4 text-slate-400" aria-hidden />
+                        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
+                            <RoleIcon className="h-4 w-4 text-text-muted" aria-hidden />
                             Role
                         </span>
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-800">
-                            <RoleIcon className="h-3.5 w-3.5 text-rose-600" weight="fill" aria-hidden />
+                            <RoleIcon className="h-3.5 w-3.5 text-accent-red" weight="fill" aria-hidden />
                             {role}
                         </span>
                     </div>
                     <div className="flex items-center justify-between gap-4 px-6 py-4">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">User ID</span>
-                        <span className="font-mono text-xs text-slate-500">{user?.id || '—'}</span>
+                        <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">User ID</span>
+                        <span className="font-mono text-xs text-text-secondary">{user?.id || '—'}</span>
                     </div>
                 </div>
             </div>

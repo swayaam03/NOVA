@@ -65,11 +65,11 @@ export const statCardsSpec = [
 ];
 
 export const statusBadgeSpec = {
-    PENDING: { bg: 'bg-amber-100', text: 'text-amber-800', dot: 'bg-amber-500', label: 'Pending' },
-    ACCEPTED: { bg: 'bg-sky-100', text: 'text-sky-800', dot: 'bg-sky-500', label: 'Assigned' },
-    EN_ROUTE: { bg: 'bg-sky-100', text: 'text-sky-800', dot: 'bg-sky-500', label: 'En route' },
-    COMPLETED: { bg: 'bg-emerald-100', text: 'text-emerald-800', dot: 'bg-emerald-500', label: 'Completed' },
-    REJECTED: { bg: 'bg-red-100', text: 'text-red-800', dot: 'bg-red-500', label: 'Rejected' },
+    PENDING: { bg: 'bg-amber-500/10 border border-amber-500/20', text: 'text-amber-500', dot: 'bg-amber-500', label: 'Pending' },
+    ACCEPTED: { bg: 'bg-sky-500/10 border border-sky-500/20', text: 'text-sky-500', dot: 'bg-sky-500', label: 'Assigned' },
+    EN_ROUTE: { bg: 'bg-sky-500/10 border border-sky-500/20', text: 'text-sky-500', dot: 'bg-sky-500', label: 'En route' },
+    COMPLETED: { bg: 'bg-emerald-500/10 border border-emerald-500/20', text: 'text-emerald-500', dot: 'bg-emerald-500', label: 'Completed' },
+    REJECTED: { bg: 'bg-red-500/10 border border-red-500/20', text: 'text-red-500', dot: 'bg-red-500', label: 'Rejected' },
 };
 
 export const trafficTone = {

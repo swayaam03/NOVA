@@ -47,15 +47,15 @@ const MissionToast = () => {
                     key={toast.id} 
                     className={`w-80 sm:w-96 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-4 flex gap-4 pointer-events-auto transition-all animate-toast-slide-in border ${
                         toast.isCompletion 
-                        ? 'bg-white border-emerald-100 ring-1 ring-emerald-500/5' 
-                        : 'bg-white border-rose-100 ring-1 ring-rose-500/5'
+                        ? 'bg-bg-secondary border-border-base ring-1 ring-emerald-500/10' 
+                        : 'bg-bg-secondary border-border-base ring-1 ring-accent-red/10'
                     }`}
                 >
                     <div className="flex-shrink-0 pt-0.5">
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                             toast.isCompletion 
-                            ? 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-500/20' 
-                            : 'bg-rose-50 text-rose-600 ring-1 ring-rose-500/20 motion-safe:animate-pulse'
+                            ? 'bg-emerald-500/10 text-emerald-500 ring-1 ring-emerald-500/20' 
+                            : 'bg-accent-red/10 text-accent-red ring-1 ring-accent-red/20 motion-safe:animate-pulse'
                         }`}>
                             {toast.isCompletion ? (
                                 <CheckCircle className="w-5 h-5" weight="fill" />
@@ -68,22 +68,22 @@ const MissionToast = () => {
                     <div className="flex-1 flex flex-col min-w-0">
                         <div className="flex items-start justify-between gap-3">
                             <h4 className={`font-semibold text-[11px] uppercase tracking-wider mt-0.5 ${
-                                toast.isCompletion ? 'text-emerald-600' : 'text-rose-600'
+                                toast.isCompletion ? 'text-emerald-500' : 'text-accent-red'
                             }`}>
                                 {toast.isCompletion ? 'Mission Completed' : 'Mission Started'}
                             </h4>
                             <button 
                                 onClick={() => dismissToast(toast.id)}
-                                className="flex-shrink-0 text-slate-400 hover:text-slate-600 hover:bg-slate-50 h-8 w-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 mt-[-4px] mr-[-8px]"
+                                className="flex-shrink-0 text-text-muted hover:text-text-secondary hover:bg-bg-elevated h-8 w-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 mt-[-4px] mr-[-8px]"
                                 aria-label="Dismiss notification"
                             >
                                 <X className="w-4 h-4" weight="bold" />
                             </button>
                         </div>
-                        <p className="text-slate-900 font-bold text-sm truncate">
+                        <p className="text-text-primary font-bold text-sm truncate">
                             {toast.ambulanceId}
                         </p>
-                        <p className="text-slate-500 font-medium text-xs mt-0.5 leading-relaxed">
+                        <p className="text-text-secondary font-medium text-xs mt-0.5 leading-relaxed">
                             {toast.isCompletion 
                             ? `Arrived safely. Time saved: ${toast.timeSaved} mins.`
                             : `Route: ${toast.source} → ${toast.destination}`
