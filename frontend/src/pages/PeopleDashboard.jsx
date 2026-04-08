@@ -171,7 +171,7 @@ const PeopleDashboard = () => {
                                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup</p>
                                 <p className="mt-0.5 flex items-start gap-1.5 text-sm font-semibold text-slate-900">
                                     <PickupIcon className="mt-0.5 h-4 w-4 shrink-0 text-sky-500" weight="duotone" aria-hidden />
-                                    <span>{activeRequest.pickupLocation}</span>
+                                    <span>{activeRequest.pickupLocation.replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, '')}</span>
                                 </p>
                             </div>
                             <div>
@@ -320,11 +320,14 @@ const PeopleDashboard = () => {
                         className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base font-medium text-slate-800 outline-none transition [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 sm:min-h-[48px] sm:text-sm"
                     >
                         <option value="">Select patient location…</option>
-                        {LOCATIONS.map((loc) => (
-                            <option key={loc.id} value={loc.name}>
-                                {loc.name}
-                            </option>
-                        ))}
+                        {LOCATIONS.map((loc) => {
+                            const cleanName = loc.name.replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, '');
+                            return (
+                                <option key={loc.id} value={loc.name}>
+                                    {cleanName}
+                                </option>
+                            );
+                        })}
                     </select>
                 </div>
 

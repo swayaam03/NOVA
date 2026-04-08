@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import socket from '../services/socket';
+import { Ambulance, CheckCircle, X } from '@phosphor-icons/react';
 
 const MissionToast = () => {
     const [toasts, setToasts] = useState([]);
@@ -40,54 +41,64 @@ const MissionToast = () => {
     if (toasts.length === 0) return null;
 
     return (
-        <div className="fixed top-20 right-6 z-[9999] flex flex-col gap-3 pointer-events-none">
+        <div className="fixed top-20 right-6 z-[99999] flex flex-col gap-3 pointer-events-none">
             {toasts.map(toast => (
                 <div 
                     key={toast.id} 
-                    className={`w-80 sm:w-96 rounded-xl shadow-2xl p-4 flex gap-4 pointer-events-auto transition-all animate-fade-in-up border ${
+                    className={`w-80 sm:w-96 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-4 flex gap-4 pointer-events-auto transition-all animate-toast-slide-in border ${
                         toast.isCompletion 
-                        ? 'bg-white border-green-200' 
-                        : 'bg-white border-red-200'
+                        ? 'bg-white border-emerald-100 ring-1 ring-emerald-500/5' 
+                        : 'bg-white border-rose-100 ring-1 ring-rose-500/5'
                     }`}
                 >
-                    <div className="flex-shrink-0 pt-1">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                            toast.isCompletion ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600 animate-pulse'
+                    <div className="flex-shrink-0 pt-0.5">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                            toast.isCompletion 
+                            ? 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-500/20' 
+                            : 'bg-rose-50 text-rose-600 ring-1 ring-rose-500/20 motion-safe:animate-pulse'
                         }`}>
-                            <span className="text-xl">🚑</span>
+                            {toast.isCompletion ? (
+                                <CheckCircle className="w-5 h-5" weight="fill" />
+                            ) : (
+                                <Ambulance className="w-5 h-5" weight="fill" />
+                            )}
                         </div>
                     </div>
                     
-                    <div className="flex-1 flex flex-col pt-1">
-                        <h4 className={`font-bold text-sm uppercase tracking-wide ${
-                            toast.isCompletion ? 'text-green-700' : 'text-red-600'
-                        }`}>
-                            {toast.isCompletion ? 'Mission Completed' : 'Mission Started'}
-                        </h4>
-                        <p className="text-gray-800 font-bold text-sm mt-1">{toast.ambulanceId}</p>
-                        <p className="text-gray-500 font-medium text-xs mt-0.5 leading-relaxed">
+                    <div className="flex-1 flex flex-col min-w-0">
+                        <div className="flex items-start justify-between gap-3">
+                            <h4 className={`font-semibold text-[11px] uppercase tracking-wider mt-0.5 ${
+                                toast.isCompletion ? 'text-emerald-600' : 'text-rose-600'
+                            }`}>
+                                {toast.isCompletion ? 'Mission Completed' : 'Mission Started'}
+                            </h4>
+                            <button 
+                                onClick={() => dismissToast(toast.id)}
+                                className="flex-shrink-0 text-slate-400 hover:text-slate-600 hover:bg-slate-50 h-8 w-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 mt-[-4px] mr-[-8px]"
+                                aria-label="Dismiss notification"
+                            >
+                                <X className="w-4 h-4" weight="bold" />
+                            </button>
+                        </div>
+                        <p className="text-slate-900 font-bold text-sm truncate">
+                            {toast.ambulanceId}
+                        </p>
+                        <p className="text-slate-500 font-medium text-xs mt-0.5 leading-relaxed">
                             {toast.isCompletion 
                             ? `Arrived safely. Time saved: ${toast.timeSaved} mins.`
                             : `Route: ${toast.source} → ${toast.destination}`
                             }
                         </p>
                     </div>
-
-                    <button 
-                        onClick={() => dismissToast(toast.id)}
-                        className="flex-shrink-0 text-gray-400 hover:text-gray-600 h-6 w-6 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
-                    >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
                 </div>
             ))}
 
             <style dangerouslySetInnerHTML={{__html: `
-                @keyframes fadeInUp {
-                    from { transform: translateY(-20px); opacity: 0; }
-                    to { transform: translateY(0); opacity: 1; }
+                @keyframes toastSlideIn {
+                    from { transform: translateX(20px) scale(0.95); opacity: 0; }
+                    to { transform: translateX(0) scale(1); opacity: 1; }
                 }
-                .animate-fade-in-up { animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+                .animate-toast-slide-in { animation: toastSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
             `}} />
         </div>
     );

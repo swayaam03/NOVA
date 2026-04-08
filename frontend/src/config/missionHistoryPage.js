@@ -69,7 +69,7 @@ export const missionChartSpec = {
     },
     timeSaved: {
         title: 'Time saved per mission',
-        subtitle: 'Latest 10 in list order',
+        subtitle: 'Latest 5 in list order',
         Icon: Timer,
     },
 };

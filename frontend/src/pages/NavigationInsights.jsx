@@ -321,7 +321,7 @@ const NavigationInsights = () => {
                                             width={72}
                                         />
                                         <Tooltip
-                                            cursor={{ fill: '#f1f5f9' }}
+                                            cursor={false}
                                             contentStyle={{
                                                 borderRadius: 12,
                                                 border: 'none',
@@ -377,7 +377,7 @@ const NavigationInsights = () => {
                                         />
                                         <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
                                         <Tooltip
-                                            cursor={{ fill: '#f1f5f9' }}
+                                            cursor={false}
                                             contentStyle={{
                                                 borderRadius: 12,
                                                 border: 'none',

@@ -75,22 +75,18 @@ export const peopleNavSpec = [
 export const peopleFormLabels = {
     pickup: {
         title: 'Patient location',
-        hint: 'Where responders should meet you',
         Icon: MapPin,
     },
     hospital: {
         title: 'Destination hospital',
-        hint: 'Facility receiving the patient',
         Icon: Hospital,
     },
     patientName: {
         title: 'Patient name',
-        hint: 'Full name for responders',
         Icon: User,
     },
     illness: {
         title: 'Emergency type',
-        hint: 'Helps dispatch prioritize',
         Icon: Stethoscope,
     },
 };

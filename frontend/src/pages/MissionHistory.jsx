@@ -201,7 +201,7 @@ const MissionHistory = () => {
             .slice(-7);
 
         const timeSavedData = [...missions]
-            .slice(0, 10)
+            .slice(0, 5)
             .reverse()
             .map((m) => ({
                 name: `#${m.missionId}`,
@@ -283,7 +283,7 @@ const MissionHistory = () => {
                                         <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} />
                                         <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} />
                                         <Tooltip
-                                            cursor={{ fill: '#f1f5f9' }}
+                                            cursor={false}
                                             contentStyle={{
                                                 borderRadius: 12,
                                                 border: 'none',
@@ -313,10 +313,20 @@ const MissionHistory = () => {
                                 <ResponsiveContainer width="100%" height="100%">
                                     <BarChart data={summary.timeSavedData}>
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                                        <XAxis 
+                                            dataKey="name" 
+                                            axisLine={false} 
+                                            tickLine={false} 
+                                            tick={{ fill: '#64748b', fontSize: 11 }} 
+                                            tickFormatter={(val) => val && val.length > 8 ? val.slice(0, 8) + '...' : val}
+                                            interval={0}
+                                            angle={-30}
+                                            textAnchor="end"
+                                            height={60}
+                                        />
                                         <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} />
                                         <Tooltip
-                                            cursor={{ fill: '#f1f5f9' }}
+                                            cursor={false}
                                             contentStyle={{
                                                 borderRadius: 12,
                                                 border: 'none',

@@ -278,7 +278,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                 setRouteGenerated(true);
                 if (simulationRef.current) clearInterval(simulationRef.current);
 
-                const srcName = LOCATIONS.find(l => l.id === srcId)?.name || "Pickup";
+                const srcName = (LOCATIONS.find(l => l.id === srcId)?.name || "Pickup").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, '');
                 const destName = LOCATIONS.find(l => l.id === destId)?.name || "Hospital";
 
                 updateTelemetry(prev => ({
@@ -368,15 +368,15 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                     totalSignals: mockTotalSignals,
                     avgSpeed: avgSpeedStr,
                     status: 'Preparing Route...',
-                    location: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                    location: (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
                     trafficDensity: 'MEDIUM',
                     progress: 0,
-                    startLocName: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                    startLocName: (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
                     endLocName: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination"
                 }));
 
                 setTempMissionData({
-                    source: LOCATIONS.find(l => l.id === startLoc)?.name || 'Hospital',
+                    source: (LOCATIONS.find(l => l.id === startLoc)?.name || 'Hospital').replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
                     destination: LOCATIONS.find(l => l.id === endLoc)?.name || 'Destination',
                     distance: parseFloat(distanceStr),
                     timeTaken: durationMins,
@@ -405,14 +405,14 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                 totalSignals: 8,
                 avgSpeed: "40 km/h",
                 status: 'Preparing Route...',
-                location: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                location: (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
                 progress: 0,
-                startLocName: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                startLocName: (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
                 endLocName: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination"
             }));
 
             setTempMissionData({
-                source: LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital",
+                source: (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
                 destination: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination",
                 distance: 4.5,
                 timeTaken: 10,
@@ -602,9 +602,12 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                                     style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
                                 >
                                     <option value="">Select starting point...</option>
-                                    {LOCATIONS.map(loc => (
-                                        <option key={loc.id} value={loc.id} disabled={loc.id === endLoc}>{loc.name}</option>
-                                    ))}
+                                    {LOCATIONS.map(loc => {
+                                        const cleanName = loc.name.replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, '');
+                                        return (
+                                            <option key={loc.id} value={loc.id} disabled={loc.id === endLoc}>{cleanName}</option>
+                                        );
+                                    })}
                                 </select>
                             </div>
 
@@ -767,7 +770,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                                     <div className="flex gap-2">
                                         <Hospital className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" weight="duotone" aria-hidden />
                                         <div>
-                                            <strong className="text-slate-800">{LOCATIONS.find(l => l.id === startLoc)?.name}</strong>
+                                            <strong className="text-slate-800">{LOCATIONS.find(l => l.id === startLoc)?.name.replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, '')}</strong>
                                             <p className="text-xs text-slate-500">Source location</p>
                                         </div>
                                     </div>

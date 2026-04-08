@@ -105,8 +105,8 @@ const Signup = () => {
                             value={role}
                             onChange={(e) => setRole(e.target.value)}
                         >
-                            <option value="Operator">Operator</option>
-                            <option value="Traffic Police">Traffic Police</option>
+                            {/* <option value="Operator">Operator</option>
+                            <option value="Traffic Police">Traffic Police</option> */}
                             <option value="Admin">Admin</option>
                             <option value="ambulance">Ambulance (Emergency Services)</option>
                             <option value="People">People (Request Ambulance)</option>
