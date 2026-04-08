@@ -7,7 +7,6 @@ const TrafficSignal3D = ({ section }) => {
     const group = useRef();
     const { camera } = useThree();
     
-    // We keep track of previous section to trigger small rotation bounce
     const [prevSection, setPrevSection] = useState(section);
     const rotationOffset = useRef(0);
 
@@ -17,87 +16,71 @@ const TrafficSignal3D = ({ section }) => {
 
     useEffect(() => {
         if (section !== prevSection) {
-            // Give it a little bounce/swing when changing sections (simulate physical object)
-            rotationOffset.current += (section > prevSection ? 0.35 : -0.35);
+            // Apply slight physical swing on state change
+            rotationOffset.current += (section > prevSection ? 0.25 : -0.25);
             setPrevSection(section);
         }
     }, [section, prevSection]);
 
     useFrame((state, delta) => {
         
-        // Define active lights
         let redTarget = 0.0;
         let yellowTarget = 0.0;
         let greenTarget = 0.0;
 
-        if (section === 0) redTarget = 5.0;
-        if (section === 1) yellowTarget = 5.0;
-        if (section === 2) greenTarget = 5.0;
+        if (section === 0) redTarget = 8.0;
+        if (section === 1) yellowTarget = 8.0;
+        if (section === 2) greenTarget = 8.0;
 
-        // Smooth transition for emissive intensity over ~500ms
-        const lerpFactor = delta * 4;
+        const lerpFactor = delta * 5;
 
-        if (redLightMat.current) {
-            redLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(
-                redLightMat.current.emissiveIntensity, redTarget, lerpFactor
-            );
-        }
-        if (yellowLightMat.current) {
-            yellowLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(
-                yellowLightMat.current.emissiveIntensity, yellowTarget, lerpFactor
-            );
-        }
-        if (greenLightMat.current) {
-            greenLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(
-                greenLightMat.current.emissiveIntensity, greenTarget, lerpFactor
-            );
-        }
+        if (redLightMat.current) redLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(redLightMat.current.emissiveIntensity, redTarget, lerpFactor);
+        if (yellowLightMat.current) yellowLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(yellowLightMat.current.emissiveIntensity, yellowTarget, lerpFactor);
+        if (greenLightMat.current) greenLightMat.current.emissiveIntensity = THREE.MathUtils.lerp(greenLightMat.current.emissiveIntensity, greenTarget, lerpFactor);
 
         if (group.current) {
-            // Smoothly lerp off the bounce offset
-            rotationOffset.current = THREE.MathUtils.lerp(rotationOffset.current, 0, delta * 3.5);
+            rotationOffset.current = THREE.MathUtils.lerp(rotationOffset.current, 0, delta * 4.0);
 
-            // Idle animation using time
+            // Subtle parallax and breathing
             const time = state.clock.getElapsedTime();
-            const idleRotY = Math.sin(time * 0.5) * 0.05 + 0.25; // Base rotation + slight idle swing
-            const idleRotX = Math.sin(time * 0.3) * 0.02; // Tiny pitch swing
-            const idleY = Math.sin(time * 1.2) * 0.05; // Tiny vertical float
+            const idleRotY = Math.sin(time * 0.4) * 0.08 + 0.35 + rotationOffset.current;
+            const idleRotX = Math.sin(time * 0.3) * 0.03;
+            const idleY = Math.sin(time * 1.5) * 0.06;
 
-            group.current.rotation.y = idleRotY + rotationOffset.current;
+            group.current.rotation.y = idleRotY;
             group.current.rotation.x = idleRotX;
             group.current.position.y = idleY;
         }
 
-        // Slight camera motion based on section to make it feel alive
-        const targetCamX = (section - 1) * -0.4;
-        camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, delta * 2.5);
+        // Slight camera shift to frame it natively based on section
+        const targetCamX = -0.2 + (section - 1) * 0.15;
+        camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, delta * 2.0);
     });
 
-    const boxMaterial = <meshStandardMaterial color="#1f2937" roughness={0.3} metalness={0.7} />;
+    // Premium dark glossy casing
+    const boxMaterial = <meshStandardMaterial color="#020202" roughness={0.15} metalness={0.8} />;
     
     return (
-        // Properly framed: scaled nicely and shifted left to make space for text
-        <group ref={group} position={[-2.5, 0, 0]} scale={[1.1, 1.1, 1.1]}>
-            {/* Main Body - elegant curved box */}
-            <RoundedBox args={[2.0, 5.0, 1.0]} radius={0.2} smoothness={8} castShadow receiveShadow>
+        <group ref={group} position={[-3.5, 0, 0]} scale={[1.15, 1.15, 1.15]}>
+            {/* Main Body */}
+            <RoundedBox args={[2.0, 5.0, 1.0]} radius={0.25} smoothness={8} castShadow receiveShadow>
                 {boxMaterial}
             </RoundedBox>
 
-            {/* Lights */}
             {/* RED (Top) */}
             <group position={[0, 1.45, 0.5]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
                     <cylinderGeometry args={[0.65, 0.65, 0.1, 64]} />
-                    <meshStandardMaterial color="#000000" roughness={0.8} />
+                    <meshStandardMaterial color="#000000" roughness={0.9} />
                 </mesh>
-                <mesh position={[0, 0, 0.02]} rotation={[Math.PI / 2, 0, 0]}>
+                <mesh position={[0, 0, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
                     <cylinderGeometry args={[0.6, 0.6, 0.1, 64]} />
                     <meshStandardMaterial 
-                        ref={redLightMat} 
-                        color="#000000" 
-                        emissive="#ff3b30" 
-                        emissiveIntensity={0} 
-                        roughness={0.1}
+                        ref={redLightMat}
+                        color="#050505" 
+                        emissive="#ff1e10" 
+                        emissiveIntensity={8.0} 
+                        roughness={0.2}
                         metalness={0.1}
                         toneMapped={false} 
                     />
@@ -108,16 +91,16 @@ const TrafficSignal3D = ({ section }) => {
             <group position={[0, 0, 0.5]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
                     <cylinderGeometry args={[0.65, 0.65, 0.1, 64]} />
-                    <meshStandardMaterial color="#000000" roughness={0.8} />
+                    <meshStandardMaterial color="#000000" roughness={0.9} />
                 </mesh>
-                <mesh position={[0, 0, 0.02]} rotation={[Math.PI / 2, 0, 0]}>
+                <mesh position={[0, 0, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
                     <cylinderGeometry args={[0.6, 0.6, 0.1, 64]} />
                     <meshStandardMaterial 
-                        ref={yellowLightMat} 
-                        color="#000000" 
+                        ref={yellowLightMat}
+                        color="#050505" 
                         emissive="#ffcc00" 
-                        emissiveIntensity={0} 
-                        roughness={0.1}
+                        emissiveIntensity={0.0} 
+                        roughness={0.2}
                         metalness={0.1}
                         toneMapped={false} 
                     />
@@ -128,26 +111,26 @@ const TrafficSignal3D = ({ section }) => {
             <group position={[0, -1.45, 0.5]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
                     <cylinderGeometry args={[0.65, 0.65, 0.1, 64]} />
-                    <meshStandardMaterial color="#000000" roughness={0.8} />
+                    <meshStandardMaterial color="#000000" roughness={0.9} />
                 </mesh>
-                <mesh position={[0, 0, 0.02]} rotation={[Math.PI / 2, 0, 0]}>
+                <mesh position={[0, 0, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
                     <cylinderGeometry args={[0.6, 0.6, 0.1, 64]} />
                     <meshStandardMaterial 
-                        ref={greenLightMat} 
-                        color="#000000" 
+                        ref={greenLightMat}
+                        color="#050505" 
                         emissive="#34c759" 
-                        emissiveIntensity={0} 
-                        roughness={0.1}
+                        emissiveIntensity={0.0} 
+                        roughness={0.2}
                         metalness={0.1}
                         toneMapped={false} 
                     />
                 </mesh>
             </group>
 
-            {/* Minimal support pole at bottom */}
+            {/* Support pole */}
             <mesh position={[0, -4.0, 0]} castShadow receiveShadow>
                 <cylinderGeometry args={[0.15, 0.15, 3, 32]} />
-                <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.5} />
+                <meshStandardMaterial color="#0d0d0d" metalness={0.9} roughness={0.2} />
             </mesh>
         </group>
     );

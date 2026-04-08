@@ -4,45 +4,46 @@ import { Environment, Preload } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import TrafficSignal3D from '../components/TrafficSignal3D';
 import LandingOverlay from '../components/LandingOverlay';
-import Footer from '../components/Footer';
 
 const Landing = () => {
     const [section, setSection] = useState(0);
 
     return (
-        <div style={{ background: 'linear-gradient(180deg, #ffffff 0%, #fafafa 60%, #f2f4f7 100%)' }} className="w-full flex flex-col m-0 p-0 font-sans relative overflow-x-hidden min-h-screen">
+        <div style={{ backgroundColor: '#0A0A0A', fontFamily: "'Inter', sans-serif" }} className="w-full flex flex-col m-0 p-0 relative overflow-x-hidden min-h-screen text-white">
 
             {/* Hero Section */}
             <div className="w-full h-screen relative">
+                {/* Subtle grid background texture */}
+                <div className="absolute inset-0 z-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'linear-gradient(#222 1px, transparent 1px), linear-gradient(90deg, #222 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
+
                 {/* 3D Canvas Layer */}
                 <div className="absolute inset-0 z-0">
                     <Canvas shadows camera={{ position: [0, 0, 10], fov: 45 }}>
-                        {/* Soft atmospheric fog */}
-                        <fog attach="fog" args={['#fafafa', 10, 25]} />
-
-                        {/* Soft natural lighting without glaring backlight */}
-                        <ambientLight intensity={0.5} />
+                        {/* Dramatic lighting for black background */}
+                        <ambientLight intensity={0.2} />
                         <directionalLight
-                            position={[3, 10, 5]}
-                            intensity={1.0}
+                            position={[5, 10, 5]}
+                            color="#ffffff"
+                            intensity={0.8}
                             castShadow
                             shadow-mapSize={[1024, 1024]}
                             shadow-bias={-0.0005}
                         />
 
                         <Suspense fallback={null}>
-                            {/* City env adds subtle reflections to the dark metal casing */}
-                            <Environment preset="city" />
+                            {/* Dark city reflection */}
+                            <Environment preset="night" />
 
-                            {/* Signal Model */}
+                            {/* Signal Model - Dynamic section */}
                             <TrafficSignal3D section={section} />
 
                             {/* Cinematic glow for emissive lights */}
                             <EffectComposer disableNormalPass>
                                 <Bloom
-                                    luminanceThreshold={1.2} // Exclude the white background
+                                    luminanceThreshold={0.5}
                                     mipmapBlur
-                                    intensity={0.7}
+                                    intensity={1.5}
+                                    radius={0.8}
                                 />
                             </EffectComposer>
                             <Preload all />
@@ -55,9 +56,6 @@ const Landing = () => {
                     <LandingOverlay section={section} setSection={setSection} />
                 </div>
             </div>
-
-            {/* Footer Section */}
-            <Footer />
 
         </div>
     );
