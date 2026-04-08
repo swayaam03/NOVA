@@ -1,4 +1,6 @@
 import React from 'react';
+import { Ambulance, Circle, MapPin } from '@phosphor-icons/react';
+import { tripStatusUi, tripTrafficDotClass } from '../config/tripIntelligencePanelPage';
 
 const TripIntelligencePanel = ({
     distance = "0 km",
@@ -13,126 +15,100 @@ const TripIntelligencePanel = ({
     startLocName = "",
     endLocName = ""
 }) => {
-    // Dynamic styles based on status
-    const getStatusConfig = (status) => {
-        switch (status) {
-            case 'Awaiting Dispatch': return { color: 'bg-gray-400', textColor: 'text-gray-500', icon: '⚪' };
-            case 'Preparing Route...': return { color: 'bg-yellow-500', textColor: 'text-yellow-600', icon: '🟡' };
-            case 'En Route': return { color: 'bg-blue-500', textColor: 'text-blue-600', icon: '🔵', pulse: true };
-            case 'Green Corridor Active': return { color: 'bg-green-500', textColor: 'text-green-600', icon: '🟢', pulse: true };
-            case 'Arrived': return { color: 'bg-purple-500', textColor: 'text-purple-600', icon: '🟣' };
-            default: return { color: 'bg-gray-400', textColor: 'text-gray-500', icon: '⚪' };
-        }
-    };
-
-    const statusConfig = getStatusConfig(status);
+    const statusConfig = tripStatusUi[status] || tripStatusUi['Awaiting Dispatch'];
+    const trafficDotClass = tripTrafficDotClass[trafficDensity] || tripTrafficDotClass.default;
 
     const getTrafficDensityColor = (density) => {
         switch (density) {
-            case 'HIGH': return 'bg-red-100 text-red-700';
-            case 'MEDIUM': return 'bg-yellow-100 text-yellow-700';
-            case 'LOW': return 'bg-green-100 text-green-700';
-            default: return 'bg-gray-100 text-gray-700';
-        }
-    };
-
-    const getTrafficDensityEmoji = (density) => {
-        switch (density) {
-            case 'HIGH': return '🔴';
-            case 'MEDIUM': return '🟡';
-            case 'LOW': return '🟢';
-            default: return '⚪';
+            case 'HIGH': return 'bg-rose-50 text-rose-800 ring-1 ring-rose-100';
+            case 'MEDIUM': return 'bg-amber-50 text-amber-800 ring-1 ring-amber-100';
+            case 'LOW': return 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100';
+            default: return 'bg-slate-50 text-slate-700 ring-1 ring-slate-100';
         }
     };
 
     return (
         <div className="flex flex-col gap-4">
-            {/* Trip Intelligence Metrics */}
-            <div className="rounded-3xl bg-card shadow-modern p-6 flex flex-col md:flex-row items-center justify-between gap-6 md:gap-0 h-auto md:h-24 border border-gray-100/50">
-                <div className="flex flex-col items-center md:items-start justify-center flex-1">
-                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Route Distance</span>
-                    <span className="text-3xl font-bold text-gray-900 tracking-tight">{distance}</span>
+            <div className="flex h-auto flex-col items-center justify-between gap-6 rounded-3xl border border-slate-100/80 bg-card p-6 shadow-modern md:h-24 md:flex-row md:gap-0">
+                <div className="flex flex-1 flex-col items-center justify-center md:items-start">
+                    <span className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-400">Route Distance</span>
+                    <span className="text-3xl font-bold tracking-tight text-slate-900">{distance}</span>
                 </div>
 
-                <div className="w-full md:w-px h-px md:h-12 bg-gray-200"></div>
+                <div className="h-px w-full bg-slate-200 md:h-12 md:w-px"></div>
 
-                <div className="flex flex-col items-center md:items-start justify-center flex-1 md:pl-8">
-                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Estimated ETA</span>
-                    <span className="text-3xl font-bold text-gray-900 tracking-tight">{eta}</span>
+                <div className="flex flex-1 flex-col items-center justify-center md:items-start md:pl-8">
+                    <span className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-400">Estimated ETA</span>
+                    <span className="text-3xl font-bold tracking-tight text-slate-900">{eta}</span>
                 </div>
 
-                <div className="w-full md:w-px h-px md:h-12 bg-gray-200"></div>
+                <div className="h-px w-full bg-slate-200 md:h-12 md:w-px"></div>
 
-                <div className="flex flex-col items-center md:items-start justify-center flex-1 md:pl-8">
-                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Signals Cleared</span>
+                <div className="flex flex-1 flex-col items-center justify-center md:items-start md:pl-8">
+                    <span className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-400">Signals Cleared</span>
                     <div className="flex items-center gap-2">
-                        <span className="text-3xl font-bold text-signal-green tracking-tight">{totalSignals > 0 ? `${signalsCleared} / ${totalSignals}` : signalsCleared}</span>
+                        <span className="text-3xl font-bold tracking-tight text-signal-green">{totalSignals > 0 ? `${signalsCleared} / ${totalSignals}` : signalsCleared}</span>
                         {signalsCleared > 0 && status !== 'Arrived' && (
-                            <div className="w-2.5 h-2.5 rounded-full bg-signal-green shadow-[0_0_8px_rgba(52,199,89,0.6)] animate-pulse"></div>
+                            <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-signal-green shadow-[0_0_8px_rgba(52,199,89,0.6)] motion-reduce:animate-none"></div>
                         )}
                     </div>
                 </div>
 
-                <div className="w-full md:w-px h-px md:h-12 bg-gray-200"></div>
+                <div className="h-px w-full bg-slate-200 md:h-12 md:w-px"></div>
 
-                <div className="flex flex-col items-center md:items-start justify-center flex-1 md:pl-8">
-                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Avg Speed</span>
-                    <span className="text-3xl font-bold text-gray-900 tracking-tight">{avgSpeed}</span>
+                <div className="flex flex-1 flex-col items-center justify-center md:items-start md:pl-8">
+                    <span className="mb-1 text-xs font-bold uppercase tracking-widest text-slate-400">Avg Speed</span>
+                    <span className="text-3xl font-bold tracking-tight text-slate-900">{avgSpeed}</span>
                 </div>
             </div>
 
-            {/* Mission Telemetry & Progress */}
-            <div className="rounded-3xl bg-white shadow-modern p-5 flex flex-col gap-4 border border-t-[3px] border-t-blue-500 border-x-gray-100/50 border-b-gray-100/50 relative overflow-hidden">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="relative flex flex-col gap-4 overflow-hidden rounded-3xl border border-x-slate-100/50 border-b-slate-100/50 border-t-[3px] border-t-sky-500 bg-white p-5 shadow-modern">
+                <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
                     <div className="flex items-center gap-3">
-                        <span className="text-lg">{statusConfig.icon}</span>
-                        <span className="text-sm font-bold text-gray-700 uppercase tracking-wider">Mission Status: <span className={`ml-1 ${statusConfig.textColor}`}>{status}</span></span>
+                        <Circle className={`h-4 w-4 ${statusConfig.dotClass}`} weight="fill" aria-hidden />
+                        <span className="text-sm font-bold uppercase tracking-wider text-slate-700">Mission Status: <span className={`ml-1 ${statusConfig.textColor}`}>{status}</span></span>
                         {statusConfig.pulse && (
-                            <div className={`w-3 h-3 rounded-full ${statusConfig.color} animate-pulse shadow-sm`}></div>
+                            <div className={`h-3 w-3 rounded-full ${statusConfig.dotClass.replace('text-', 'bg-')} animate-pulse shadow-sm motion-reduce:animate-none`}></div>
                         )}
                     </div>
 
-                    <div className="hidden md:block w-px h-8 bg-gray-200"></div>
+                    <div className="hidden h-8 w-px bg-slate-200 md:block"></div>
 
-                    <div className="flex items-center gap-2 w-full md:w-auto overflow-hidden">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <span className="text-sm font-semibold text-gray-600 truncate">{location}</span>
+                    <div className="flex w-full items-center gap-2 overflow-hidden md:w-auto">
+                        <MapPin className="h-5 w-5 shrink-0 text-slate-400" weight="duotone" aria-hidden />
+                        <span className="truncate text-sm font-semibold text-slate-600">{location}</span>
                     </div>
 
-                    <div className="hidden md:block w-px h-8 bg-gray-200"></div>
+                    <div className="hidden h-8 w-px bg-slate-200 md:block"></div>
 
                     <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Traffic Ahead:</span>
-                        <span className={`text-sm font-bold px-3 py-1 rounded-full flex items-center gap-1 ${getTrafficDensityColor(trafficDensity)}`}>
-                            {trafficDensity} {getTrafficDensityEmoji(trafficDensity)}
+                        <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Traffic ahead:</span>
+                        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold ${getTrafficDensityColor(trafficDensity)}`}>
+                            <Circle className={`h-2.5 w-2.5 ${trafficDotClass}`} weight="fill" aria-hidden />
+                            {trafficDensity}
                         </span>
                     </div>
                 </div>
 
-                {/* Progress Bar Layer */}
                 {(status === 'En Route' || status === 'Green Corridor Active' || status === 'Arrived') && (
-                    <div className="mt-2 w-full flex flex-col gap-2 relative">
-                        <div className="flex justify-between items-center text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    <div className="relative mt-2 flex w-full flex-col gap-2">
+                        <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <span>{startLocName || 'Hospital'}</span>
-                            <span className="text-blue-600">Route Progress: {Math.round(progress)}%</span>
+                            <span className="text-sky-600">Route Progress: {Math.round(progress)}%</span>
                             <span>{endLocName || 'Target'}</span>
                         </div>
-                        <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden flex relative">
+                        <div className="relative flex h-2 w-full overflow-hidden rounded-full bg-slate-100">
                             <div
-                                className={`h-full transition-all duration-300 ${status === 'Arrived' ? 'bg-purple-500' : 'bg-gradient-to-r from-green-400 to-green-500 glow-pulse'}`}
+                                className={`h-full transition-all duration-300 motion-reduce:transition-none ${status === 'Arrived' ? 'bg-violet-500' : 'glow-pulse bg-gradient-to-r from-emerald-400 to-emerald-500'}`}
                                 style={{ width: `${Math.min(Math.max(progress, 0), 100)}%` }}
                             ></div>
                         </div>
-                        {/* Moving Ambulance Icon on Progress Bar */}
                         {status !== 'Arrived' && (
                             <div
-                                className="absolute top-6 transform -translate-x-1/2 transition-all duration-300 z-10 text-xl"
+                                className="absolute top-6 z-10 -translate-x-1/2 transition-all duration-300 motion-reduce:transition-none"
                                 style={{ left: `${Math.min(Math.max(progress, 0), 100)}%` }}
                             >
-                                🚑
+                                <Ambulance className="h-6 w-6 text-emerald-600 drop-shadow-sm" weight="duotone" aria-hidden />
                             </div>
                         )}
                     </div>
@@ -144,6 +120,9 @@ const TripIntelligencePanel = ({
                 .glow-pulse {
                     box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
                     animation: progressPulse 2s infinite;
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .glow-pulse { animation: none; }
                 }
                 @keyframes progressPulse {
                     0% { opacity: 0.8; }

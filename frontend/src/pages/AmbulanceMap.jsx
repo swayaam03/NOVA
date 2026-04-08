@@ -2,7 +2,17 @@ import React, { useState, useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import {
+    Ambulance,
+    Broadcast,
+    Compass,
+    Hospital,
+    MapPin,
+    MapTrifold,
+    RocketLaunch,
+} from '@phosphor-icons/react';
 import TopBar from '../components/TopBar';
+import { leafletMarkerHtml } from '../config/ambulanceMapPage';
 import { useAuth } from '../context/AuthContext';
 import { apiUrl, authHeaders } from '../services/api';
 import { startMission as apiStartMission, completeMission as apiCompleteMission } from '../services/missionService';
@@ -24,7 +34,7 @@ L.Marker.prototype.options.icon = DefaultIcon;
 
 const hospitalIcon = new L.DivIcon({
     className: 'custom-marker-icon-light',
-    html: `<div style="background-color:#2563EB; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid white; box-shadow:0 4px 10px rgba(0,0,0,0.15);"><span style="font-size:16px;">🏥</span></div>`,
+    html: leafletMarkerHtml.hospital,
     iconSize: [36, 36],
     iconAnchor: [18, 36],
     popupAnchor: [0, -36]
@@ -32,7 +42,7 @@ const hospitalIcon = new L.DivIcon({
 
 const destinationIcon = new L.DivIcon({
     className: 'custom-marker-icon-light',
-    html: `<div style="background-color:#EF4444; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid white; box-shadow:0 4px 10px rgba(0,0,0,0.15);"><span style="font-size:16px;">📍</span></div>`,
+    html: leafletMarkerHtml.destination,
     iconSize: [36, 36],
     iconAnchor: [18, 36],
     popupAnchor: [0, -36]
@@ -40,7 +50,7 @@ const destinationIcon = new L.DivIcon({
 
 const ambulanceIcon = new L.DivIcon({
     className: 'custom-marker-icon-light',
-    html: `<div style="background-color:white; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid #22C55E; box-shadow:0 8px 20px rgba(34,197,94,0.3);"><span style="font-size:24px;">🚑</span></div>`,
+    html: leafletMarkerHtml.ambulance,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
     popupAnchor: [0, -26]
@@ -532,32 +542,36 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
         <div className={`flex flex-col lg:flex-row gap-6 w-full ${isEmbedded ? 'h-full' : ''}`}>
             
             {/* ─── Control Panel ─── */}
-            <div className={`flex flex-col shrink-0 ${isEmbedded ? 'w-[320px] bg-white border-r border-gray-100' : 'w-full lg:w-[400px] bg-white rounded-3xl p-6 shadow-[0_10px_30px_rgba(0,0,0,0.05)] border border-gray-100'}`}>
+            <div className={`flex flex-col shrink-0 ${isEmbedded ? 'w-[320px] bg-white border-r border-slate-100' : 'w-full lg:w-[400px] bg-white rounded-3xl p-6 shadow-[0_10px_30px_rgba(15,23,42,0.06)] border border-slate-100'}`}>
                 
-                <div className={`pb-4 border-b border-gray-100 mb-6 flex justify-between items-center ${isEmbedded ? 'p-4 border-none mb-2' : ''}`}>
-                    <h2 className="text-xl font-black text-gray-800 flex items-center gap-2 tracking-tight">
-                        <span className="text-2xl">🚑</span> Emergency Routing
+                <div className={`pb-4 border-b border-slate-100 mb-6 flex justify-between items-center ${isEmbedded ? 'p-4 border-none mb-2' : ''}`}>
+                    <h2 className="text-xl font-black text-slate-800 flex items-center gap-2.5 tracking-tight">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-sky-100 motion-safe:transition-colors">
+                            <Ambulance className="h-6 w-6" weight="duotone" aria-hidden />
+                        </span>
+                        <span>Emergency Routing</span>
                     </h2>
-                    {!isEmbedded && <span className="text-[10px] font-black bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full uppercase tracking-widest">NOVA</span>}
+                    {!isEmbedded && <span className="text-[10px] font-black bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full uppercase tracking-widest ring-1 ring-sky-100">NOVA</span>}
                 </div>
 
                 <div className={`flex flex-col gap-6 overflow-y-auto flex-1 ${isEmbedded ? 'px-4 pb-4' : ''}`}>
-                    {/* Traffic Toggle */}
-                    <div className="flex items-center justify-between p-4 bg-gray-50 border border-gray-100 rounded-2xl">
-                        <div className="flex flex-col gap-0.5">
-                            <span className="text-sm font-bold text-gray-800 flex items-center gap-2">
-                                🗺️ Traffic Heatmap
+                    <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-4 ring-0 transition-shadow focus-within:ring-2 focus-within:ring-sky-500/25">
+                        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                            <span className="flex items-center gap-2 text-sm font-bold text-slate-800">
+                                <MapTrifold className="h-5 w-5 shrink-0 text-sky-600" weight="duotone" aria-hidden />
+                                Traffic Heatmap
                             </span>
-                            <span className="text-[11px] font-medium text-gray-500">Real-time congestion analytics</span>
+                            <span className="text-[11px] font-medium text-slate-500">Real-time congestion analytics</span>
                         </div>
-                        <label className="relative inline-flex items-center cursor-pointer">
+                        <label className="relative inline-flex shrink-0 cursor-pointer items-center">
                             <input
                                 type="checkbox"
-                                className="sr-only peer"
+                                className="peer sr-only"
                                 checked={showTrafficHeatmap}
                                 onChange={(e) => setShowTrafficHeatmap(e.target.checked)}
+                                aria-label="Toggle traffic heatmap"
                             />
-                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            <span className="relative block h-6 w-11 rounded-full bg-slate-200 transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-200 after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500 peer-focus-visible:ring-offset-2 peer-checked:bg-sky-600 peer-checked:after:translate-x-5" />
                         </label>
                     </div>
 
@@ -584,7 +598,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                                         setAmbulancePos(null);
                                         setShowTimeSaved(false);
                                     }}
-                                    className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 p-3.5 outline-none transition-all appearance-none cursor-pointer"
+                                    className="w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white p-3.5 text-sm font-semibold text-slate-800 outline-none transition-all hover:border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
                                     style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
                                 >
                                     <option value="">Select starting point...</option>
@@ -607,7 +621,7 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                                         setAmbulancePos(null);
                                         setShowTimeSaved(false);
                                     }}
-                                    className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 p-3.5 outline-none transition-all appearance-none cursor-pointer"
+                                    className="w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white p-3.5 text-sm font-semibold text-slate-800 outline-none transition-all hover:border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
                                     style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\\\'http://www.w3.org/2000/svg\\\' width=\\\'16\\\' height=\\\'16\\\' viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\'%2364748b\\\' stroke-width=\\\'2\\\' stroke-linecap=\\\'round\\\' stroke-linejoin=\\\'round\\\'%3E%3Cpolyline points=\\\'6 9 12 15 18 9\\\'%3E%3C/polyline%3E%3C/svg%3E")', backgroundPosition: 'right 14px center', backgroundRepeat: 'no-repeat' }}
                                 >
                                     <option value="">Select target destination...</option>
@@ -625,24 +639,28 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                             <button
                                 onClick={handleGenerateRoute}
                                 disabled={!startLoc || !endLoc || loadingRoute}
-                                className="w-full py-4 px-4 rounded-xl font-bold text-sm tracking-wide text-white transition-all shadow-[0_4px_14px_rgba(37,99,235,0.2)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.3)] active:scale-[0.98] disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none bg-blue-600 hover:bg-blue-700 flex items-center justify-center gap-2 animate-[fadeIn_0.3s_ease-out]"
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-4 text-sm font-bold tracking-wide text-white shadow-[0_4px_14px_rgba(2,132,199,0.25)] transition-all hover:bg-sky-700 hover:shadow-[0_6px_20px_rgba(2,132,199,0.35)] active:scale-[0.98] motion-reduce:transition-none disabled:cursor-not-allowed disabled:border disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none animate-[fadeIn_0.3s_ease-out]"
                             >
                                 {loadingRoute ? (
                                     <>
-                                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                                        <span className="h-4 w-4 shrink-0 rounded-full border-2 border-white/30 border-t-white motion-safe:animate-spin" aria-hidden />
                                         Generating...
                                     </>
                                 ) : (
-                                    <>🧭 Generate Route</>
+                                    <>
+                                        <Compass className="h-5 w-5 shrink-0" weight="duotone" aria-hidden />
+                                        Generate Route
+                                    </>
                                 )}
                             </button>
                         ) : (
                             !isSimulating && !isGreenCorridor && (
                                 <button 
                                     onClick={handleStartMission} 
-                                    className="w-full py-4 px-4 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-[0_4px_14px_rgba(239,68,68,0.2)] hover:shadow-[0_6px_20px_rgba(239,68,68,0.3)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 animate-[fadeIn_0.3s_ease-out]"
+                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-4 text-sm font-bold text-white shadow-[0_4px_14px_rgba(225,29,72,0.25)] transition-all hover:bg-rose-700 hover:shadow-[0_6px_20px_rgba(225,29,72,0.35)] active:scale-[0.98] motion-reduce:transition-none animate-[fadeIn_0.3s_ease-out]"
                                 >
-                                    🚀 Start Emergency Mission
+                                    <RocketLaunch className="h-5 w-5 shrink-0" weight="duotone" aria-hidden />
+                                    Start Emergency Mission
                                 </button>
                             )
                         )}
@@ -650,8 +668,8 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
 
                     {/* Status Card */}
                     {route.length > 0 && (
-                        <div className="bg-white border border-gray-100 rounded-2xl p-4 shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col gap-3">
-                            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-50 pb-2">Mission Status</h3>
+                        <div className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)]">
+                            <h3 className="border-b border-slate-100 pb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Mission Status</h3>
                             <div className="flex items-center gap-3">
                                 <div className={`w-2.5 h-2.5 rounded-full ${isGreenCorridor ? 'bg-green-500 animate-[pulse_1.5s_ease-in-out_infinite]' : 'bg-yellow-400'}`}></div>
                                 <span className="text-sm font-semibold text-gray-700">{isGreenCorridor ? 'Green Corridor Active' : 'Preparing Route...'}</span>
@@ -690,8 +708,8 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
             </div>
 
             {/* ─── Map Area ─── */}
-            <div className={`flex-1 relative flex flex-col ${isEmbedded ? '' : 'bg-white rounded-3xl p-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)] border border-gray-100'}`}>
-                <div className={`w-full relative overflow-hidden bg-white ${isEmbedded ? 'h-full flex-1' : 'h-[600px] rounded-2xl border border-gray-100'}`}>
+            <div className={`relative flex flex-1 flex-col ${isEmbedded ? '' : 'rounded-3xl border border-slate-100 bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)]'}`}>
+                <div className={`relative w-full overflow-hidden bg-white ${isEmbedded ? 'h-full flex-1' : 'h-[600px] rounded-2xl border border-slate-100'}`}>
                     <MapContainer
                         center={[19.0760, 72.8777]}
                         zoom={13}
@@ -746,8 +764,13 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                         {startCoords && (
                             <Marker position={startCoords} icon={hospitalIcon} zIndexOffset={500}>
                                 <Popup className="custom-popup border-none">
-                                    <strong className="text-gray-800">🏥 {LOCATIONS.find(l => l.id === startLoc)?.name}</strong>
-                                    <br /><span className="text-xs text-gray-500">Source Location</span>
+                                    <div className="flex gap-2">
+                                        <Hospital className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" weight="duotone" aria-hidden />
+                                        <div>
+                                            <strong className="text-slate-800">{LOCATIONS.find(l => l.id === startLoc)?.name}</strong>
+                                            <p className="text-xs text-slate-500">Source location</p>
+                                        </div>
+                                    </div>
                                 </Popup>
                             </Marker>
                         )}
@@ -755,8 +778,13 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                         {endCoords && (
                             <Marker position={endCoords} icon={destinationIcon} zIndexOffset={500}>
                                 <Popup className="custom-popup">
-                                    <strong className="text-gray-800">📍 {LOCATIONS.find(l => l.id === endLoc)?.name}</strong>
-                                    <br /><span className="text-xs text-gray-500">Destination Location</span>
+                                    <div className="flex gap-2">
+                                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" weight="duotone" aria-hidden />
+                                        <div>
+                                            <strong className="text-slate-800">{LOCATIONS.find(l => l.id === endLoc)?.name}</strong>
+                                            <p className="text-xs text-slate-500">Destination</p>
+                                        </div>
+                                    </div>
                                 </Popup>
                             </Marker>
                         )}
@@ -764,8 +792,13 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                         {ambulancePos && route.length > 0 && (
                             <Marker position={ambulancePos} icon={ambulanceIcon} zIndexOffset={1000}>
                                 <Popup className="custom-popup">
-                                    <strong className="text-gray-800">🚑 Emergency Vehicle</strong>
-                                    <br /><span className="text-xs text-gray-500">{isSimulating ? 'En Route' : 'Standby'}</span>
+                                    <div className="flex gap-2">
+                                        <Ambulance className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" weight="duotone" aria-hidden />
+                                        <div>
+                                            <strong className="text-slate-800">Emergency vehicle</strong>
+                                            <p className="text-xs text-slate-500">{isSimulating ? 'En route' : 'Standby'}</p>
+                                        </div>
+                                    </div>
                                 </Popup>
                             </Marker>
                         )}
@@ -774,12 +807,13 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                     </MapContainer>
 
                     {/* Live overlay tag */}
-                    <div className="absolute top-4 right-4 z-[400] bg-white/90 backdrop-blur-md shadow-sm border border-gray-100 px-4 py-2 rounded-xl text-xs font-bold text-gray-700 pointer-events-none flex items-center gap-2">
+                    <div className="pointer-events-none absolute right-4 top-4 z-[400] flex items-center gap-2 rounded-xl border border-slate-100 bg-white/90 px-3 py-2 text-xs font-bold text-slate-700 shadow-sm backdrop-blur-md motion-reduce:backdrop-blur-none">
+                        <Broadcast className="h-4 w-4 text-emerald-600 motion-safe:animate-pulse" weight="duotone" aria-hidden />
                         <span className="relative flex h-2.5 w-2.5">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                            <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
+                            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
                         </span>
-                        Live Emergency Visualization
+                        Live emergency visualization
                     </div>
 
                     {/* Green corridor banner floating inside map */}
