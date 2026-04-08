@@ -331,18 +331,18 @@ const ViolationDetection = () => {
                                                 key={step.id}
                                                 className={`flex items-center gap-3 rounded-xl p-3 transition-all duration-500 ${
                                                     isActive
-                                                        ? 'bg-red-50 border border-red-200 shadow-sm'
+                                                        ? 'border border-red-500/30 bg-red-500/10 shadow-sm shadow-red-500/5'
                                                         : isComplete
-                                                            ? 'bg-emerald-50/50 border border-emerald-200/50'
+                                                            ? 'border border-emerald-500/20 bg-emerald-500/5'
                                                             : 'border border-transparent opacity-40'
                                                 }`}
                                             >
-                                                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all ${
+                                                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 transition-all ${
                                                     isActive
-                                                        ? 'bg-red-500 text-white'
+                                                        ? 'bg-red-500/20 text-red-500 ring-red-500/50'
                                                         : isComplete
-                                                            ? 'bg-emerald-500 text-white'
-                                                            : 'bg-bg-elevated text-text-muted'
+                                                            ? 'bg-emerald-500/20 text-emerald-500 ring-emerald-500/50'
+                                                            : 'bg-bg-elevated text-text-muted ring-border-base'
                                                 }`}>
                                                     {isComplete ? (
                                                         <CheckCircle className="h-4 w-4" weight="bold" />
@@ -353,11 +353,11 @@ const ViolationDetection = () => {
                                                     )}
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <p className={`text-sm font-bold ${isActive ? 'text-red-700' : isComplete ? 'text-emerald-700' : 'text-text-muted'}`}>
+                                                    <p className={`text-sm font-bold ${isActive ? 'text-red-500' : isComplete ? 'text-emerald-500' : 'text-text-muted'}`}>
                                                         {step.label}
                                                     </p>
                                                     {isActive && (
-                                                        <p className="text-xs text-red-500 mt-0.5 animate-pulse">
+                                                        <p className="text-xs text-red-400/80 mt-0.5 animate-pulse">
                                                             {step.description}
                                                         </p>
                                                     )}
@@ -409,7 +409,7 @@ const ViolationDetection = () => {
                                     Detection Output
                                 </div>
                                 {violations.length > 0 && (
-                                    <span className="flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-black text-red-600">
+                                    <span className="flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs font-black text-red-500">
                                         <Warning className="h-3.5 w-3.5" weight="fill" />
                                         {violations.length} Violation{violations.length !== 1 ? 's' : ''} · {groupedViolations.length} Vehicle{groupedViolations.length !== 1 ? 's' : ''}
                                     </span>
@@ -433,7 +433,7 @@ const ViolationDetection = () => {
                                 {/* No violations found */}
                                 {!loading && analysisComplete && violations.length === 0 && (
                                     <div className="flex flex-col items-center justify-center h-full min-h-[300px]">
-                                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-500 ring-1 ring-emerald-100">
+                                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 ring-1 ring-emerald-500/30">
                                             <CheckCircle className="h-8 w-8" weight="duotone" />
                                         </div>
                                         <p className="mt-3 text-sm font-bold text-emerald-600">No Violations Detected</p>
@@ -447,7 +447,7 @@ const ViolationDetection = () => {
                                 {loading && (
                                     <div className="flex flex-col items-center justify-center h-full min-h-[300px]">
                                         <div className="relative">
-                                            <div className="h-20 w-20 rounded-full border-4 border-red-100 border-t-red-500 animate-spin" />
+                                            <div className="h-20 w-20 rounded-full border-4 border-red-500/20 border-t-red-500 animate-spin" />
                                             <div className="absolute inset-0 flex items-center justify-center">
                                                 <Scan className="h-8 w-8 text-red-500 animate-pulse" weight="duotone" />
                                             </div>
@@ -464,7 +464,7 @@ const ViolationDetection = () => {
                                             <div
                                                 key={(currentPage - 1) * ITEMS_PER_PAGE + index}
                                                 onClick={() => setSelectedViolation(group)}
-                                                className="group cursor-pointer rounded-2xl border border-red-200/80 bg-gradient-to-r from-red-50/50 to-bg-secondary p-5 shadow-sm transition-all hover:shadow-[0_0_30px_rgba(255,59,59,0.12)] hover:border-red-300 animate-[slideUp_0.4s_ease-out]"
+                                                className="group cursor-pointer rounded-2xl border border-border-base bg-gradient-to-r from-bg-elevated/80 to-bg-secondary p-5 shadow-sm transition-all hover:shadow-[0_0_30px_rgba(255,59,59,0.12)] hover:border-red-500/50 animate-[slideUp_0.4s_ease-out]"
                                                 style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'both' }}
                                             >
                                                 <div className="flex items-start justify-between gap-4">
@@ -527,8 +527,8 @@ const ViolationDetection = () => {
 
                                         {/* Challans Saved Confirmation */}
                                         {challansSaved && (
-                                            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-4 animate-[fadeIn_0.3s_ease-out]">
-                                                <span className="flex items-center gap-2 text-sm font-bold text-emerald-600">
+                                            <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 animate-[fadeIn_0.3s_ease-out]">
+                                                <span className="flex items-center gap-2 text-sm font-bold text-emerald-500">
                                                     <Receipt className="h-5 w-5" weight="duotone" />
                                                     {violations.length} Challan{violations.length !== 1 ? 's' : ''} auto-generated for {groupedViolations.length} vehicle{groupedViolations.length !== 1 ? 's' : ''}
                                                 </span>
