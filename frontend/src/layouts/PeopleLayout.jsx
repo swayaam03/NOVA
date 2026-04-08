@@ -3,10 +3,11 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { peopleNavSpec, peoplePageIcons } from '../config/peoplePortalPage';
+import { Sun, Moon } from '@phosphor-icons/react';
 
 const PeopleLayout = () => {
     const { logout } = useAuth();
-    const { theme } = useTheme();
+    const { theme, toggleTheme } = useTheme();
     const location = useLocation();
     const { logout: LogoutIcon } = peoplePageIcons;
 
@@ -35,14 +36,24 @@ const PeopleLayout = () => {
                         </div>
                     </Link>
 
-                    <button
-                        type="button"
-                        onClick={logout}
-                        aria-label="Log out"
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-text-secondary transition hover:bg-bg-elevated hover:text-accent-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-red focus-visible:ring-offset-2 md:hidden"
-                    >
-                        <LogoutIcon className="h-5 w-5" weight="bold" aria-hidden />
-                    </button>
+                    <div className="flex items-center gap-1 md:hidden">
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            aria-label="Toggle theme"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-text-secondary transition hover:bg-bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+                        >
+                            {theme === 'dark' ? <Sun className="h-6 w-6" weight="duotone" /> : <Moon className="h-6 w-6" weight="duotone" />}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={logout}
+                            aria-label="Log out"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-text-secondary transition hover:bg-bg-elevated hover:text-accent-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-red focus-visible:ring-offset-2"
+                        >
+                            <LogoutIcon className="h-5 w-5" weight="bold" aria-hidden />
+                        </button>
+                    </div>
 
                     <nav
                         className="hidden items-center gap-1 md:flex"
@@ -65,14 +76,23 @@ const PeopleLayout = () => {
                                 </Link>
                             );
                         })}
-                        <button
-                            type="button"
-                            onClick={logout}
-                            className="ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-text-secondary transition hover:bg-bg-elevated hover:text-accent-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-red focus-visible:ring-offset-2"
-                        >
-                            <LogoutIcon className="h-4 w-4" aria-hidden />
-                            Logout
-                        </button>
+                        <div className="ml-1 flex items-center gap-1 border-l border-border-base pl-2">
+                            <button
+                                type="button"
+                                onClick={toggleTheme}
+                                className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-xl text-text-secondary transition hover:bg-bg-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+                            >
+                                {theme === 'dark' ? <Sun className="h-5 w-5" weight="duotone" /> : <Moon className="h-5 w-5" weight="duotone" />}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={logout}
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-text-secondary transition hover:bg-bg-elevated hover:text-accent-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-red focus-visible:ring-offset-2"
+                            >
+                                <LogoutIcon className="h-4 w-4" aria-hidden />
+                                Logout
+                            </button>
+                        </div>
                     </nav>
                 </div>
             </header>
