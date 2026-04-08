@@ -19,7 +19,8 @@ import Performance from './pages/Performance';
 import AmbulanceMap from './pages/AmbulanceMap';
 import MissionHistory from './pages/MissionHistory';
 import Analytics from './pages/Analytics';
-import MLTest from './pages/MLTest';
+import ViolationDetection from './pages/ViolationDetection';
+import ChallanManagement from './pages/ChallanManagement';
 import Logs from './pages/Logs';
 import HospitalManagement from './pages/HospitalManagement';
 import SmartDispatch from './pages/SmartDispatch';
@@ -59,7 +60,8 @@ function App() {
                 <Route path="/analytics" element={<Analytics />} />
                 <Route path="/hospitals" element={<HospitalManagement />} />
                 <Route path="/dispatch" element={<SmartDispatch />} />
-                <Route path="/ml-test" element={<MLTest />} />
+                <Route path="/violations" element={<ViolationDetection />} />
+                <Route path="/challans" element={<ChallanManagement />} />
                 <Route path="/logs" element={<Logs />} />
               </Route>
             </Route>

@@ -13,5 +13,6 @@ if (!fs.existsSync('uploads')) {
 const upload = multer({ dest: 'uploads/' });
 
 router.post('/analyze', upload.single('video'), mlController.analyzeVideo);
+router.post('/analyze-violations', upload.single('video'), mlController.analyzeViolations);
 
 module.exports = router;

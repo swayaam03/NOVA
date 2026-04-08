@@ -7,7 +7,8 @@ import {
     NavigationArrow, 
     ChartLineUp, 
     Hospital, 
-    Brain, 
+    ShieldWarning, 
+    Receipt,
     TerminalWindow, 
     Gear, 
     ClockCounterClockwise,
@@ -37,7 +38,8 @@ const Sidebar = ({ role: propRole, isCollapsed, setIsCollapsed }) => {
         { name: 'Dispatch', path: '/dispatch', icon: NavigationArrow },
         { name: 'Analytics', path: '/analytics', icon: ChartLineUp },
         { name: 'Hospitals', path: '/hospitals', icon: Hospital },
-        { name: 'ML Test', path: '/ml-test', icon: Brain },
+        { name: 'Violations', path: '/violations', icon: ShieldWarning },
+        { name: 'Challans', path: '/challans', icon: Receipt },
         { name: 'Logs', path: '/logs', icon: TerminalWindow },
         { name: 'Settings', path: '/settings', icon: Gear }
     ];

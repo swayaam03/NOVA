@@ -1,6 +1,7 @@
+opencv-python
 ultralytics
 fastapi
 uvicorn
-opencv-python-headless
-numpy
 python-multipart
+google-generativeai
+Pillow
