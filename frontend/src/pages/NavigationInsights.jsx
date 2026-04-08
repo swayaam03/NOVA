@@ -59,6 +59,30 @@ const TrafficHeatmapLayer = () => {
     return null;
 };
 
+const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+        return (
+            <div className="bg-bg-elevated border border-border-base p-4 rounded-2xl shadow-modern-hover ring-1 ring-black/5 z-[999] relative min-w-[200px]">
+                {label && <p className="text-text-primary text-sm font-bold mb-3 tracking-tight">{label}</p>}
+                <div className="flex flex-col gap-2.5">
+                    {payload.map((entry, index) => {
+                        const color = entry.color && entry.color !== '#fff' ? entry.color : (entry.payload?.fill || '#3b82f6');
+                        return (
+                        <div key={index} className="flex items-center justify-between gap-6">
+                            <div className="flex items-center gap-2.5">
+                                <div className="w-3 h-3 rounded-md shadow-sm ring-1 ring-black/10" style={{ backgroundColor: color }} />
+                                <span className="text-text-secondary text-[11px] font-black w-max uppercase tracking-widest">{entry.name}</span>
+                            </div>
+                            <span className="text-text-primary font-black text-sm tabular-nums">{entry.value}</span>
+                        </div>
+                    )})}
+                </div>
+            </div>
+        );
+    }
+    return null;
+};
+
 const PanelTitle = ({ title, subtitle, Icon }) => (
     <div className="mb-6 flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900/5 text-slate-700 ring-1 ring-slate-900/10">
@@ -305,33 +329,26 @@ const NavigationInsights = () => {
                             Icon={sectionSpec.speed.Icon}
                         />
                         <div
-                            className="h-full min-h-[300px] w-full"
+                            className="h-[320px] w-full mt-4"
                             role="img"
                             aria-label="Horizontal bar chart of average speed by zone"
                         >
                             {speedData.length > 0 ? (
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <BarChart data={speedData} layout="vertical" margin={{ top: 0, right: 30, left: 80, bottom: 0 }}>
-                                        <CartesianGrid strokeDasharray="3 3" horizontal stroke="#e2e8f0" vertical={false} />
-                                        <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                                <ResponsiveContainer width="100%" height={320}>
+                                    <BarChart data={speedData} layout="vertical" margin={{ top: 10, right: 30, left:0, bottom: 40 }}>
+                                        <CartesianGrid strokeDasharray="3 3" horizontal stroke="var(--text-muted)" strokeOpacity={0.2} vertical={false} />
+                                        <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)', fontSize: 13, fontWeight: 500 }} dy={8} />
                                         <YAxis
                                             dataKey="zone"
                                             type="category"
                                             axisLine={false}
                                             tickLine={false}
-                                            tick={{ fill: '#334155', fontSize: 12, fontWeight: 600 }}
-                                            width={72}
+                                            tick={{ fill: 'var(--text-primary)', fontSize: 12, fontWeight: 600 }}
+                                            width={160}
+                                            dx={-10}
                                         />
-                                        <Tooltip
-                                            cursor={false}
-                                            contentStyle={{
-                                                borderRadius: 12,
-                                                border: 'none',
-                                                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                                            }}
-                                            formatter={(value) => [`${value} km/h`, 'Avg speed']}
-                                        />
-                                        <Bar dataKey="speed" radius={[0, 6, 6, 0]} barSize={24} name="Speed (km/h)">
+                                        <Tooltip cursor={{ fill: 'var(--text-muted)', opacity: 0.1 }} content={<CustomTooltip />} />
+                                        <Bar dataKey="speed" radius={[0, 6, 6, 0]} barSize={24} name="Avg speed (km/h)">
                                             {speedData.map((entry, index) => (
                                                 <Cell
                                                     key={`sp-${index}`}
@@ -359,37 +376,30 @@ const NavigationInsights = () => {
                     <section className="rounded-2xl border border-border-base bg-bg-secondary p-6 shadow-sm ring-1 ring-slate-900/4">
                         <PanelTitle title={sectionSpec.missionsByZone.title} Icon={sectionSpec.missionsByZone.Icon} />
                         <div
-                            className="h-64 w-full"
+                            className="h-[320px] w-full mt-4"
                             role="img"
                             aria-label="Vertical bar chart of emergency missions count by zone"
                         >
                             {missionsByZoneData.length > 0 ? (
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <BarChart data={missionsByZoneData} margin={{ top: 10, right: 10, left: 4, bottom: 0 }}>
-                                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                                <ResponsiveContainer width="100%" height={320}>
+                                    <BarChart data={missionsByZoneData} margin={{ top: 10, right: 10, left: 4, bottom: 40 }}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="var(--text-muted)" strokeOpacity={0.2} vertical={false} />
                                         <XAxis
                                             dataKey="zone"
                                             axisLine={false}
                                             tickLine={false}
-                                            tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }}
+                                            tick={{ fill: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}
                                             interval={0}
-                                            angle={-18}
+                                            angle={-25}
                                             textAnchor="end"
-                                            height={56}
+                                            height={70}
+                                            dy={10}
                                         />
-                                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
-                                        <Tooltip
-                                            cursor={false}
-                                            contentStyle={{
-                                                borderRadius: 12,
-                                                border: 'none',
-                                                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                                            }}
-                                            formatter={(value) => [value, 'Missions']}
-                                        />
-                                        <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={48} name="Missions">
+                                        <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)', fontSize: 13, fontWeight: 500 }} dx={-4} />
+                                        <Tooltip cursor={{ fill: 'var(--text-muted)', opacity: 0.1 }} content={<CustomTooltip />} />
+                                        <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={32} name="Total Missions">
                                             {missionsByZoneData.map((entry, index) => (
-                                                <Cell key={`mz-${index}`} fill={zoneBarFill} />
+                                                <Cell key={`mz-${index}`} fill="#3b82f6" />
                                             ))}
                                         </Bar>
                                     </BarChart>

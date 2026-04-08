@@ -11,6 +11,28 @@ import {
     pageIcons,
 } from '../config/performancePage';
 
+const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+        return (
+            <div className="bg-bg-elevated border border-border-base p-4 rounded-2xl shadow-modern-hover ring-1 ring-black/5 z-[999] relative min-w-[200px]">
+                {label && <p className="text-text-primary text-sm font-bold mb-3 tracking-tight">{label}</p>}
+                <div className="flex flex-col gap-2.5">
+                    {payload.map((entry, index) => (
+                        <div key={index} className="flex items-center justify-between gap-6">
+                            <div className="flex items-center gap-2.5">
+                                <div className="w-3 h-3 rounded-md shadow-sm ring-1 ring-black/10" style={{ backgroundColor: entry.color || entry.payload.fill }} />
+                                <span className="text-text-secondary text-[11px] font-black w-max uppercase tracking-widest">{entry.name}</span>
+                            </div>
+                            <span className="text-text-primary font-black text-sm tabular-nums">{entry.value}</span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    }
+    return null;
+};
+
 const PanelTitle = ({ title, subtitle, Icon }) => (
     <div className="mb-6 flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900/5 text-slate-700 ring-1 ring-slate-900/10">
@@ -190,24 +212,17 @@ const Performance = () => {
                             {missionsPerDayData.length > 0 ? (
                                 <ResponsiveContainer width="100%" height="100%">
                                     <LineChart data={missionsPerDayData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                                        <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontWeight: 600 }} />
-                                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} />
-                                        <Tooltip
-                                            cursor={{ fill: 'transparent' }}
-                                            contentStyle={{
-                                                borderRadius: 12,
-                                                border: 'none',
-                                                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                                            }}
-                                        />
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--text-muted)" strokeOpacity={0.2} />
+                                        <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)', fontWeight: 600, fontSize: 12 }} dy={10} />
+                                        <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)', fontSize: 12, fontWeight: 500 }} dx={-10} />
+                                        <Tooltip cursor={{ stroke: 'var(--text-muted)', strokeWidth: 1, strokeDasharray: '3 3' }} content={<CustomTooltip />} />
                                         <Line
                                             type="monotone"
                                             dataKey="count"
                                             stroke={performanceChartColors.lineMissions}
-                                            strokeWidth={3}
-                                            activeDot={{ r: 7 }}
-                                            dot={{ r: 3, strokeWidth: 2 }}
+                                            strokeWidth={4}
+                                            activeDot={{ r: 7, strokeWidth: 0 }}
+                                            dot={{ r: 4, strokeWidth: 0, fill: performanceChartColors.lineMissions }}
                                             name="Missions"
                                         />
                                     </LineChart>
@@ -244,18 +259,12 @@ const Performance = () => {
                                                 <Cell key={`sev-${entry.name}`} fill={severityPieColors[index % severityPieColors.length]} />
                                             ))}
                                         </Pie>
-                                        <Tooltip
-                                            contentStyle={{
-                                                borderRadius: 12,
-                                                border: 'none',
-                                                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                                            }}
-                                        />
+                                        <Tooltip content={<CustomTooltip />} />
                                         <Legend
                                             verticalAlign="bottom"
                                             height={36}
                                             iconType="circle"
-                                            wrapperStyle={{ fontSize: 13, fontWeight: 600 }}
+                                            wrapperStyle={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}
                                         />
                                     </PieChart>
                                 </ResponsiveContainer>
@@ -278,38 +287,31 @@ const Performance = () => {
                             {etaReductionData.length > 0 ? (
                                 <ResponsiveContainer width="100%" height="100%">
                                     <BarChart data={etaReductionData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12, fontWeight: 600 }} />
-                                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} />
-                                        <Tooltip
-                                            cursor={{ fill: '#f1f5f9' }}
-                                            contentStyle={{
-                                                borderRadius: 12,
-                                                border: 'none',
-                                                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                                            }}
-                                        />
-                                        <Legend verticalAlign="top" wrapperStyle={{ paddingBottom: 16, fontWeight: 600 }} />
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--text-muted)" strokeOpacity={0.2} />
+                                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }} dy={10} />
+                                        <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--text-muted)', fontSize: 12, fontWeight: 500 }} dx={-10} />
+                                        <Tooltip cursor={{ fill: 'var(--text-muted)', opacity: 0.1 }} content={<CustomTooltip />} />
+                                        <Legend verticalAlign="top" wrapperStyle={{ paddingBottom: 24, fontWeight: 600, color: 'var(--text-primary)' }} />
                                         <Bar
                                             dataKey="normal"
-                                            name="Pre-NOVA ETA (min)"
+                                            name="Pre-NOVA ETA"
                                             fill={performanceChartColors.barNormal}
-                                            radius={[4, 4, 0, 0]}
-                                            barSize={20}
+                                            radius={[6, 6, 0, 0]}
+                                            barSize={16}
                                         />
                                         <Bar
                                             dataKey="optimized"
-                                            name="Optimized ETA (min)"
+                                            name="Optimized ETA"
                                             fill={performanceChartColors.barOptimized}
-                                            radius={[4, 4, 0, 0]}
-                                            barSize={20}
+                                            radius={[6, 6, 0, 0]}
+                                            barSize={16}
                                         />
                                         <Bar
                                             dataKey="saved"
-                                            name="Time saved (min)"
+                                            name="Time saved"
                                             fill={performanceChartColors.barSaved}
-                                            radius={[4, 4, 0, 0]}
-                                            barSize={20}
+                                            radius={[6, 6, 0, 0]}
+                                            barSize={16}
                                         />
                                     </BarChart>
                                 </ResponsiveContainer>

@@ -48,8 +48,7 @@ const Sidebar = ({ role: propRole, isCollapsed, setIsCollapsed }) => {
         { name: 'Performance', path: '/performance', icon: ChartLineUp },
         { name: 'Mission History', path: '/mission-history', icon: ClockCounterClockwise },
         { name: 'Hospitals', path: '/hospitals', icon: Hospital },
-        { name: 'Insights', path: '/navigation-insights', icon: Compass },
-        { name: 'Settings', path: '/settings', icon: Gear }
+        { name: 'Insights', path: '/navigation-insights', icon: Compass }
     ];
 
     const tabs = isAdmin ? adminTabs : ambulanceTabs;
