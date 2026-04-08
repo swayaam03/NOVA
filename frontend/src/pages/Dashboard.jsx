@@ -10,8 +10,24 @@ import TripIntelligencePanel from '../components/TripIntelligencePanel';
 import AmbulanceMap from './AmbulanceMap';
 import LiveMissionPanel from '../components/LiveMissionPanel';
 import MissionToast from '../components/MissionToast';
+import { dashboardPageIcons } from '../config/dashboardPage';
 
 const Dashboard = () => {
+    const {
+        emergency: EmergencyIcon,
+        patient: PatientIcon,
+        illness: IllnessIcon,
+        pickup: PickupIcon,
+        hospital: HospitalIcon,
+        accept: AcceptIcon,
+        decline: DeclineIcon,
+        ambulance: AmbulanceIcon,
+        processing: ProcessingIcon,
+        play: PlayIcon,
+        reset: ResetIcon,
+        complete: CompleteIcon,
+    } = dashboardPageIcons;
+
     const { role, token } = useAuth();
     const [trafficData, setTrafficData] = useState({
         lanes: [
@@ -330,39 +346,65 @@ const Dashboard = () => {
 
             {/* ─── Incoming Request Popup (Ambulance Only) ─── */}
             {role === 'ambulance' && incomingRequests.length > 0 && (
-                <div className="fixed top-4 right-4 z-[99999] flex flex-col gap-3 max-w-sm w-full">
+                <div
+                    className="fixed right-4 top-20 z-[99999] flex w-full max-w-sm flex-col gap-3"
+                    role="region"
+                    aria-label="Incoming ambulance requests"
+                >
                     {incomingRequests.slice(0, 3).map((req) => (
                         <div
                             key={req._id}
-                            className="bg-white rounded-2xl border border-red-200 shadow-xl p-4 animate-[slideInRight_0.3s_ease-out]"
+                            className="rounded-2xl border border-rose-200/90 bg-white p-4 shadow-xl motion-safe:animate-[slideInRight_0.3s_ease-out]"
                         >
                             <div className="flex items-start gap-3">
-                                <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center text-lg shrink-0">🚨</div>
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex justify-between items-center">
-                                        <p className="text-xs font-black text-red-600 uppercase tracking-wider">Ambulance Request</p>
-                                        <span className="text-[10px] font-bold text-gray-400">{req.requestId}</span>
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 ring-1 ring-rose-200/60">
+                                    <EmergencyIcon className="h-5 w-5" weight="fill" aria-hidden />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <p className="text-xs font-semibold uppercase tracking-wider text-rose-600">Request</p>
+                                        <span className="shrink-0 text-[10px] font-medium text-slate-400">{req.requestId}</span>
                                     </div>
-                                    <p className="text-sm font-bold text-gray-900 mt-1 truncate">👤 {req.patientName}</p>
-                                    <p className="text-xs font-semibold text-gray-500 mt-0.5">🩺 {req.illness}</p>
-                                    <p className="text-xs font-semibold text-blue-600 mt-1">📍 {req.pickupLocation} → 🏥 {req.hospital}</p>
+                                    <p className="mt-1 flex items-center gap-1.5 truncate text-sm font-semibold text-slate-900">
+                                        <PatientIcon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+                                        {req.patientName}
+                                    </p>
+                                    <p className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                                        <IllnessIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
+                                        {req.illness}
+                                    </p>
+                                    <p className="mt-1 flex flex-wrap items-center gap-1 text-xs font-medium text-sky-700">
+                                        <PickupIcon className="h-3.5 w-3.5 shrink-0 text-sky-500" aria-hidden />
+                                        <span className="truncate">{req.pickupLocation}</span>
+                                        <span className="text-slate-300" aria-hidden>
+                                            →
+                                        </span>
+                                        <HospitalIcon className="h-3.5 w-3.5 shrink-0 text-sky-500" aria-hidden />
+                                        <span className="truncate">{req.hospital}</span>
+                                    </p>
                                 </div>
                             </div>
-                            <div className="flex gap-2 mt-3">
+                            <div className="mt-3 flex gap-2">
                                 <button
+                                    type="button"
                                     onClick={() => handleAcceptRequest(req._id)}
                                     disabled={acceptingId === req._id}
-                                    className="flex-1 bg-green-500 hover:bg-green-600 text-white text-xs font-bold py-2.5 rounded-xl transition-all shadow-sm disabled:opacity-60 flex items-center justify-center gap-1.5"
+                                    className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {acceptingId === req._id ? (
-                                        <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                                    ) : '✓'} Accept
+                                        <ProcessingIcon className="h-4 w-4 motion-safe:animate-spin" weight="bold" aria-hidden />
+                                    ) : (
+                                        <AcceptIcon className="h-4 w-4" weight="bold" aria-hidden />
+                                    )}
+                                    Accept
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={() => handleRejectRequest(req._id)}
-                                    className="flex-1 bg-gray-100 hover:bg-red-50 hover:text-red-600 text-gray-600 text-xs font-bold py-2.5 rounded-xl transition-all"
+                                    className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-100 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
                                 >
-                                    ✕ Decline
+                                    <DeclineIcon className="h-4 w-4" weight="bold" aria-hidden />
+                                    Decline
                                 </button>
                             </div>
                         </div>
@@ -370,9 +412,16 @@ const Dashboard = () => {
                 </div>
             )}
 
-            <style dangerouslySetInnerHTML={{ __html: `
-                @keyframes slideInRight { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
-            `}} />
+            <style
+                dangerouslySetInnerHTML={{
+                    __html: `
+                @keyframes slideInRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+                @media (prefers-reduced-motion: reduce) {
+                  @keyframes slideInRight { from { opacity: 0; } to { opacity: 1; } }
+                }
+            `,
+                }}
+            />
 
             {/* Simplified Header */}
             <div className="relative z-[9999]">
@@ -381,17 +430,25 @@ const Dashboard = () => {
 
             {/* Green Corridor Banner */}
             {emergencyActive && (
-                <div className="mx-2 mb-4 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-red-500 via-red-600 to-orange-500 text-white flex items-center justify-between shadow-lg shadow-red-500/30 animate-pulse-slow">
-                    <div className="flex items-center gap-3">
-                        <span className="text-2xl">🚨</span>
-                        <div>
-                            <span className="font-black text-sm uppercase tracking-widest">Green Corridor Activated</span>
-                            <p className="text-xs font-medium opacity-90 mt-0.5">
-                                Emergency vehicle detected in Lane {emergencyLane} — Signal priority override active
+                <div
+                    role="alert"
+                    aria-live="assertive"
+                    className="mx-2 mb-4 flex items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 px-5 py-3.5 text-white shadow-lg shadow-rose-600/25 motion-safe:animate-pulse"
+                >
+                    <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
+                            <EmergencyIcon className="h-6 w-6" weight="fill" aria-hidden />
+                        </span>
+                        <div className="min-w-0">
+                            <span className="text-sm font-semibold uppercase tracking-wider">Green corridor active</span>
+                            <p className="mt-0.5 text-xs font-medium leading-snug text-white/90">
+                                Emergency in lane {emergencyLane}. Signal priority override is on.
                             </p>
                         </div>
                     </div>
-                    <span className="text-2xl">🚑</span>
+                    <span className="hidden shrink-0 sm:flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
+                        <AmbulanceIcon className="h-6 w-6" weight="fill" aria-hidden />
+                    </span>
                 </div>
             )}
 
@@ -403,42 +460,50 @@ const Dashboard = () => {
             ) : (
                 <div className="flex-1 flex flex-col min-h-0 relative">
                     {/* Action Bar */}
-                    <div className="flex justify-between items-center mb-5 mt-2 lg:mt-0 px-2">
-                        <h2 className="text-xl lg:text-2xl font-black text-gray-800 tracking-tight">Traffic Control Center</h2>
-                        
-                        <div className="flex items-center gap-3">
+                    <div className="mb-5 mt-2 flex flex-col gap-4 px-2 sm:flex-row sm:items-center sm:justify-between lg:mt-0">
+                        <div>
+                            <h2 className="text-xl font-semibold tracking-tight text-slate-900 lg:text-2xl">Traffic control center</h2>
+                            <p className="mt-0.5 text-sm text-slate-500">Lanes, uploads, and simulation for live signal logic.</p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3">
                             {simulationStarted && (
                                 <button
+                                    type="button"
                                     onClick={handleResetSimulation}
-                                    className="px-4 py-2.5 rounded-xl font-bold text-xs lg:text-sm uppercase tracking-widest transition-all bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-700 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 lg:text-sm"
                                 >
+                                    <ResetIcon className="h-4 w-4" aria-hidden />
                                     Reset
                                 </button>
                             )}
-                            
+
                             <button
+                                type="button"
                                 onClick={handleStartSimulation}
                                 disabled={simulationStatus === 'processing'}
-                                className={`px-5 py-2.5 rounded-xl font-black text-xs lg:text-sm uppercase tracking-widest transition-all shadow-md flex items-center gap-2 ${
-                                    simulationStatus === 'processing' ? 'bg-gray-400 text-white cursor-not-allowed' :
-                                    simulationStarted ? 'bg-[#34C759] text-white shadow-[#34C759]/30' :
-                                    'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/30'
+                                className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold uppercase tracking-wide shadow-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 lg:text-sm ${
+                                    simulationStatus === 'processing'
+                                        ? 'cursor-not-allowed bg-slate-400 text-white focus-visible:ring-slate-400'
+                                        : simulationStarted
+                                          ? 'bg-emerald-600 text-white shadow-emerald-600/25 hover:bg-emerald-700 focus-visible:ring-emerald-500'
+                                          : 'bg-sky-600 text-white shadow-sky-600/25 hover:bg-sky-700 focus-visible:ring-sky-500'
                                 }`}
                             >
                                 {simulationStatus === 'processing' && (
-                                    <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                    </svg>
+                                    <ProcessingIcon className="h-4 w-4 motion-safe:animate-spin" weight="bold" aria-hidden />
                                 )}
                                 {simulationStatus === 'idle' && !simulationStarted && (
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <PlayIcon className="h-4 w-4" weight="fill" aria-hidden />
                                 )}
                                 {simulationStatus === 'completed' && simulationStarted && (
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+                                    <CompleteIcon className="h-4 w-4" weight="bold" aria-hidden />
                                 )}
-                                {!simulationStarted && simulationStatus === 'idle' ? 'Start Simulation' :
-                                 simulationStatus === 'processing' ? 'Analyzing traffic...' : 'Update Simulation'}
+                                {!simulationStarted && simulationStatus === 'idle'
+                                    ? 'Start simulation'
+                                    : simulationStatus === 'processing'
+                                      ? 'Analyzing…'
+                                      : 'Update simulation'}
                             </button>
                         </div>
                     </div>

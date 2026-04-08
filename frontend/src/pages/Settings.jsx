@@ -2,43 +2,58 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import TopBar from '../components/TopBar';
 import { apiUrl } from '../services/api';
+import { settingsSectionHeaders, settingsPageIcons } from '../config/settingsPage';
 
+const SectionHeader = ({ spec }) => {
+    const Icon = spec.Icon;
+    return (
+        <h3 className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4 text-lg font-semibold text-slate-900">
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${spec.iconWrap}`}>
+                <Icon className="h-5 w-5" weight="duotone" aria-hidden />
+            </span>
+            {spec.title}
+        </h3>
+    );
+};
 
 const Settings = () => {
-    // Form States
     const [systemConfig, setSystemConfig] = useState({
         signalTimingMode: 'auto',
         defaultCycleDuration: 60,
-        aiOptimization: true
+        aiOptimization: true,
     });
 
     const [trafficControl, setTrafficControl] = useState({
         congestionThreshold: 'medium',
         maxGreenDuration: 120,
-        emergencyOverride: true
+        emergencyOverride: true,
     });
 
     const [corridorSettings, setCorridorSettings] = useState({
         autoGreenCorridor: true,
         activationDelay: 5,
-        ambulancePriority: 'critical'
+        ambulancePriority: 'critical',
     });
 
     const [dataAnalytics, setDataAnalytics] = useState({
         refreshInterval: 30,
         loggingLevel: 'detailed',
-        storeHistoricalData: true
+        storeHistoricalData: true,
     });
 
     const [alerts, setAlerts] = useState({
         emergencyAlerts: true,
         systemWarnings: true,
-        trafficOverload: false
+        trafficOverload: false,
     });
 
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [showSuccessMsj, setShowSuccessMsj] = useState(false);
+
+    const SaveIdleIcon = settingsPageIcons.saveIdle;
+    const SaveBusyIcon = settingsPageIcons.saveBusy;
+    const SuccessIcon = settingsPageIcons.success;
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -49,22 +64,22 @@ const Settings = () => {
                     setSystemConfig({
                         signalTimingMode: data.signalTimingMode || 'auto',
                         defaultCycleDuration: data.defaultCycle || 60,
-                        aiOptimization: data.aiOptimization ?? true
+                        aiOptimization: data.aiOptimization ?? true,
                     });
                     setTrafficControl({
                         congestionThreshold: data.congestionThreshold || 'medium',
                         maxGreenDuration: data.maxGreenDuration || 120,
-                        emergencyOverride: data.emergencyOverride ?? true
+                        emergencyOverride: data.emergencyOverride ?? true,
                     });
                     setCorridorSettings({
                         autoGreenCorridor: data.autoGreenCorridor ?? true,
                         activationDelay: data.activationDelay || 5,
-                        ambulancePriority: data.ambulancePriority || 'high'
+                        ambulancePriority: data.ambulancePriority || 'high',
                     });
                     setDataAnalytics({
                         refreshInterval: data.refreshInterval || 30,
                         loggingLevel: data.loggingLevel || 'detailed',
-                        storeHistoricalData: data.storeHistory ?? true
+                        storeHistoricalData: data.storeHistory ?? true,
                     });
                 }
             } catch (error) {
@@ -76,6 +91,12 @@ const Settings = () => {
 
         fetchSettings();
     }, []);
+
+    useEffect(() => {
+        if (!showSuccessMsj) return undefined;
+        const t = setTimeout(() => setShowSuccessMsj(false), 3200);
+        return () => clearTimeout(t);
+    }, [showSuccessMsj]);
 
     const handleSave = async () => {
         setIsSaving(true);
@@ -91,14 +112,13 @@ const Settings = () => {
             ambulancePriority: corridorSettings.ambulancePriority,
             refreshInterval: dataAnalytics.refreshInterval,
             loggingLevel: dataAnalytics.loggingLevel,
-            storeHistory: dataAnalytics.storeHistoricalData
+            storeHistory: dataAnalytics.storeHistoricalData,
         };
 
         try {
             const res = await axios.post(apiUrl('/api/admin/settings'), payload);
             if (res.status === 200 || res.status === 201) {
                 setShowSuccessMsj(true);
-                setTimeout(() => setShowSuccessMsj(false), 3000);
             }
         } catch (error) {
             console.error('Error saving admin settings:', error);
@@ -107,332 +127,364 @@ const Settings = () => {
         }
     };
 
+    const toggleClass =
+        'relative inline-flex shrink-0 cursor-pointer items-center focus-within:outline-none focus-within:ring-2 focus-within:ring-sky-500 focus-within:ring-offset-2 rounded-full';
+
+    const toggleTrack =
+        'peer h-6 w-11 rounded-full bg-slate-300 transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all peer-checked:bg-sky-600 peer-checked:after:translate-x-full peer-checked:after:border-white';
+
     return (
         <>
-
-            {/* Header Section */}
-            <div className="relative z-[9999] mb-4">
+            <div className="relative z-[9999] mb-2">
                 <TopBar />
             </div>
 
-            <div className="flex-1 flex flex-col gap-6 pb-20">
-
-                {isLoading && (
-                    <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm rounded-3xl">
-                        <div className="flex flex-col items-center gap-4">
-                            <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                            <span className="font-bold text-gray-700">Loading Configuration...</span>
+            <div className="relative flex flex-1 flex-col gap-8 pb-20">
+                {isLoading ? (
+                    <div className="absolute inset-0 z-50 flex items-center justify-center rounded-2xl bg-white/85 backdrop-blur-sm">
+                        <div className="flex flex-col items-center gap-3">
+                            <SaveBusyIcon
+                                className="h-11 w-11 motion-safe:animate-spin text-sky-600"
+                                weight="bold"
+                                aria-hidden
+                            />
+                            <span className="text-sm font-medium text-slate-700">Loading configuration…</span>
+                            <span className="sr-only">Loading</span>
                         </div>
                     </div>
-                )}
+                ) : null}
 
-                {/* Header Row */}
-                <div className="flex justify-between items-end">
+                <header className="flex flex-col gap-4 border-b border-slate-200/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="text-3xl font-black text-gray-900 tracking-tight">Admin Control Panel</h1>
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Admin control panel</h1>
+                        <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-600">
+                            Signal timing, corridor behavior, traffic thresholds, and analytics retention.
+                        </p>
                     </div>
                     <button
+                        type="button"
                         onClick={handleSave}
                         disabled={isSaving}
-                        className={`px-8 py-3 rounded-xl font-bold text-white transition-all shadow-md active:scale-95 flex items-center gap-2 ${isSaving ? 'bg-gray-400' : 'bg-blue-600 hover:bg-blue-700 hover:shadow-lg'}`}
+                        className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-8 py-3 text-sm font-semibold text-white shadow-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 active:scale-[0.98] ${
+                            isSaving ? 'cursor-not-allowed bg-slate-400' : 'bg-sky-600 hover:bg-sky-700 hover:shadow-lg'
+                        }`}
                     >
                         {isSaving ? (
                             <>
-                                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                Saving...
+                                <SaveBusyIcon className="h-5 w-5 motion-safe:animate-spin" weight="bold" aria-hidden />
+                                Saving…
                             </>
                         ) : (
                             <>
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                </svg>
-                                Save Configuration
+                                <SaveIdleIcon className="h-5 w-5" weight="duotone" aria-hidden />
+                                Save configuration
                             </>
                         )}
                     </button>
-                </div>
+                </header>
 
-                {/* Success Toast */}
-                {showSuccessMsj && (
-                    <div className="bg-green-100 border border-green-200 text-green-700 px-4 py-3 rounded-xl shadow-sm flex items-center gap-3 animate-fade-in-up">
-                        <span className="text-xl">✅</span>
-                        <span className="font-semibold text-sm">Settings saved successfully.</span>
+                {showSuccessMsj ? (
+                    <div
+                        role="status"
+                        aria-live="polite"
+                        className="flex items-center gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50 px-4 py-3 text-emerald-900 shadow-sm motion-safe:animate-[settingsToast_0.28s_ease-out]"
+                    >
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                            <SuccessIcon className="h-5 w-5" weight="bold" aria-hidden />
+                        </span>
+                        <span className="text-sm font-medium">Settings saved successfully.</span>
                     </div>
-                )}
+                ) : null}
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-
-                    {/* Left Column Container */}
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                     <div className="flex flex-col gap-6">
-                        
-                        {/* 1. System Configuration */}
-                        <div className="bg-white p-6 rounded-3xl shadow-modern border border-gray-100 flex flex-col gap-5 backdrop-blur-sm">
-                            <h3 className="text-lg font-bold text-gray-800 border-b border-gray-100 pb-4 flex items-center gap-2">
-                                <span className="text-xl">⚙️</span> Core System Settings
-                            </h3>
+                        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                            <SectionHeader spec={settingsSectionHeaders.system} />
 
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-sm font-semibold text-gray-600 ml-1">Signal Timing Mode</label>
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="signal-mode" className="ml-1 text-sm font-medium text-slate-700">
+                                    Signal timing mode
+                                </label>
                                 <select
+                                    id="signal-mode"
                                     value={systemConfig.signalTimingMode}
-                                    onChange={e => setSystemConfig({ ...systemConfig, signalTimingMode: e.target.value })}
-                                    className="w-full p-3 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-blue-500 outline-none transition-all font-medium text-gray-900"
+                                    onChange={(e) => setSystemConfig({ ...systemConfig, signalTimingMode: e.target.value })}
+                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
                                 >
-                                    <option value="auto">Auto (AI Controlled)</option>
-                                    <option value="manual">Manual Override</option>
+                                    <option value="auto">Auto (AI controlled)</option>
+                                    <option value="manual">Manual override</option>
                                 </select>
                             </div>
 
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-sm font-semibold text-gray-600 ml-1">Default Signal Cycle Duration (sec)</label>
+                            <div className="mt-4 flex flex-col gap-2">
+                                <label htmlFor="cycle-duration" className="ml-1 text-sm font-medium text-slate-700">
+                                    Default signal cycle (sec)
+                                </label>
                                 <input
+                                    id="cycle-duration"
                                     type="number"
                                     value={systemConfig.defaultCycleDuration}
-                                    onChange={e => setSystemConfig({ ...systemConfig, defaultCycleDuration: e.target.value })}
-                                    className="w-full p-3 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-blue-500 outline-none transition-all font-medium text-gray-900"
+                                    onChange={(e) => setSystemConfig({ ...systemConfig, defaultCycleDuration: e.target.value })}
+                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
                                 />
                             </div>
 
-                            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100 mt-2">
-                                <div className="flex flex-col pr-4">
-                                    <span className="font-bold text-gray-900 text-sm">AI Optimization</span>
-                                    <span className="text-xs font-medium text-gray-500 mt-1">Enable live AI analytics for adaptive traffic lights.</span>
+                            <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                                <div className="min-w-0 pr-2">
+                                    <span className="text-sm font-semibold text-slate-900">AI optimization</span>
+                                    <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+                                        Adaptive signal timing from live analytics.
+                                    </p>
                                 </div>
-                                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                                <label className={toggleClass}>
                                     <input
                                         type="checkbox"
-                                        className="sr-only peer"
+                                        className="peer sr-only"
                                         checked={systemConfig.aiOptimization}
-                                        onChange={() => setSystemConfig(prev => ({ ...prev, aiOptimization: !prev.aiOptimization }))}
+                                        onChange={() =>
+                                            setSystemConfig((prev) => ({ ...prev, aiOptimization: !prev.aiOptimization }))
+                                        }
                                     />
-                                    <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                    <span className={toggleTrack} aria-hidden />
                                 </label>
                             </div>
                         </div>
 
-                        {/* 3. Emergency Corridor Settings */}
-                        <div className="bg-white p-6 rounded-3xl shadow-modern border border-gray-100 flex flex-col gap-5 backdrop-blur-sm">
-                            <h3 className="text-lg font-bold text-gray-800 border-b border-gray-100 pb-4 flex items-center gap-2">
-                                <span className="text-xl">🚑</span> Emergency Corridor Settings
-                            </h3>
+                        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                            <SectionHeader spec={settingsSectionHeaders.corridor} />
 
-                            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                                <div className="flex flex-col pr-4">
-                                    <span className="font-bold text-gray-900 text-sm">Auto Green Corridor</span>
-                                    <span className="text-xs font-medium text-gray-500 mt-1">Automatically trigger green corridors for detected emergencies.</span>
+                            <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                                <div className="min-w-0 pr-2">
+                                    <span className="text-sm font-semibold text-slate-900">Auto green corridor</span>
+                                    <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+                                        Trigger corridors when emergencies are detected.
+                                    </p>
                                 </div>
-                                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                                <label className={toggleClass}>
                                     <input
                                         type="checkbox"
-                                        className="sr-only peer"
+                                        className="peer sr-only"
                                         checked={corridorSettings.autoGreenCorridor}
-                                        onChange={() => setCorridorSettings(prev => ({ ...prev, autoGreenCorridor: !prev.autoGreenCorridor }))}
+                                        onChange={() =>
+                                            setCorridorSettings((prev) => ({
+                                                ...prev,
+                                                autoGreenCorridor: !prev.autoGreenCorridor,
+                                            }))
+                                        }
                                     />
-                                    <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                    <span className={toggleTrack} aria-hidden />
                                 </label>
                             </div>
 
-                            <div className="flex flex-col gap-1.5 mt-2">
-                                <label className="text-sm font-semibold text-gray-600 ml-1">Corridor Activation Delay (seconds)</label>
+                            <div className="mt-4 flex flex-col gap-2">
+                                <label htmlFor="activation-delay" className="ml-1 text-sm font-medium text-slate-700">
+                                    Corridor activation delay (seconds)
+                                </label>
                                 <input
+                                    id="activation-delay"
                                     type="number"
                                     value={corridorSettings.activationDelay}
-                                    onChange={e => setCorridorSettings({ ...corridorSettings, activationDelay: e.target.value })}
-                                    className="w-full p-3 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-blue-500 outline-none transition-all font-medium text-gray-900"
+                                    onChange={(e) => setCorridorSettings({ ...corridorSettings, activationDelay: e.target.value })}
+                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
                                 />
                             </div>
 
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-sm font-semibold text-gray-600 ml-1">Ambulance Priority Level</label>
+                            <div className="mt-4 flex flex-col gap-2">
+                                <label htmlFor="amb-priority" className="ml-1 text-sm font-medium text-slate-700">
+                                    Ambulance priority level
+                                </label>
                                 <select
+                                    id="amb-priority"
                                     value={corridorSettings.ambulancePriority}
-                                    onChange={e => setCorridorSettings({ ...corridorSettings, ambulancePriority: e.target.value })}
-                                    className="w-full p-3 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-blue-500 outline-none transition-all font-medium text-gray-900"
+                                    onChange={(e) => setCorridorSettings({ ...corridorSettings, ambulancePriority: e.target.value })}
+                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
                                 >
-                                    <option value="high">High (Standard Emergency)</option>
-                                    <option value="critical">Critical (Immediate Override)</option>
+                                    <option value="high">High (standard emergency)</option>
+                                    <option value="critical">Critical (immediate override)</option>
                                 </select>
                             </div>
                         </div>
-
                     </div>
 
-                    {/* Right Column Container */}
                     <div className="flex flex-col gap-6">
-                        
-                        {/* 2. Traffic Control Settings */}
-                        <div className="bg-white p-6 rounded-3xl shadow-modern border border-gray-100 flex flex-col gap-5 backdrop-blur-sm">
-                            <h3 className="text-lg font-bold text-gray-800 border-b border-gray-100 pb-4 flex items-center gap-2">
-                                <span className="text-xl">🚦</span> Traffic Control Settings
-                            </h3>
+                        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                            <SectionHeader spec={settingsSectionHeaders.traffic} />
 
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-sm font-semibold text-gray-600 ml-1">Congestion Threshold</label>
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="congestion" className="ml-1 text-sm font-medium text-slate-700">
+                                    Congestion threshold
+                                </label>
                                 <select
+                                    id="congestion"
                                     value={trafficControl.congestionThreshold}
-                                    onChange={e => setTrafficControl({ ...trafficControl, congestionThreshold: e.target.value })}
-                                    className="w-full p-3 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-blue-500 outline-none transition-all font-medium text-gray-900"
+                                    onChange={(e) => setTrafficControl({ ...trafficControl, congestionThreshold: e.target.value })}
+                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
                                 >
-                                    <option value="low">Low (Standard)</option>
-                                    <option value="medium">Medium (Moderate Traffic)</option>
-                                    <option value="high">High (Heavy Traffic)</option>
+                                    <option value="low">Low (standard)</option>
+                                    <option value="medium">Medium (moderate traffic)</option>
+                                    <option value="high">High (heavy traffic)</option>
                                 </select>
                             </div>
 
-                            <div className="flex flex-col gap-1.5 mt-2">
-                                <label className="text-sm font-semibold text-gray-600 ml-1">Max Green Duration per Signal (sec)</label>
+                            <div className="mt-4 flex flex-col gap-2">
+                                <label htmlFor="max-green" className="ml-1 text-sm font-medium text-slate-700">
+                                    Max green duration per signal (sec)
+                                </label>
                                 <input
+                                    id="max-green"
                                     type="number"
                                     value={trafficControl.maxGreenDuration}
-                                    onChange={e => setTrafficControl({ ...trafficControl, maxGreenDuration: e.target.value })}
-                                    className="w-full p-3 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-blue-500 outline-none transition-all font-medium text-gray-900"
+                                    onChange={(e) => setTrafficControl({ ...trafficControl, maxGreenDuration: e.target.value })}
+                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
                                 />
                             </div>
 
-                            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100 mt-2">
-                                <div className="flex flex-col pr-4">
-                                    <span className="font-bold text-gray-900 text-sm">Emergency Override Mode</span>
-                                    <span className="text-xs font-medium text-gray-500 mt-1">Allow traffic police to manually override signals.</span>
+                            <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                                <div className="min-w-0 pr-2">
+                                    <span className="text-sm font-semibold text-slate-900">Emergency override mode</span>
+                                    <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+                                        Allow traffic police to override signals manually.
+                                    </p>
                                 </div>
-                                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                                <label className={toggleClass}>
                                     <input
                                         type="checkbox"
-                                        className="sr-only peer"
+                                        className="peer sr-only"
                                         checked={trafficControl.emergencyOverride}
-                                        onChange={() => setTrafficControl(prev => ({ ...prev, emergencyOverride: !prev.emergencyOverride }))}
+                                        onChange={() =>
+                                            setTrafficControl((prev) => ({
+                                                ...prev,
+                                                emergencyOverride: !prev.emergencyOverride,
+                                            }))
+                                        }
                                     />
-                                    <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                    <span className={toggleTrack} aria-hidden />
                                 </label>
                             </div>
                         </div>
 
-                        {/* 4. Data & Analytics Settings */}
-                        <div className="bg-white p-6 rounded-3xl shadow-modern border border-gray-100 flex flex-col gap-5 backdrop-blur-sm">
-                            <h3 className="text-lg font-bold text-gray-800 border-b border-gray-100 pb-4 flex items-center gap-2">
-                                <span className="text-xl">📊</span> Data & Analytics Settings
-                            </h3>
+                        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                            <SectionHeader spec={settingsSectionHeaders.data} />
 
-                            <div className="flex flex-col gap-1.5">
-                                <label className="text-sm font-semibold text-gray-600 ml-1">Data Refresh Interval (sec)</label>
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="refresh" className="ml-1 text-sm font-medium text-slate-700">
+                                    Data refresh interval (sec)
+                                </label>
                                 <input
+                                    id="refresh"
                                     type="number"
                                     value={dataAnalytics.refreshInterval}
-                                    onChange={e => setDataAnalytics({ ...dataAnalytics, refreshInterval: e.target.value })}
-                                    className="w-full p-3 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-blue-500 outline-none transition-all font-medium text-gray-900"
+                                    onChange={(e) => setDataAnalytics({ ...dataAnalytics, refreshInterval: e.target.value })}
+                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
                                 />
                             </div>
 
-                            <div className="flex flex-col gap-1.5 mt-2">
-                                <label className="text-sm font-semibold text-gray-600 ml-1">Logging Level</label>
+                            <div className="mt-4 flex flex-col gap-2">
+                                <label htmlFor="logging" className="ml-1 text-sm font-medium text-slate-700">
+                                    Logging level
+                                </label>
                                 <select
+                                    id="logging"
                                     value={dataAnalytics.loggingLevel}
-                                    onChange={e => setDataAnalytics({ ...dataAnalytics, loggingLevel: e.target.value })}
-                                    className="w-full p-3 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-blue-500 outline-none transition-all font-medium text-gray-900"
+                                    onChange={(e) => setDataAnalytics({ ...dataAnalytics, loggingLevel: e.target.value })}
+                                    className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-500/20"
                                 >
-                                    <option value="basic">Basic (Standard Logs)</option>
-                                    <option value="detailed">Detailed (Debug Logs)</option>
+                                    <option value="basic">Basic</option>
+                                    <option value="detailed">Detailed (debug)</option>
                                 </select>
                             </div>
 
-                            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100 mt-2">
-                                <div className="flex flex-col pr-4">
-                                    <span className="font-bold text-gray-900 text-sm">Store Historical Data</span>
-                                    <span className="text-xs font-medium text-gray-500 mt-1">Retain logs and traffic metric history for analytics.</span>
+                            <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                                <div className="min-w-0 pr-2">
+                                    <span className="text-sm font-semibold text-slate-900">Store historical data</span>
+                                    <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+                                        Retain logs and metrics for analytics.
+                                    </p>
                                 </div>
-                                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                                <label className={toggleClass}>
                                     <input
                                         type="checkbox"
-                                        className="sr-only peer"
+                                        className="peer sr-only"
                                         checked={dataAnalytics.storeHistoricalData}
-                                        onChange={() => setDataAnalytics(prev => ({ ...prev, storeHistoricalData: !prev.storeHistoricalData }))}
+                                        onChange={() =>
+                                            setDataAnalytics((prev) => ({
+                                                ...prev,
+                                                storeHistoricalData: !prev.storeHistoricalData,
+                                            }))
+                                        }
                                     />
-                                    <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                    <span className={toggleTrack} aria-hidden />
                                 </label>
                             </div>
                         </div>
-
                     </div>
                 </div>
 
-                {/* 5. Notification Alerts (Full width across bottom layout) */}
-                <div className="bg-white p-6 rounded-3xl shadow-modern border border-gray-100 flex flex-col gap-5 backdrop-blur-sm">
-                    <h3 className="text-lg font-bold text-gray-800 border-b border-gray-100 pb-4 flex items-center gap-2">
-                        <span className="text-xl">🔔</span> Notification Settings
-                    </h3>
+                <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                    <SectionHeader spec={settingsSectionHeaders.alerts} />
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                        {/* Toggle 1 */}
-                        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                            <div className="flex flex-col pr-4">
-                                <span className="font-bold text-gray-900 text-sm">Emergency Alerts</span>
-                                <span className="text-xs font-medium text-gray-500 mt-1">Receive push notifications for critical emergencies.</span>
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                            <div className="min-w-0 pr-2">
+                                <span className="text-sm font-semibold text-slate-900">Emergency alerts</span>
+                                <p className="mt-1 text-xs font-medium text-slate-500">Critical emergency notifications.</p>
                             </div>
-                            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                            <label className={toggleClass}>
                                 <input
                                     type="checkbox"
-                                    className="sr-only peer"
+                                    className="peer sr-only"
                                     checked={alerts.emergencyAlerts}
-                                    onChange={() => setAlerts(prev => ({ ...prev, emergencyAlerts: !prev.emergencyAlerts }))}
+                                    onChange={() => setAlerts((prev) => ({ ...prev, emergencyAlerts: !prev.emergencyAlerts }))}
                                 />
-                                <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                <span className={toggleTrack} aria-hidden />
                             </label>
                         </div>
 
-                        {/* Toggle 2 */}
-                        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                            <div className="flex flex-col pr-4">
-                                <span className="font-bold text-gray-900 text-sm">System Warnings</span>
-                                <span className="text-xs font-medium text-gray-500 mt-1">Alerts on system errors, camera disconnects, etc.</span>
+                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                            <div className="min-w-0 pr-2">
+                                <span className="text-sm font-semibold text-slate-900">System warnings</span>
+                                <p className="mt-1 text-xs font-medium text-slate-500">Errors, camera loss, and faults.</p>
                             </div>
-                            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                            <label className={toggleClass}>
                                 <input
                                     type="checkbox"
-                                    className="sr-only peer"
+                                    className="peer sr-only"
                                     checked={alerts.systemWarnings}
-                                    onChange={() => setAlerts(prev => ({ ...prev, systemWarnings: !prev.systemWarnings }))}
+                                    onChange={() => setAlerts((prev) => ({ ...prev, systemWarnings: !prev.systemWarnings }))}
                                 />
-                                <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                <span className={toggleTrack} aria-hidden />
                             </label>
                         </div>
 
-                        {/* Toggle 3 */}
-                        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                            <div className="flex flex-col pr-4">
-                                <span className="font-bold text-gray-900 text-sm">Traffic Overload Alerts</span>
-                                <span className="text-xs font-medium text-gray-500 mt-1">Notifications when congestion thresholds are exceeded.</span>
+                        <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+                            <div className="min-w-0 pr-2">
+                                <span className="text-sm font-semibold text-slate-900">Traffic overload</span>
+                                <p className="mt-1 text-xs font-medium text-slate-500">When congestion exceeds thresholds.</p>
                             </div>
-                            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                            <label className={toggleClass}>
                                 <input
                                     type="checkbox"
-                                    className="sr-only peer"
+                                    className="peer sr-only"
                                     checked={alerts.trafficOverload}
-                                    onChange={() => setAlerts(prev => ({ ...prev, trafficOverload: !prev.trafficOverload }))}
+                                    onChange={() => setAlerts((prev) => ({ ...prev, trafficOverload: !prev.trafficOverload }))}
                                 />
-                                <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                <span className={toggleTrack} aria-hidden />
                             </label>
                         </div>
-
                     </div>
-                </div> {/* End Notifications */}
+                </div>
             </div>
 
-            <style dangerouslySetInnerHTML={{
-                __html: `
-                @keyframes fadeInUp {
-                    from {
-                        opacity: 0;
-                        transform: translateY(15px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
+            <style
+                dangerouslySetInnerHTML={{
+                    __html: `
+                @keyframes settingsToast { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+                @media (prefers-reduced-motion: reduce) {
+                  @keyframes settingsToast { from { opacity: 0; } to { opacity: 1; } }
                 }
-                .animate-fade-in-up {
-                    animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-                }
-                `}} />
+            `,
+                }}
+            />
         </>
     );
 };

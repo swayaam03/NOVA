@@ -1,54 +1,69 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
+import { peoplePageIcons } from '../config/peoplePortalPage';
 
 const PeopleProfile = () => {
     const { user, role, logout } = useAuth();
+    const { profileEmail: EmailIcon, profileRole: RoleIcon, logout: LogoutIcon } = peoplePageIcons;
 
     return (
-        <div className="flex flex-col gap-5 animate-[fadeIn_0.3s_ease-out]">
-            <div className="text-center">
-                <h1 className="text-2xl font-black text-gray-900 tracking-tight">Your Profile</h1>
-                <p className="text-sm text-gray-500 font-medium mt-1">Account information</p>
-            </div>
+        <div className="flex flex-col gap-6 motion-safe:animate-[peopleProfileFade_0.3s_ease-out]">
+            <header className="text-center">
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Your profile</h1>
+                <p className="mt-1 text-sm font-medium text-slate-500">Account details for the People portal</p>
+            </header>
 
-            {/* Avatar */}
             <div className="flex justify-center">
-                <div className="w-24 h-24 bg-gradient-to-br from-red-400 to-orange-400 rounded-3xl flex items-center justify-center text-white text-4xl font-black shadow-lg shadow-red-500/20">
+                <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-rose-500 to-orange-400 text-3xl font-bold text-white shadow-lg shadow-rose-500/25 ring-1 ring-white/20">
                     {user?.email?.charAt(0)?.toUpperCase() || '?'}
                 </div>
             </div>
 
-            {/* Profile Card */}
-            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-                <div className="divide-y divide-gray-50">
-                    <div className="px-6 py-4 flex justify-between items-center">
-                        <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Email</span>
-                        <span className="text-sm font-bold text-gray-900">{user?.email || '—'}</span>
+            <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/4">
+                <div className="divide-y divide-slate-100">
+                    <div className="flex items-center justify-between gap-4 px-6 py-4">
+                        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                            <EmailIcon className="h-4 w-4 text-slate-400" aria-hidden />
+                            Email
+                        </span>
+                        <span className="text-right text-sm font-semibold text-slate-900">{user?.email || '—'}</span>
                     </div>
-                    <div className="px-6 py-4 flex justify-between items-center">
-                        <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Role</span>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-red-700 rounded-full text-xs font-black border border-red-200">
-                            👤 {role}
+                    <div className="flex items-center justify-between gap-4 px-6 py-4">
+                        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                            <RoleIcon className="h-4 w-4 text-slate-400" aria-hidden />
+                            Role
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-800">
+                            <RoleIcon className="h-3.5 w-3.5 text-rose-600" weight="fill" aria-hidden />
+                            {role}
                         </span>
                     </div>
-                    <div className="px-6 py-4 flex justify-between items-center">
-                        <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">User ID</span>
-                        <span className="text-xs font-mono text-gray-500">{user?.id || '—'}</span>
+                    <div className="flex items-center justify-between gap-4 px-6 py-4">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">User ID</span>
+                        <span className="font-mono text-xs text-slate-500">{user?.id || '—'}</span>
                     </div>
                 </div>
             </div>
 
-            {/* Actions */}
             <button
+                type="button"
                 onClick={logout}
-                className="w-full py-4 bg-gray-900 text-white font-bold rounded-2xl shadow-sm hover:bg-gray-800 active:scale-[0.98] transition-all text-sm"
+                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 py-4 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 motion-safe:active:scale-[0.98]"
             >
-                Sign Out
+                <LogoutIcon className="h-5 w-5" aria-hidden />
+                Sign out
             </button>
 
-            <style dangerouslySetInnerHTML={{ __html: `
-                @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-            `}} />
+            <style
+                dangerouslySetInnerHTML={{
+                    __html: `
+                @keyframes peopleProfileFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+                @media (prefers-reduced-motion: reduce) {
+                  @keyframes peopleProfileFade { from { opacity: 0; } to { opacity: 1; } }
+                }
+            `,
+                }}
+            />
         </div>
     );
 };

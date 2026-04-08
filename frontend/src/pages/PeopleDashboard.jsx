@@ -1,28 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { apiUrl, authHeaders } from '../services/api';
 import { LOCATIONS } from '../data/locations';
 import socket from '../services/socket';
+import { peopleIllnessOptions, peopleStatusSteps, peopleFormLabels, peoplePageIcons } from '../config/peoplePortalPage';
 
-const ILLNESSES = [
-    'Heart Attack',
-    'Accident',
-    'Breathing Issue',
-    'Burns',
-    'Pregnancy',
-    'Stroke',
-    'Other',
-];
-
-const STATUS_STEPS = [
-    { key: 'PENDING', label: 'Request Sent', icon: '📤', color: 'bg-amber-500' },
-    { key: 'ACCEPTED', label: 'Accepted', icon: '✅', color: 'bg-blue-500' },
-    { key: 'EN_ROUTE', label: 'On the Way', icon: '🚑', color: 'bg-green-500' },
-    { key: 'COMPLETED', label: 'Arrived', icon: '🏥', color: 'bg-green-600' },
-];
+const FieldLabel = ({ spec, htmlFor }) => {
+    const Icon = spec.Icon;
+    return (
+        <div className="mb-2">
+            <label
+                htmlFor={htmlFor}
+                className="flex cursor-pointer items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 sm:text-xs sm:tracking-wider"
+            >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 ring-1 ring-slate-200/80">
+                    <Icon className="h-4 w-4" weight="duotone" aria-hidden />
+                </span>
+                <span className="leading-tight">{spec.title}</span>
+            </label>
+            {spec.hint ? (
+                <p className="mt-1.5 pl-[2.75rem] text-xs font-medium leading-snug text-slate-400">{spec.hint}</p>
+            ) : null}
+        </div>
+    );
+};
 
 const PeopleDashboard = () => {
-    const { token, user } = useAuth();
+    const { token } = useAuth();
     const [hospital, setHospital] = useState('');
     const [pickupLocation, setPickupLocation] = useState('');
     const [patientName, setPatientName] = useState('');
@@ -31,50 +35,60 @@ const PeopleDashboard = () => {
     const [error, setError] = useState(null);
     const [activeRequest, setActiveRequest] = useState(null);
 
-    // Fetch most recent active request on mount
-    useEffect(() => {
-        const fetchMyRequests = async () => {
-            try {
-                const res = await fetch(apiUrl('/api/requests/my'), {
-                    headers: authHeaders(token)
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    const active = data.find(r => !['COMPLETED', 'REJECTED'].includes(r.status));
-                    if (active) setActiveRequest(active);
-                }
-            } catch (err) {
-                console.error('Error fetching requests:', err);
+    const {
+        heroAmbulance: HeroAmbulanceIcon,
+        assignedUnit: AssignedAmbulanceIcon,
+        submit: SubmitIcon,
+        loading: LoadingIcon,
+        stepDone: StepDoneIcon,
+    } = peoplePageIcons;
+
+    const PickupIcon = peopleFormLabels.pickup.Icon;
+    const HospitalIcon = peopleFormLabels.hospital.Icon;
+
+    const fetchMyRequests = useCallback(async () => {
+        try {
+            const res = await fetch(apiUrl('/api/requests/my'), {
+                headers: authHeaders(token),
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const active = data.find((r) => !['COMPLETED', 'REJECTED'].includes(r.status));
+                if (active) setActiveRequest(active);
             }
-        };
-        fetchMyRequests();
+        } catch (err) {
+            console.error('Error fetching requests:', err);
+        }
     }, [token]);
 
-    // Real-time status updates
+    useEffect(() => {
+        fetchMyRequests();
+    }, [fetchMyRequests]);
+
     useEffect(() => {
         const handleStatusUpdate = (data) => {
             if (activeRequest && data.requestId === activeRequest.requestId) {
-                setActiveRequest(prev => ({
+                setActiveRequest((prev) => ({
                     ...prev,
                     status: data.status,
-                    assignedAmbulance: data.ambulanceId || prev?.assignedAmbulance
+                    assignedAmbulance: data.ambulanceId || prev?.assignedAmbulance,
                 }));
             }
         };
 
         const handleAccepted = (request) => {
             if (activeRequest && request.requestId === activeRequest.requestId) {
-                setActiveRequest(prev => ({
+                setActiveRequest((prev) => ({
                     ...prev,
                     status: 'ACCEPTED',
-                    assignedAmbulance: request.assignedAmbulance
+                    assignedAmbulance: request.assignedAmbulance,
                 }));
             }
         };
 
         const handleRejected = (request) => {
             if (activeRequest && request.requestId === activeRequest.requestId) {
-                setActiveRequest(prev => ({ ...prev, status: 'REJECTED' }));
+                setActiveRequest((prev) => ({ ...prev, status: 'REJECTED' }));
             }
         };
 
@@ -98,14 +112,13 @@ const PeopleDashboard = () => {
             const res = await fetch(apiUrl('/api/requests'), {
                 method: 'POST',
                 headers: authHeaders(token),
-                body: JSON.stringify({ patientName, illness, hospital, pickupLocation })
+                body: JSON.stringify({ patientName, illness, hospital, pickupLocation }),
             });
 
             const data = await res.json();
             if (!res.ok) throw new Error(data.message || 'Request failed');
 
             setActiveRequest(data);
-            // Reset form
             setPatientName('');
             setIllness('');
             setHospital('');
@@ -121,107 +134,111 @@ const PeopleDashboard = () => {
         setActiveRequest(null);
     };
 
-    const currentStep = activeRequest
-        ? STATUS_STEPS.findIndex(s => s.key === activeRequest.status)
-        : -1;
+    const currentStep = activeRequest ? peopleStatusSteps.findIndex((s) => s.key === activeRequest.status) : -1;
 
-    // ─── Active Request: Status Tracker ───
     if (activeRequest && !['REJECTED'].includes(activeRequest.status)) {
         return (
-            <div className="flex flex-col gap-5 animate-[fadeIn_0.3s_ease-out]">
-                {/* Header */}
-                <div className="text-center">
-                    <h1 className="text-2xl font-black text-gray-900 tracking-tight">Emergency Status</h1>
-                    <p className="text-sm text-gray-500 font-medium mt-1">Tracking your ambulance request</p>
-                </div>
+            <div className="flex flex-col gap-6 motion-safe:animate-[peopleFade_0.3s_ease-out]">
+                <header className="text-center">
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Emergency status</h1>
+                    <p className="mt-1 text-sm font-medium text-slate-500">Live updates for your ambulance request</p>
+                </header>
 
-                {/* Status Card */}
-                <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-                    {/* Request Info Header */}
-                    <div className="bg-gradient-to-r from-red-500 to-orange-500 px-6 py-5 text-white">
-                        <div className="flex justify-between items-start">
+                <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/4">
+                    <div className="bg-gradient-to-r from-rose-600 to-orange-500 px-6 py-5 text-white">
+                        <div className="flex items-start justify-between gap-3">
                             <div>
-                                <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Request ID</p>
-                                <p className="text-lg font-black mt-0.5">{activeRequest.requestId}</p>
+                                <p className="text-[10px] font-semibold uppercase tracking-widest text-white/80">Request ID</p>
+                                <p className="mt-0.5 text-lg font-semibold tabular-nums">{activeRequest.requestId}</p>
                             </div>
-                            <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-bold backdrop-blur-sm">
+                            <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
                                 {activeRequest.status}
                             </span>
                         </div>
                     </div>
 
-                    {/* Patient Details */}
-                    <div className="px-6 py-4 border-b border-gray-50">
+                    <div className="border-b border-slate-100 px-6 py-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Patient</p>
-                                <p className="text-sm font-bold text-gray-900 mt-0.5">{activeRequest.patientName}</p>
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Patient</p>
+                                <p className="mt-0.5 text-sm font-semibold text-slate-900">{activeRequest.patientName}</p>
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Illness</p>
-                                <p className="text-sm font-bold text-red-600 mt-0.5">{activeRequest.illness}</p>
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Emergency</p>
+                                <p className="mt-0.5 text-sm font-semibold text-rose-600">{activeRequest.illness}</p>
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Pickup Location</p>
-                                <p className="text-sm font-bold text-gray-900 mt-0.5">📍 {activeRequest.pickupLocation}</p>
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup</p>
+                                <p className="mt-0.5 flex items-start gap-1.5 text-sm font-semibold text-slate-900">
+                                    <PickupIcon className="mt-0.5 h-4 w-4 shrink-0 text-sky-500" weight="duotone" aria-hidden />
+                                    <span>{activeRequest.pickupLocation}</span>
+                                </p>
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Hospital</p>
-                                <p className="text-sm font-bold text-gray-900 mt-0.5">🏥 {activeRequest.hospital}</p>
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Hospital</p>
+                                <p className="mt-0.5 flex items-start gap-1.5 text-sm font-semibold text-slate-900">
+                                    <HospitalIcon className="mt-0.5 h-4 w-4 shrink-0 text-sky-500" weight="duotone" aria-hidden />
+                                    <span>{activeRequest.hospital}</span>
+                                </p>
                             </div>
                         </div>
                     </div>
 
-                    {/* Assigned Ambulance */}
-                    {activeRequest.assignedAmbulance && (
-                        <div className="px-6 py-3 bg-green-50 border-b border-green-100 flex items-center gap-3">
-                            <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center text-lg">🚑</div>
+                    {activeRequest.assignedAmbulance ? (
+                        <div className="flex items-center gap-3 border-b border-emerald-100 bg-emerald-50 px-6 py-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200/80">
+                                <AssignedAmbulanceIcon className="h-5 w-5" weight="fill" aria-hidden />
+                            </div>
                             <div>
-                                <p className="text-[10px] font-bold text-green-600 uppercase tracking-wider">Assigned Ambulance</p>
-                                <p className="text-sm font-black text-green-900">{activeRequest.assignedAmbulance}</p>
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Assigned unit</p>
+                                <p className="text-sm font-semibold text-emerald-900">{activeRequest.assignedAmbulance}</p>
                             </div>
                         </div>
-                    )}
+                    ) : null}
 
-                    {/* Status Stepper */}
                     <div className="px-6 py-6">
                         <div className="flex flex-col gap-0">
-                            {STATUS_STEPS.map((step, index) => {
+                            {peopleStatusSteps.map((step, index) => {
+                                const StepIcon = step.Icon;
                                 const isActive = index === currentStep;
                                 const isCompleted = index < currentStep;
 
                                 return (
                                     <div key={step.key} className="flex items-start gap-4">
                                         <div className="flex flex-col items-center">
-                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg transition-all ${
-                                                isCompleted ? 'bg-green-100 text-green-600' :
-                                                isActive ? `${step.color} text-white shadow-lg animate-pulse` :
-                                                'bg-gray-100 text-gray-400'
-                                            }`}>
-                                                {isCompleted ? '✓' : step.icon}
+                                            <div
+                                                className={`flex h-10 w-10 items-center justify-center rounded-full text-lg transition-all ${
+                                                    isCompleted
+                                                        ? 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200/80'
+                                                        : isActive
+                                                          ? `${step.activeClass} ring-2 ring-white/40`
+                                                          : 'bg-slate-100 text-slate-400'
+                                                }`}
+                                            >
+                                                {isCompleted ? (
+                                                    <StepDoneIcon className="h-5 w-5" weight="bold" aria-hidden />
+                                                ) : (
+                                                    <StepIcon className="h-5 w-5" weight={isActive ? 'fill' : 'duotone'} aria-hidden />
+                                                )}
                                             </div>
-                                            {index < STATUS_STEPS.length - 1 && (
-                                                <div className={`w-0.5 h-10 ${
-                                                    isCompleted ? 'bg-green-300' : 'bg-gray-200'
-                                                }`}></div>
-                                            )}
+                                            {index < peopleStatusSteps.length - 1 ? (
+                                                <div
+                                                    className={`h-10 w-0.5 ${isCompleted ? 'bg-emerald-300' : 'bg-slate-200'}`}
+                                                    aria-hidden
+                                                />
+                                            ) : null}
                                         </div>
-                                        <div className="pt-2">
-                                            <p className={`text-sm font-bold ${
-                                                isActive ? 'text-gray-900' :
-                                                isCompleted ? 'text-green-600' :
-                                                'text-gray-400'
-                                            }`}>
+                                        <div className="pt-1.5">
+                                            <p
+                                                className={`text-sm font-semibold ${
+                                                    isActive ? 'text-slate-900' : isCompleted ? 'text-emerald-700' : 'text-slate-400'
+                                                }`}
+                                            >
                                                 {step.label}
                                             </p>
-                                            {isActive && (
-                                                <p className="text-xs text-gray-500 font-medium mt-0.5">
-                                                    {step.key === 'PENDING' && 'Waiting for ambulance to accept...'}
-                                                    {step.key === 'ACCEPTED' && 'Ambulance is preparing departure'}
-                                                    {step.key === 'EN_ROUTE' && 'Ambulance is on the way to you'}
-                                                    {step.key === 'COMPLETED' && 'Ambulance has arrived!'}
-                                                </p>
-                                            )}
+                                            {isActive ? (
+                                                <p className="mt-0.5 text-xs font-medium text-slate-500">{step.hint}</p>
+                                            ) : null}
                                         </div>
                                     </div>
                                 );
@@ -230,152 +247,173 @@ const PeopleDashboard = () => {
                     </div>
                 </div>
 
-                {/* New Request Button */}
-                {activeRequest.status === 'COMPLETED' && (
+                {activeRequest.status === 'COMPLETED' ? (
                     <button
+                        type="button"
                         onClick={handleNewRequest}
-                        className="w-full py-4 bg-gray-900 text-white font-bold rounded-2xl shadow-sm hover:bg-gray-800 active:scale-[0.98] transition-all text-sm"
+                        className="min-h-[52px] w-full rounded-2xl bg-slate-900 py-4 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 active:scale-[0.98] motion-safe:active:scale-[0.98]"
                     >
-                        Make New Request
+                        Make new request
                     </button>
-                )}
+                ) : null}
 
-                <style dangerouslySetInnerHTML={{ __html: `
-                    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-                `}} />
+                <style
+                    dangerouslySetInnerHTML={{
+                        __html: `
+                    @keyframes peopleFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+                    @media (prefers-reduced-motion: reduce) {
+                      @keyframes peopleFade { from { opacity: 0; } to { opacity: 1; } }
+                    }
+                `,
+                    }}
+                />
             </div>
         );
     }
 
-    // ─── Request Form ─────────────────────────────────────
     return (
-        <div className="flex flex-col gap-5 animate-[fadeIn_0.3s_ease-out]">
-            {/* Header */}
-            <div className="text-center">
-                <h1 className="text-2xl font-black text-gray-900 tracking-tight">Request Ambulance</h1>
-                <p className="text-sm text-gray-500 font-medium mt-1">Get emergency help immediately</p>
-            </div>
+        <div className="flex flex-col gap-5 sm:gap-6 motion-safe:animate-[peopleFade_0.3s_ease-out]">
+            <header className="text-center px-1">
+                <h1 className="text-[1.375rem] font-semibold leading-tight tracking-tight text-slate-900 sm:text-2xl">
+                    Request ambulance
+                </h1>
+                <p className="mx-auto mt-2 max-w-[20rem] text-sm font-medium leading-relaxed text-slate-500">
+                    Emergency help routed to available units
+                </p>
+            </header>
 
-            {/* Emergency Icon */}
             <div className="flex justify-center">
-                <div className="w-20 h-20 bg-red-50 rounded-3xl flex items-center justify-center text-4xl border-2 border-red-100 shadow-sm">
-                    🚑
+                <div className="flex h-[5.5rem] w-[5.5rem] items-center justify-center rounded-[1.25rem] border border-rose-100/90 bg-gradient-to-b from-rose-50 to-rose-100/80 shadow-[0_8px_24px_rgba(225,29,72,0.12)] ring-1 ring-rose-100/60 sm:h-24 sm:w-24 sm:rounded-3xl">
+                    <HeroAmbulanceIcon className="h-11 w-11 text-rose-600 sm:h-12 sm:w-12" weight="duotone" aria-hidden />
                 </div>
             </div>
 
-            {/* Rejected Notice */}
-            {activeRequest?.status === 'REJECTED' && (
-                <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-center">
-                    <p className="text-sm font-bold text-red-700">Your previous request was declined.</p>
-                    <p className="text-xs text-red-500 mt-1">Please submit a new request below.</p>
+            {activeRequest?.status === 'REJECTED' ? (
+                <div className="rounded-2xl border border-rose-200/90 bg-rose-50 p-4 text-center ring-1 ring-rose-100/60" role="alert">
+                    <p className="text-sm font-semibold text-rose-800">Your previous request was declined.</p>
+                    <p className="mt-1 text-xs font-medium text-rose-600">Submit a new request below.</p>
                 </div>
-            )}
+            ) : null}
 
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 flex flex-col gap-5">
-                {error && (
-                    <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded-lg text-sm text-red-700 font-medium">
+            <form
+                onSubmit={handleSubmit}
+                className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_8px_32px_rgba(15,23,42,0.06)] ring-1 ring-slate-900/[0.03] sm:gap-5 sm:rounded-3xl sm:p-6"
+                noValidate
+            >
+                {error ? (
+                    <div
+                        className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-medium text-rose-800 ring-1 ring-rose-100/80"
+                        role="alert"
+                    >
                         {error}
                     </div>
-                )}
+                ) : null}
 
-                {/* Pickup Location */}
-                <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                        📍 Patient Location (Where to come)
-                    </label>
+                <div>
+                    <FieldLabel spec={peopleFormLabels.pickup} htmlFor="people-pickup" />
                     <select
+                        id="people-pickup"
                         value={pickupLocation}
                         onChange={(e) => setPickupLocation(e.target.value)}
                         required
-                        className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-red-500/20 focus:border-red-500 p-3.5 outline-none transition-all"
+                        aria-required="true"
+                        className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base font-medium text-slate-800 outline-none transition [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 sm:min-h-[48px] sm:text-sm"
                     >
-                        <option value="">Select patient location...</option>
-                        {LOCATIONS.map(loc => (
-                            <option key={loc.id} value={loc.name}>{loc.name}</option>
+                        <option value="">Select patient location…</option>
+                        {LOCATIONS.map((loc) => (
+                            <option key={loc.id} value={loc.name}>
+                                {loc.name}
+                            </option>
                         ))}
                     </select>
                 </div>
 
-                {/* Hospital */}
-                <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                        🏥 Destination Hospital
-                    </label>
+                <div>
+                    <FieldLabel spec={peopleFormLabels.hospital} htmlFor="people-hospital" />
                     <select
+                        id="people-hospital"
                         value={hospital}
                         onChange={(e) => setHospital(e.target.value)}
                         required
-                        className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-red-500/20 focus:border-red-500 p-3.5 outline-none transition-all"
+                        aria-required="true"
+                        className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base font-medium text-slate-800 outline-none transition [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 sm:min-h-[48px] sm:text-sm"
                     >
-                        <option value="">Select hospital...</option>
-                        {LOCATIONS.filter(loc => loc.name !== pickupLocation).map(loc => (
-                            <option key={loc.id} value={loc.name}>{loc.name}</option>
+                        <option value="">Select hospital…</option>
+                        {LOCATIONS.filter((loc) => loc.name !== pickupLocation).map((loc) => (
+                            <option key={loc.id} value={loc.name}>
+                                {loc.name}
+                            </option>
                         ))}
                     </select>
                 </div>
 
-                {/* Patient Name */}
-                <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                        👤 Patient Name
-                    </label>
+                <div>
+                    <FieldLabel spec={peopleFormLabels.patientName} htmlFor="people-patient-name" />
                     <input
+                        id="people-patient-name"
                         type="text"
                         value={patientName}
                         onChange={(e) => setPatientName(e.target.value)}
                         required
+                        aria-required="true"
                         placeholder="Enter patient's full name"
-                        className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-red-500/20 focus:border-red-500 p-3.5 outline-none transition-all placeholder:text-gray-400"
+                        autoComplete="name"
+                        className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base font-medium text-slate-800 outline-none transition placeholder:text-slate-400 [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 sm:min-h-[48px] sm:text-sm"
                     />
                 </div>
 
-                {/* Illness */}
-                <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                        🩺 Emergency Type
-                    </label>
+                <div>
+                    <FieldLabel spec={peopleFormLabels.illness} htmlFor="people-illness" />
                     <select
+                        id="people-illness"
                         value={illness}
                         onChange={(e) => setIllness(e.target.value)}
                         required
-                        className="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm font-semibold rounded-xl focus:ring-2 focus:ring-red-500/20 focus:border-red-500 p-3.5 outline-none transition-all"
+                        aria-required="true"
+                        className="min-h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base font-medium text-slate-800 outline-none transition [-webkit-tap-highlight-color:transparent] focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 sm:min-h-[48px] sm:text-sm"
                     >
-                        <option value="">Select emergency type...</option>
-                        {ILLNESSES.map(i => (
-                            <option key={i} value={i}>{i}</option>
+                        <option value="">Select emergency type…</option>
+                        {peopleIllnessOptions.map((i) => (
+                            <option key={i} value={i}>
+                                {i}
+                            </option>
                         ))}
                     </select>
                 </div>
 
-                {/* Submit */}
                 <button
                     type="submit"
                     disabled={loading || !hospital || !pickupLocation || !patientName || !illness}
-                    className="w-full py-4 bg-red-500 hover:bg-red-600 text-white font-bold rounded-2xl shadow-[0_4px_14px_rgba(239,68,68,0.3)] hover:shadow-[0_6px_20px_rgba(239,68,68,0.4)] active:scale-[0.98] disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none transition-all text-sm flex items-center justify-center gap-2"
+                    className="flex min-h-[54px] w-full touch-manipulation items-center justify-center gap-2 rounded-2xl bg-rose-600 py-4 text-base font-semibold text-white shadow-md shadow-rose-600/25 transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none motion-safe:active:scale-[0.98] sm:text-sm"
                 >
                     {loading ? (
                         <>
-                            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                            Sending Request...
+                            <LoadingIcon className="h-5 w-5 motion-safe:animate-spin" weight="bold" aria-hidden />
+                            Sending request…
                         </>
                     ) : (
-                        <>🚨 Request Ambulance</>
+                        <>
+                            <SubmitIcon className="h-5 w-5" weight="fill" aria-hidden />
+                            Request ambulance
+                        </>
                     )}
                 </button>
             </form>
 
-            {/* Info */}
-            <div className="text-center">
-                <p className="text-xs text-gray-400 font-medium">
-                    Your request will be sent to the nearest available ambulance driver.
-                    <br/>You'll receive real-time status updates.
-                </p>
-            </div>
+            <p className="px-2 pb-1 text-center text-xs font-medium leading-relaxed text-slate-400">
+                Your request goes to available ambulance crews. You will see live status updates on this screen.
+            </p>
 
-            <style dangerouslySetInnerHTML={{ __html: `
-                @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-            `}} />
+            <style
+                dangerouslySetInnerHTML={{
+                    __html: `
+                @keyframes peopleFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+                @media (prefers-reduced-motion: reduce) {
+                  @keyframes peopleFade { from { opacity: 0; } to { opacity: 1; } }
+                }
+            `,
+                }}
+            />
         </div>
     );
 };

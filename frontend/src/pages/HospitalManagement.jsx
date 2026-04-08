@@ -1,7 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import TopBar from '../components/TopBar';
 import { apiUrl, authHeaders } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import {
+    statCardsSpec,
+    loadFilterSpec,
+    loadBadgeSpec,
+    availabilityBarSpec,
+    modalStatSpec,
+    pageIcons,
+    loadDotToneClass,
+} from '../config/hospitalsPage';
 
 const HospitalManagement = () => {
     const { token } = useAuth();
@@ -11,16 +20,25 @@ const HospitalManagement = () => {
     const [loadFilter, setLoadFilter] = useState('all');
     const [selectedHospital, setSelectedHospital] = useState(null);
 
-    useEffect(() => {
-        fetchHospitals();
-        const interval = setInterval(fetchHospitals, 15000); // Refresh every 15s
-        return () => clearInterval(interval);
-    }, [token]);
+    const {
+        search: SearchIcon,
+        hospital: HospitalIcon,
+        empty: EmptyIcon,
+        location: MapPinIcon,
+        close: CloseIcon,
+        coords: CrosshairIcon,
+        detail: DetailIcon,
+        loading: LoadingIcon,
+        emergency: EmergencyIcon,
+        clock: ClockIcon,
+        ambulance: AmbulanceIcon,
+        dot: DotIcon,
+    } = pageIcons;
 
-    const fetchHospitals = async () => {
+    const fetchHospitals = useCallback(async () => {
         try {
             const res = await fetch(apiUrl('/api/hospitals'), {
-                headers: authHeaders(token)
+                headers: authHeaders(token),
             });
             if (res.ok) {
                 const data = await res.json();
@@ -31,53 +49,96 @@ const HospitalManagement = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [token]);
 
-    // ─── Derived Stats ────────────────────────
+    useEffect(() => {
+        fetchHospitals();
+        const interval = setInterval(fetchHospitals, 15000);
+        return () => clearInterval(interval);
+    }, [fetchHospitals]);
+
+    useEffect(() => {
+        if (!selectedHospital) return;
+        const onKey = (e) => {
+            if (e.key === 'Escape') setSelectedHospital(null);
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [selectedHospital]);
+
     const totalAmbulances = hospitals.reduce((s, h) => s + h.totalAmbulances, 0);
     const totalAvailable = hospitals.reduce((s, h) => s + h.availableAmbulances, 0);
     const totalEmergencies = hospitals.reduce((s, h) => s + h.activeEmergencies, 0);
-    const avgResponse = hospitals.length > 0
-        ? Math.round(hospitals.reduce((s, h) => s + h.avgResponseTime, 0) / hospitals.length)
-        : 0;
+    const avgResponse =
+        hospitals.length > 0
+            ? Math.round(hospitals.reduce((s, h) => s + h.avgResponseTime, 0) / hospitals.length)
+            : 0;
 
-    // ─── Filter & Search ──────────────────────
+    const summary = useMemo(
+        () => ({
+            hospitalCount: hospitals.length,
+            fleetAvailable: totalAvailable,
+            fleetTotal: totalAmbulances,
+            emergencies: totalEmergencies,
+            avgResponse,
+        }),
+        [hospitals.length, totalAvailable, totalAmbulances, totalEmergencies, avgResponse]
+    );
+
     const filtered = hospitals
-        .filter(h => loadFilter === 'all' || h.load === loadFilter)
-        .filter(h => h.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                     h.location.toLowerCase().includes(searchQuery.toLowerCase()));
+        .filter((h) => loadFilter === 'all' || h.load === loadFilter)
+        .filter(
+            (h) =>
+                h.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                h.location.toLowerCase().includes(searchQuery.toLowerCase())
+        );
 
-    // ─── Load Badge Component ─────────────────
     const LoadBadge = ({ load }) => {
-        const config = {
-            low:    { label: 'Low Load',    bg: 'bg-emerald-100', text: 'text-emerald-700', dot: 'bg-emerald-500' },
-            medium: { label: 'Medium Load', bg: 'bg-amber-100',   text: 'text-amber-700',   dot: 'bg-amber-500' },
-            high:   { label: 'High Load',   bg: 'bg-red-100',     text: 'text-red-700',     dot: 'bg-red-500' },
-        };
-        const c = config[load] || config.low;
+        const c = loadBadgeSpec[load] || loadBadgeSpec.low;
         return (
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-black tracking-wide ${c.bg} ${c.text}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${c.dot} animate-pulse`}></span>
+            <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide ${c.bg} ${c.text}`}
+            >
+                <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${c.dot} ${c.pulse ? 'motion-safe:animate-pulse' : ''}`}
+                    aria-hidden
+                />
                 {c.label}
             </span>
         );
     };
 
-    // ─── Ambulance Availability Bar ───────────
+    const barClassForPct = (pct) => {
+        const t = availabilityBarSpec.thresholds.find((row) => pct >= row.minPct);
+        return t ? t.bar : availabilityBarSpec.thresholds[availabilityBarSpec.thresholds.length - 1].bar;
+    };
+
     const AvailabilityBar = ({ available, total }) => {
         const pct = total > 0 ? (available / total) * 100 : 0;
-        const color = pct > 60 ? 'bg-emerald-500' : pct > 30 ? 'bg-amber-500' : 'bg-red-500';
+        const barColor = barClassForPct(pct);
         return (
             <div className="w-full">
-                <div className="flex justify-between items-center mb-1.5">
-                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Ambulances</span>
-                    <span className="text-xs font-black text-gray-700">{available}/{total}</span>
+                <div className="mb-1.5 flex items-center justify-between">
+                    <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        <AmbulanceIcon className="h-3.5 w-3.5 text-slate-400" weight="duotone" aria-hidden />
+                        Ambulances
+                    </span>
+                    <span className="text-xs font-semibold tabular-nums text-slate-800">
+                        {available}/{total}
+                    </span>
                 </div>
-                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div
+                    className={`h-2 w-full overflow-hidden rounded-full ${availabilityBarSpec.track}`}
+                    role="progressbar"
+                    aria-valuenow={Math.round(pct)}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`Ambulance availability ${Math.round(pct)} percent`}
+                >
                     <div
-                        className={`h-full rounded-full transition-all duration-700 ease-out ${color}`}
+                        className={`h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${barColor}`}
                         style={{ width: `${pct}%` }}
-                    ></div>
+                    />
                 </div>
             </div>
         );
@@ -86,9 +147,16 @@ const HospitalManagement = () => {
     if (loading) {
         return (
             <>
-                <div className="relative z-[9999]"><TopBar /></div>
-                <div className="flex-1 flex items-center justify-center min-h-[500px]">
-                    <div className="w-16 h-16 border-4 border-gray-300 border-t-gray-800 rounded-full animate-spin"></div>
+                <div className="relative z-[9999]">
+                    <TopBar />
+                </div>
+                <div className="flex min-h-[min(70dvh,560px)] flex-1 items-center justify-center">
+                    <LoadingIcon
+                        className="h-14 w-14 motion-safe:animate-spin text-slate-700"
+                        weight="bold"
+                        aria-hidden
+                    />
+                    <span className="sr-only">Loading hospitals</span>
                 </div>
             </>
         );
@@ -96,199 +164,233 @@ const HospitalManagement = () => {
 
     return (
         <>
-            <div className="relative z-[9999]"><TopBar /></div>
+            <div className="relative z-[9999]">
+                <TopBar />
+            </div>
 
-            <div className="flex-1 w-full flex flex-col gap-6">
+            <div className="flex w-full flex-1 flex-col gap-8">
+                <header className="border-b border-slate-200/80 pb-6">
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Hospitals</h1>
+                    <p className="mt-1 max-w-2xl text-base leading-relaxed text-slate-600">
+                        Monitor facility load, ambulance availability, and network response times in one place.
+                    </p>
+                </header>
 
-                {/* ─── Summary Cards ───────────────────── */}
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col gap-2">
-                        <div className="text-gray-500 text-sm font-bold uppercase tracking-wider">Hospitals</div>
-                        <div className="text-3xl font-black text-gray-900">{hospitals.length}</div>
-                    </div>
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col gap-2">
-                        <div className="text-gray-500 text-sm font-bold uppercase tracking-wider">Fleet Available</div>
-                        <div className="text-3xl font-black text-emerald-600">{totalAvailable}<span className="text-lg text-gray-400 font-bold">/{totalAmbulances}</span></div>
-                    </div>
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col gap-2">
-                        <div className="text-gray-500 text-sm font-bold uppercase tracking-wider">Active Emergencies</div>
-                        <div className="text-3xl font-black text-red-600">{totalEmergencies}</div>
-                    </div>
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col gap-2">
-                        <div className="text-gray-500 text-sm font-bold uppercase tracking-wider">Avg Response</div>
-                        <div className="text-3xl font-black text-blue-600">{avgResponse} <span className="text-lg">min</span></div>
-                    </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    {statCardsSpec.map(({ id, label, sublabel, Icon, iconWrap, format, statKey, statKeyNum, statKeyDen, suffix }) => (
+                        <div
+                            key={id}
+                            className="group flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white/90 p-5 shadow-sm ring-1 ring-slate-900/4 transition duration-200 ease-out motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:shadow-md"
+                        >
+                            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconWrap}`}>
+                                <Icon className="h-6 w-6" weight="duotone" aria-hidden />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+                                <p className="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-slate-900">
+                                    {format === 'fraction' ? (
+                                        <>
+                                            {summary[statKeyNum]}
+                                            <span className="text-base font-medium text-slate-400">/{summary[statKeyDen]}</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            {summary[statKey]}
+                                            {suffix || ''}
+                                        </>
+                                    )}
+                                </p>
+                                <p className="mt-0.5 text-xs text-slate-500">{sublabel}</p>
+                            </div>
+                        </div>
+                    ))}
                 </div>
 
-                {/* ─── Filters ─────────────────────────── */}
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    {/* Search */}
-                    <div className="relative w-full sm:w-72">
-                        <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
+                <section
+                    aria-label="Search and filters"
+                    className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm ring-1 ring-slate-900/4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                    <div className="relative w-full sm:w-80">
+                        <label htmlFor="hospital-search" className="sr-only">
+                            Search hospitals
+                        </label>
+                        <SearchIcon
+                            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                            aria-hidden
+                        />
                         <input
-                            type="text"
-                            placeholder="Search hospitals..."
+                            id="hospital-search"
+                            type="search"
+                            autoComplete="off"
+                            placeholder="Search by name or area…"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-800 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-gray-400"
+                            className="min-h-[48px] w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20"
                         />
                     </div>
 
-                    {/* Load Filter Pills */}
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 hide-scrollbar">
-                        {[
-                            { key: 'all',    label: 'All' },
-                            { key: 'low',    label: '🟢 Low' },
-                            { key: 'medium', label: '🟡 Medium' },
-                            { key: 'high',   label: '🔴 High' },
-                        ].map(f => (
+                    <div
+                        className="flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:pb-0 [&::-webkit-scrollbar]:hidden"
+                        role="group"
+                        aria-label="Filter by load level"
+                    >
+                        {loadFilterSpec.map(({ key, label, tone, useDot }) => (
                             <button
-                                key={f.key}
-                                onClick={() => setLoadFilter(f.key)}
-                                className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors ${
-                                    loadFilter === f.key
-                                        ? 'bg-gray-900 text-white'
-                                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                key={key}
+                                type="button"
+                                onClick={() => setLoadFilter(key)}
+                                aria-pressed={loadFilter === key}
+                                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 ${
+                                    loadFilter === key
+                                        ? 'bg-slate-900 text-white'
+                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                                 }`}
                             >
-                                {f.label}
+                                {useDot && (
+                                    <DotIcon className={`h-2 w-2 shrink-0 ${loadDotToneClass[tone]}`} weight="fill" aria-hidden />
+                                )}
+                                {label}
                             </button>
                         ))}
                     </div>
-                </div>
+                </section>
 
-                {/* ─── Hospital Grid ───────────────────── */}
                 {filtered.length === 0 ? (
-                    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-12 text-center">
-                        <div className="text-4xl mb-3">🏥</div>
-                        <h3 className="text-gray-900 font-bold mb-1">No hospitals found</h3>
-                        <p className="text-sm text-gray-400">Try adjusting your search or filters.</p>
+                    <div className="rounded-2xl border border-slate-200/90 bg-white px-8 py-16 text-center shadow-sm ring-1 ring-slate-900/4">
+                        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                            <EmptyIcon className="h-9 w-9" weight="duotone" aria-hidden />
+                        </div>
+                        <h2 className="text-lg font-semibold text-slate-900">No hospitals match</h2>
+                        <p className="mt-1 text-sm text-slate-500">Try another search term or load filter.</p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                        {filtered.map(hospital => (
-                            <div
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                        {filtered.map((hospital) => (
+                            <button
                                 key={hospital.id}
-                                className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-all group cursor-pointer"
+                                type="button"
                                 onClick={() => setSelectedHospital(hospital)}
+                                className="group w-full rounded-2xl border border-slate-200/90 bg-white text-left shadow-sm ring-1 ring-slate-900/4 transition duration-200 ease-out hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5"
                             >
-                                {/* Card Header */}
                                 <div className="p-5 pb-4">
-                                    <div className="flex justify-between items-start mb-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-xl shadow-sm flex-shrink-0">
-                                                🏥
-                                            </div>
-                                            <div>
-                                                <h3 className="font-bold text-gray-900 text-sm group-hover:text-blue-600 transition-colors">{hospital.name}</h3>
-                                                <p className="text-xs text-gray-500 font-medium flex items-center gap-1 mt-0.5">
-                                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                                                    {hospital.location}
+                                    <div className="mb-4 flex items-start justify-between gap-3">
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-700 ring-1 ring-sky-500/15">
+                                                <HospitalIcon className="h-6 w-6" weight="duotone" aria-hidden />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <h3 className="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-sky-700">
+                                                    {hospital.name}
+                                                </h3>
+                                                <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-slate-500">
+                                                    <MapPinIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
+                                                    <span className="truncate">{hospital.location}</span>
                                                 </p>
                                             </div>
                                         </div>
                                         <LoadBadge load={hospital.load} />
                                     </div>
-
-                                    {/* Ambulance Availability */}
-                                    <AvailabilityBar available={hospital.availableAmbulances} total={hospital.totalAmbulances} />
+                                    <AvailabilityBar
+                                        available={hospital.availableAmbulances}
+                                        total={hospital.totalAmbulances}
+                                    />
                                 </div>
 
-                                {/* Stats Footer */}
-                                <div className="border-t border-gray-100 px-5 py-3.5 flex items-center justify-between bg-gray-50/50">
-                                    <div className="flex items-center gap-1.5">
-                                        <span className="text-red-500 text-sm">🚨</span>
-                                        <span className="text-xs font-bold text-gray-600">{hospital.activeEmergencies} active</span>
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                        <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" strokeWidth={2} /><polyline points="12 6 12 12 16 14" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
-                                        <span className="text-xs font-bold text-gray-600">~{hospital.avgResponseTime} min avg</span>
-                                    </div>
-                                    <button
-                                        onClick={(e) => { e.stopPropagation(); setSelectedHospital(hospital); }}
-                                        className="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors"
-                                    >
-                                        View Details →
-                                    </button>
+                                <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3.5">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                                        <EmergencyIcon className="h-4 w-4 text-rose-500" weight="duotone" aria-hidden />
+                                        {hospital.activeEmergencies} active
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
+                                        <ClockIcon className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+                                        ~{hospital.avgResponseTime} min avg
+                                    </span>
+                                    <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-sky-700">
+                                        Details
+                                        <DetailIcon className="h-3.5 w-3.5" aria-hidden />
+                                    </span>
                                 </div>
-                            </div>
+                            </button>
                         ))}
                     </div>
                 )}
             </div>
 
-            {/* ─── Hospital Detail Modal ───────────── */}
             {selectedHospital && (
-                <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-3xl p-8 max-w-lg w-full shadow-2xl relative animate-in fade-in zoom-in duration-200">
+                <div
+                    className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm motion-safe:animate-[hospitalModalBackdrop_0.2s_ease-out]"
+                    role="presentation"
+                    onClick={() => setSelectedHospital(null)}
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="hospital-modal-title"
+                        className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200/80 bg-white p-8 shadow-2xl motion-safe:animate-[hospitalModalPanel_0.22s_ease-out]"
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         <button
+                            type="button"
                             onClick={() => setSelectedHospital(null)}
-                            className="absolute top-4 right-4 text-gray-400 hover:text-gray-800 transition-colors"
+                            aria-label="Close hospital details"
+                            className="absolute right-4 top-4 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
                         >
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
+                            <CloseIcon className="h-6 w-6" aria-hidden />
                         </button>
 
-                        {/* Hospital Header */}
-                        <div className="flex items-center gap-4 mb-6">
-                            <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-3xl shadow-sm">
-                                🏥
+                        <div className="mb-6 flex items-center gap-4 pr-10">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-700 ring-1 ring-sky-500/15">
+                                <HospitalIcon className="h-8 w-8" weight="duotone" aria-hidden />
                             </div>
-                            <div>
-                                <h2 className="text-xl font-black text-gray-900">{selectedHospital.name}</h2>
-                                <p className="text-sm text-gray-500 font-medium flex items-center gap-1 mt-0.5">
-                                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            <div className="min-w-0">
+                                <h2 id="hospital-modal-title" className="text-xl font-semibold text-slate-900">
+                                    {selectedHospital.name}
+                                </h2>
+                                <p className="mt-1 flex items-center gap-1 text-sm font-medium text-slate-500">
+                                    <MapPinIcon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
                                     {selectedHospital.location}
                                 </p>
                             </div>
                         </div>
 
-                        {/* Status Badge */}
                         <div className="mb-6">
                             <LoadBadge load={selectedHospital.load} />
                         </div>
 
-                        {/* Stats Grid */}
-                        <div className="grid grid-cols-2 gap-4 mb-6">
-                            <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                                <div className="text-sm text-gray-500 font-semibold mb-1">Total Ambulances</div>
-                                <div className="text-2xl font-black text-gray-900">{selectedHospital.totalAmbulances}</div>
-                            </div>
-                            <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
-                                <div className="text-sm text-emerald-600 font-semibold mb-1">Available</div>
-                                <div className="text-2xl font-black text-emerald-700">{selectedHospital.availableAmbulances}</div>
-                            </div>
-                            <div className="bg-red-50 p-4 rounded-xl border border-red-100">
-                                <div className="text-sm text-red-500 font-semibold mb-1">Active Emergencies</div>
-                                <div className="text-2xl font-black text-red-700">{selectedHospital.activeEmergencies}</div>
-                            </div>
-                            <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
-                                <div className="text-sm text-blue-500 font-semibold mb-1">Avg Response</div>
-                                <div className="text-2xl font-black text-blue-700">{selectedHospital.avgResponseTime} <span className="text-sm">min</span></div>
-                            </div>
+                        <div className="mb-6 grid grid-cols-2 gap-4">
+                            {modalStatSpec.map(({ label, valueKey, wrap, labelClass, valueClass, suffix }) => (
+                                <div key={valueKey} className={`rounded-xl border p-4 ${wrap}`}>
+                                    <div className={`mb-1 text-sm font-medium ${labelClass}`}>{label}</div>
+                                    <div className={`text-2xl font-semibold tabular-nums ${valueClass}`}>
+                                        {selectedHospital[valueKey]}
+                                        {suffix || ''}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
 
-                        {/* Availability Bar */}
                         <div className="mb-6">
-                            <AvailabilityBar available={selectedHospital.availableAmbulances} total={selectedHospital.totalAmbulances} />
+                            <AvailabilityBar
+                                available={selectedHospital.availableAmbulances}
+                                total={selectedHospital.totalAmbulances}
+                            />
                         </div>
 
-                        {/* Coordinates */}
-                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 mb-6">
-                            <div className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1">Coordinates</div>
-                            <div className="text-sm font-bold text-gray-700">
+                        <div className="mb-6 rounded-xl border border-slate-100 bg-slate-50 p-4">
+                            <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                <CrosshairIcon className="h-4 w-4 text-slate-400" aria-hidden />
+                                Coordinates
+                            </p>
+                            <p className="text-sm font-medium tabular-nums text-slate-800">
                                 {selectedHospital.coords[0].toFixed(4)}°N, {selectedHospital.coords[1].toFixed(4)}°E
-                            </div>
+                            </p>
                         </div>
 
-                        {/* Close Button */}
                         <div className="flex justify-end">
                             <button
+                                type="button"
                                 onClick={() => setSelectedHospital(null)}
-                                className="px-6 py-2.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition-colors"
+                                className="min-h-[48px] rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2"
                             >
                                 Close
                             </button>
@@ -296,6 +398,19 @@ const HospitalManagement = () => {
                     </div>
                 </div>
             )}
+
+            <style
+                dangerouslySetInnerHTML={{
+                    __html: `
+                @keyframes hospitalModalBackdrop { from { opacity: 0; } to { opacity: 1; } }
+                @keyframes hospitalModalPanel { from { opacity: 0; transform: scale(0.98) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+                @media (prefers-reduced-motion: reduce) {
+                  @keyframes hospitalModalBackdrop { from { opacity: 1; } to { opacity: 1; } }
+                  @keyframes hospitalModalPanel { from { opacity: 1; } to { opacity: 1; } }
+                }
+            `,
+                }}
+            />
         </>
     );
 };

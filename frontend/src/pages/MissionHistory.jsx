@@ -1,72 +1,122 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import TopBar from '../components/TopBar';
-import { apiUrl } from '../services/api';
+import { apiUrl, authHeaders } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import {
-    BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell
-} from 'recharts';
+    missionSummaryStatSpec,
+    missionFilterSpec,
+    missionChartSpec,
+    missionModalFieldSpec,
+    pageIcons,
+} from '../config/missionHistoryPage';
+import { Clock } from '@phosphor-icons/react';
 
-// Simple modal component for Mission Details
+const PanelTitle = ({ title, subtitle, Icon }) => (
+    <div className="mb-6 flex items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900/5 text-slate-700 ring-1 ring-slate-900/10">
+            <Icon className="h-5 w-5" weight="duotone" aria-hidden />
+        </span>
+        <div>
+            <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+            {subtitle ? <p className="text-sm text-slate-500">{subtitle}</p> : null}
+        </div>
+    </div>
+);
+
+const statusBadgeClass = (status) => {
+    const s = (status || 'Completed').toLowerCase();
+    if (s === 'completed') return 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200/80';
+    return 'bg-amber-100 text-amber-800 ring-1 ring-amber-200/80';
+};
+
 const MissionDetailModal = ({ mission, onClose }) => {
+    const { close: CloseIcon } = pageIcons;
+
+    useEffect(() => {
+        if (!mission) return undefined;
+        const onKey = (e) => {
+            if (e.key === 'Escape') onClose();
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [mission, onClose]);
+
     if (!mission) return null;
 
     return (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-3xl p-8 max-w-lg w-full shadow-2xl relative animate-in fade-in zoom-in duration-200">
+        <div
+            className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+            role="presentation"
+            onClick={onClose}
+        >
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="mission-modal-title"
+                className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200/80 bg-white p-8 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+            >
                 <button
+                    type="button"
                     onClick={onClose}
-                    className="absolute top-4 right-4 text-gray-400 hover:text-gray-800 transition-colors"
+                    aria-label="Close mission details"
+                    className="absolute right-4 top-4 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
                 >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                    <CloseIcon className="h-6 w-6" aria-hidden />
                 </button>
-                <div className="mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900">Mission #{mission.missionId}</h2>
-                    <span className={`mt-2 inline-block px-3 py-1 text-sm font-semibold rounded-full ${mission.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                <div className="mb-6 pr-10">
+                    <h2 id="mission-modal-title" className="text-2xl font-semibold text-slate-900">
+                        Mission #{mission.missionId}
+                    </h2>
+                    <span
+                        className={`mt-3 inline-block rounded-full px-3 py-1 text-sm font-semibold ${statusBadgeClass(mission.status)}`}
+                    >
                         {mission.status || 'Completed'}
                     </span>
                 </div>
 
                 <div className="space-y-4">
-                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 flex flex-col gap-2">
-                        <div className="flex items-center gap-2 text-gray-700">
-                            <span className="font-bold">From:</span> {mission.source}
+                    <div className="flex flex-col gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
+                        <div className="flex items-center gap-2 text-sm text-slate-700">
+                            <span className="font-semibold text-slate-900">From:</span>
+                            <span>{mission.source}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-gray-700">
-                            <span className="font-bold">To:</span> {mission.destination}
+                        <div className="flex items-center gap-2 text-sm text-slate-700">
+                            <span className="font-semibold text-slate-900">To:</span>
+                            <span>{mission.destination}</span>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                            <div className="text-sm text-gray-500 font-semibold mb-1">Distance</div>
-                            <div className="text-lg font-bold text-gray-900">{mission.distance} km</div>
-                        </div>
-                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                            <div className="text-sm text-gray-500 font-semibold mb-1">Signals Cleared</div>
-                            <div className="text-lg font-bold text-gray-900">{mission.signalsCleared}</div>
-                        </div>
-                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                            <div className="text-sm text-gray-500 font-semibold mb-1">Normal ETA</div>
-                            <div className="text-lg font-bold text-gray-900">{mission.normalETA} min</div>
-                        </div>
-                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                            <div className="text-sm text-gray-500 font-semibold mb-1">Optimized ETA</div>
-                            <div className="text-lg font-bold text-green-600">{mission.optimizedETA} min</div>
-                        </div>
+                        {missionModalFieldSpec.map(({ label, valueKey, suffix, Icon: FieldIcon, valueClass }) => (
+                            <div key={valueKey} className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                                <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                    <FieldIcon className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+                                    {label}
+                                </div>
+                                <div className={`text-lg font-semibold tabular-nums text-slate-900 ${valueClass || ''}`}>
+                                    {mission[valueKey]}
+                                    {suffix || ''}
+                                </div>
+                            </div>
+                        ))}
                     </div>
 
-                    <div className="bg-blue-50 border border-blue-100 p-4 rounded-xl mt-4 flex items-center justify-between">
-                        <span className="font-bold text-blue-900">Total Time Saved</span>
-                        <span className="text-xl font-black text-blue-600">{mission.timeSaved} min</span>
+                    <div className="flex items-center justify-between rounded-xl border border-sky-200/80 bg-sky-50 p-4">
+                        <span className="flex items-center gap-2 font-semibold text-sky-900">
+                            <Clock className="h-5 w-5 text-sky-600" weight="duotone" aria-hidden />
+                            Total time saved
+                        </span>
+                        <span className="text-xl font-semibold tabular-nums text-sky-700">{mission.timeSaved} min</span>
                     </div>
                 </div>
 
                 <div className="mt-8 flex justify-end">
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="px-6 py-2.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition-colors"
+                        className="min-h-[48px] rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2"
                     >
                         Close
                     </button>
@@ -84,255 +134,335 @@ const MissionHistory = () => {
     const [filterBy, setFilterBy] = useState('all');
     const [selectedMission, setSelectedMission] = useState(null);
 
-    useEffect(() => {
-        fetchMissions();
-        const interval = setInterval(fetchMissions, 10000);
-        return () => clearInterval(interval);
-    }, [token]);
+    const { loading: LoadingIcon, empty: EmptyIcon, route: RouteIcon, trend: TrendIcon } = pageIcons;
 
-    const fetchMissions = async () => {
+    const fetchMissions = useCallback(async () => {
         try {
             const response = await fetch(apiUrl('/api/missions'), {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
+                headers: authHeaders(token),
             });
             if (response.ok) {
                 const data = await response.json();
                 setMissions(data);
             } else {
-                console.error("Failed to fetch missions");
-                // Fallback to empty if fails
                 setMissions([]);
             }
         } catch (error) {
-            console.error("Error fetching missions:", error);
+            console.error('Error fetching missions:', error);
         } finally {
             setLoading(false);
         }
-    };
+    }, [token]);
 
-    // Derived Statistics
-    const totalMissions = missions.length;
-    const totalTimeSavedMins = missions.reduce((acc, m) => acc + (m.timeSaved || 0), 0);
-    const totalTimeSavedStr = `${Math.floor(totalTimeSavedMins / 60)}h ${totalTimeSavedMins % 60}m`;
-    const avgSignals = totalMissions > 0 ? Math.round(missions.reduce((acc, m) => acc + (m.signalsCleared || 0), 0) / totalMissions) : 0;
-    const fastestResponse = totalMissions > 0 ? Math.min(...missions.map(m => m.timeTaken || Infinity)) : 0;
+    useEffect(() => {
+        fetchMissions();
+        const interval = setInterval(fetchMissions, 10000);
+        return () => clearInterval(interval);
+    }, [fetchMissions]);
 
-    // Filter Logic
-    const now = new Date();
-    const filteredMissions = missions.filter(m => {
-        if (filterBy === 'all') return true;
+    const filteredMissions = useMemo(() => {
+        const nowMs = Date.now();
+        return missions.filter((m) => {
+            if (filterBy === 'all') return true;
+            const missionDate = new Date(m.date);
+            const diffHours = (nowMs - missionDate.getTime()) / (1000 * 60 * 60);
+            if (filterBy === '24h') return diffHours <= 24;
+            if (filterBy === '7d') return diffHours <= 24 * 7;
+            if (filterBy === '30d') return diffHours <= 24 * 30;
+            return true;
+        });
+    }, [missions, filterBy]);
 
-        const missionDate = new Date(m.date);
-        const diffHours = (now - missionDate) / (1000 * 60 * 60);
+    const sortedMissions = useMemo(() => {
+        return [...filteredMissions].sort((a, b) => {
+            if (sortBy === 'latest') return new Date(b.date) - new Date(a.date);
+            if (sortBy === 'timeSaved') return (b.timeSaved || 0) - (a.timeSaved || 0);
+            if (sortBy === 'longestRoute') return (b.distance || 0) - (a.distance || 0);
+            return 0;
+        });
+    }, [filteredMissions, sortBy]);
 
-        if (filterBy === '24h') return diffHours <= 24;
-        if (filterBy === '7d') return diffHours <= 24 * 7;
-        if (filterBy === '30d') return diffHours <= 24 * 30;
-        return true;
-    });
+    const summary = useMemo(() => {
+        const totalMissions = missions.length;
+        const totalTimeSavedMins = missions.reduce((acc, m) => acc + (m.timeSaved || 0), 0);
+        const totalTimeSavedStr = `${Math.floor(totalTimeSavedMins / 60)}h ${totalTimeSavedMins % 60}m`;
+        const avgSignals =
+            totalMissions > 0 ? Math.round(missions.reduce((acc, m) => acc + (m.signalsCleared || 0), 0) / totalMissions) : 0;
+        const validTimes = missions.map((m) => m.timeTaken).filter((t) => typeof t === 'number' && t > 0);
+        const fastestResponse = validTimes.length ? Math.min(...validTimes) : 0;
 
-    // Sort Logic
-    const sortedMissions = [...filteredMissions].sort((a, b) => {
-        if (sortBy === 'latest') {
-            return new Date(b.date) - new Date(a.date);
-        } else if (sortBy === 'timeSaved') {
-            return (b.timeSaved || 0) - (a.timeSaved || 0);
-        } else if (sortBy === 'longestRoute') {
-            return (b.distance || 0) - (a.distance || 0);
-        }
-        return 0;
-    });
+        const missionsPerDayObj = {};
+        [...missions].reverse().forEach((m) => {
+            const dateStr = new Date(m.date).toLocaleDateString('en-US', { weekday: 'short' });
+            missionsPerDayObj[dateStr] = (missionsPerDayObj[dateStr] || 0) + 1;
+        });
+        const missionsPerDayData = Object.keys(missionsPerDayObj)
+            .map((key) => ({ day: key, count: missionsPerDayObj[key] }))
+            .slice(-7);
 
-    // Chart Data Generation
-    // 1. Missions per day
-    const missionsPerDayObj = {};
-    [...missions].reverse().forEach(m => {
-        const dateStr = new Date(m.date).toLocaleDateString('en-US', { weekday: 'short' });
-        missionsPerDayObj[dateStr] = (missionsPerDayObj[dateStr] || 0) + 1;
-    });
-    const missionsPerDayData = Object.keys(missionsPerDayObj).map(key => ({
-        day: key,
-        count: missionsPerDayObj[key]
-    })).slice(-7); // Last 7 days
+        const timeSavedData = [...missions]
+            .slice(0, 10)
+            .reverse()
+            .map((m) => ({
+                name: `#${m.missionId}`,
+                timeSaved: m.timeSaved || 0,
+            }));
 
-    // 2. Time Saved per mission (last 10)
-    const timeSavedData = [...missions].slice(0, 10).reverse().map(m => ({
-        name: `#${m.missionId}`,
-        timeSaved: m.timeSaved || 0
-    }));
+        return {
+            totalMissions,
+            totalTimeSavedStr,
+            avgSignals,
+            fastestResponse,
+            missionsPerDayData,
+            timeSavedData,
+        };
+    }, [missions]);
 
     if (loading) {
         return (
-            <div className="flex-1 flex items-center justify-center min-h-[500px]">
-                <div className="w-16 h-16 border-4 border-gray-300 border-t-gray-800 rounded-full animate-spin"></div>
-            </div>
+            <>
+                <div className="relative z-[9999]">
+                    <TopBar />
+                </div>
+                <div className="flex min-h-[min(70dvh,560px)] flex-1 items-center justify-center">
+                    <LoadingIcon className="h-14 w-14 motion-safe:animate-spin text-slate-700" weight="bold" aria-hidden />
+                    <span className="sr-only">Loading mission history</span>
+                </div>
+            </>
         );
     }
 
     return (
         <>
-
-            {/* Header */}
             <div className="relative z-[9999]">
                 <TopBar />
             </div>
 
-            <div className="flex-1 w-full flex flex-col gap-6">
+            <div className="flex w-full flex-1 flex-col gap-8">
+                <header className="border-b border-slate-200/80 pb-6">
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Mission history</h1>
+                    <p className="mt-1 max-w-2xl text-base leading-relaxed text-slate-600">
+                        Review completed routes, time saved, and signal performance across missions.
+                    </p>
+                </header>
 
-                {/* Summary Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col gap-2">
-                        <div className="text-gray-500 text-sm font-bold uppercase tracking-wider">Total Missions</div>
-                        <div className="text-3xl font-black text-gray-900">{totalMissions}</div>
-                    </div>
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col gap-2">
-                        <div className="text-gray-500 text-sm font-bold uppercase tracking-wider">Total Time Saved</div>
-                        <div className="text-3xl font-black text-green-600">{totalTimeSavedStr}</div>
-                    </div>
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col gap-2">
-                        <div className="text-gray-500 text-sm font-bold uppercase tracking-wider">Avg Signals Cleared</div>
-                        <div className="text-3xl font-black text-blue-600">{avgSignals}</div>
-                    </div>
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col gap-2">
-                        <div className="text-gray-500 text-sm font-bold uppercase tracking-wider">Fastest Response</div>
-                        <div className="text-3xl font-black text-purple-600">{fastestResponse} <span className="text-lg">min</span></div>
-                    </div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                    {missionSummaryStatSpec.map(({ id, label, sublabel, Icon, iconWrap, valueKey, format, suffix }) => {
+                        const raw = summary[valueKey];
+                        const display = format === 'text' ? raw : suffix ? `${raw}${suffix}` : raw;
+                        return (
+                            <div
+                                key={id}
+                                className="group flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm ring-1 ring-slate-900/4 transition duration-200 ease-out motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:shadow-md"
+                            >
+                                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${iconWrap}`}>
+                                    <Icon className="h-6 w-6" weight="duotone" aria-hidden />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+                                    <p className="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-slate-900">{display}</p>
+                                    <p className="mt-0.5 text-xs text-slate-500">{sublabel}</p>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
 
-                {/* Analytics Charts */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Missions Over Time */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-                        <h3 className="text-lg font-bold text-gray-800 mb-6">Missions Over Time (Last 7 Days)</h3>
-                        <div className="h-64 w-full">
-                            {missionsPerDayData.length > 0 ? (
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                        <PanelTitle
+                            title={missionChartSpec.overTime.title}
+                            subtitle={missionChartSpec.overTime.subtitle}
+                            Icon={missionChartSpec.overTime.Icon}
+                        />
+                        <div className="h-64 w-full" role="img" aria-label="Bar chart of missions by weekday label">
+                            {summary.missionsPerDayData.length > 0 ? (
                                 <ResponsiveContainer width="100%" height="100%">
-                                    <BarChart data={missionsPerDayData}>
-                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                                        <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#6B7280' }} />
-                                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6B7280' }} />
-                                        <Tooltip cursor={{ fill: '#F3F4F6' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                                        <Bar dataKey="count" fill="#111827" radius={[6, 6, 0, 0]} maxBarSize={40} />
+                                    <BarChart data={summary.missionsPerDayData}>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                                        <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} />
+                                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} />
+                                        <Tooltip
+                                            cursor={{ fill: '#f1f5f9' }}
+                                            contentStyle={{
+                                                borderRadius: 12,
+                                                border: 'none',
+                                                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                                            }}
+                                        />
+                                        <Bar dataKey="count" fill="#0f172a" radius={[6, 6, 0, 0]} maxBarSize={40} />
                                     </BarChart>
                                 </ResponsiveContainer>
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center text-gray-400 font-medium">No sufficient data</div>
+                                <div className="flex h-full flex-col items-center justify-center gap-2">
+                                    <EmptyIcon className="h-10 w-10 text-slate-400" weight="duotone" aria-hidden />
+                                    <p className="text-sm font-medium text-slate-600">Not enough data</p>
+                                </div>
                             )}
                         </div>
-                    </div>
+                    </section>
 
-                    {/* Time Saved Per Mission */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-                        <h3 className="text-lg font-bold text-gray-800 mb-6">Time Saved (Last 10 Missions)</h3>
-                        <div className="h-64 w-full">
-                            {timeSavedData.length > 0 ? (
+                    <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm ring-1 ring-slate-900/4">
+                        <PanelTitle
+                            title={missionChartSpec.timeSaved.title}
+                            subtitle={missionChartSpec.timeSaved.subtitle}
+                            Icon={missionChartSpec.timeSaved.Icon}
+                        />
+                        <div className="h-64 w-full" role="img" aria-label="Bar chart of minutes saved per mission">
+                            {summary.timeSavedData.length > 0 ? (
                                 <ResponsiveContainer width="100%" height="100%">
-                                    <BarChart data={timeSavedData}>
-                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#6B7280', fontSize: 12 }} />
-                                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6B7280' }} />
-                                        <Tooltip cursor={{ fill: '#F3F4F6' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                                    <BarChart data={summary.timeSavedData}>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+                                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} />
+                                        <Tooltip
+                                            cursor={{ fill: '#f1f5f9' }}
+                                            contentStyle={{
+                                                borderRadius: 12,
+                                                border: 'none',
+                                                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                                            }}
+                                        />
                                         <Bar dataKey="timeSaved" radius={[6, 6, 0, 0]} maxBarSize={40}>
-                                            {timeSavedData.map((entry, index) => (
-                                                <Cell key={`cell-${index}`} fill={entry.timeSaved > 5 ? '#10B981' : '#34D399'} />
+                                            {summary.timeSavedData.map((entry, index) => (
+                                                <Cell
+                                                    key={`ts-${index}`}
+                                                    fill={entry.timeSaved > 5 ? '#10b981' : '#34d399'}
+                                                />
                                             ))}
                                         </Bar>
                                     </BarChart>
                                 </ResponsiveContainer>
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center text-gray-400 font-medium">No sufficient data</div>
+                                <div className="flex h-full flex-col items-center justify-center gap-2">
+                                    <EmptyIcon className="h-10 w-10 text-slate-400" weight="duotone" aria-hidden />
+                                    <p className="text-sm font-medium text-slate-600">Not enough data</p>
+                                </div>
                             )}
                         </div>
-                    </div>
+                    </section>
                 </div>
 
-                {/* Table Card */}
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
-                    {/* Table Controls */}
-                    <div className="p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4">
-                        <div className="flex items-center gap-3 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0 hide-scrollbar">
-                            <button onClick={() => setFilterBy('all')} className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors ${filterBy === 'all' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>All Time</button>
-                            <button onClick={() => setFilterBy('24h')} className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors ${filterBy === '24h' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>Last 24 Hours</button>
-                            <button onClick={() => setFilterBy('7d')} className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors ${filterBy === '7d' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>Last 7 Days</button>
-                            <button onClick={() => setFilterBy('30d')} className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors ${filterBy === '30d' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>Last 30 Days</button>
+                <section className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/4">
+                    <div className="flex flex-col gap-4 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
+                        <div
+                            className="flex w-full items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:w-auto sm:pb-0 [&::-webkit-scrollbar]:hidden"
+                            role="group"
+                            aria-label="Time range filter"
+                        >
+                            {missionFilterSpec.map(({ key, label }) => (
+                                <button
+                                    key={key}
+                                    type="button"
+                                    onClick={() => setFilterBy(key)}
+                                    aria-pressed={filterBy === key}
+                                    className={`min-h-[44px] shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 ${
+                                        filterBy === key
+                                            ? 'bg-slate-900 text-white'
+                                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                    }`}
+                                >
+                                    {label}
+                                </button>
+                            ))}
                         </div>
+                        <label htmlFor="mission-sort" className="sr-only">
+                            Sort missions
+                        </label>
                         <select
-                            className="bg-gray-50 border border-gray-200 text-gray-900 text-sm font-bold rounded-xl focus:ring-blue-500 focus:border-blue-500 block p-3 outline-none cursor-pointer w-full sm:w-auto"
+                            id="mission-sort"
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value)}
+                            className="min-h-[48px] w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-900 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/20 sm:w-auto"
                         >
-                            <option value="latest">Sort by Latest</option>
-                            <option value="timeSaved">Highest Time Saved</option>
-                            <option value="longestRoute">Longest Route</option>
+                            <option value="latest">Sort by latest</option>
+                            <option value="timeSaved">Highest time saved</option>
+                            <option value="longestRoute">Longest route</option>
                         </select>
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm text-gray-600">
-                            <thead className="bg-gray-50/50 text-gray-500 font-bold border-b border-gray-100 uppercase text-xs tracking-wider">
+                        <table className="w-full min-w-[720px] text-left text-sm text-slate-600">
+                            <thead className="border-b border-slate-100 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                                 <tr>
-                                    <th className="px-6 py-4">Mission details</th>
-                                    <th className="px-6 py-4">Route Distance</th>
-                                    <th className="px-6 py-4">Time Taken</th>
-                                    <th className="px-6 py-4">Signals Cleared</th>
-                                    <th className="px-6 py-4">Time Saved</th>
+                                    <th scope="col" className="px-6 py-4">
+                                        Mission
+                                    </th>
+                                    <th scope="col" className="px-6 py-4">
+                                        Distance
+                                    </th>
+                                    <th scope="col" className="px-6 py-4">
+                                        Time taken
+                                    </th>
+                                    <th scope="col" className="px-6 py-4">
+                                        Signals cleared
+                                    </th>
+                                    <th scope="col" className="px-6 py-4">
+                                        Time saved
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {sortedMissions.map((mission) => (
                                     <tr
                                         key={mission._id || mission.missionId}
-                                        className="border-b border-gray-50 hover:bg-gray-50/80 transition-colors cursor-pointer"
+                                        role="button"
+                                        tabIndex={0}
                                         onClick={() => setSelectedMission(mission)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                setSelectedMission(mission);
+                                            }
+                                        }}
+                                        className="cursor-pointer border-b border-slate-50 transition-colors hover:bg-slate-50/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500"
                                     >
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col gap-1">
-                                                <span className="font-black text-gray-900 hover:text-blue-600 transition-colors">#{mission.missionId}</span>
-                                                <span className="text-xs font-semibold text-gray-500">{mission.source} → {mission.destination}</span>
+                                                <span className="font-semibold text-slate-900">#{mission.missionId}</span>
+                                                <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                                                    {mission.source}
+                                                    <RouteIcon className="h-3 w-3 shrink-0 text-slate-400" aria-hidden />
+                                                    {mission.destination}
+                                                </span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 font-medium text-gray-700">{mission.distance} km</td>
-                                        <td className="px-6 py-4 font-bold text-gray-900">{mission.timeTaken} min</td>
+                                        <td className="px-6 py-4 font-medium tabular-nums text-slate-700">{mission.distance} km</td>
+                                        <td className="px-6 py-4 font-semibold tabular-nums text-slate-900">{mission.timeTaken} min</td>
                                         <td className="px-6 py-4">
-                                            <span className="bg-blue-100 text-blue-800 text-xs font-black px-3 py-1 rounded-full border border-blue-200">
+                                            <span className="inline-flex rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-800 ring-1 ring-sky-200/80">
                                                 {mission.signalsCleared}
                                             </span>
                                         </td>
                                         <td className="px-6 py-4">
                                             {mission.timeSaved > 0 ? (
-                                                <span className="bg-green-100 text-green-800 text-xs font-black px-3 py-1 rounded-full flex items-center gap-1 w-max border border-green-200">
-                                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                                                    {mission.timeSaved} min saved
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200/80">
+                                                    <TrendIcon className="h-3.5 w-3.5" aria-hidden />
+                                                    {mission.timeSaved} min
                                                 </span>
                                             ) : (
-                                                <span className="text-gray-400 font-bold">No data</span>
+                                                <span className="font-medium text-slate-400">No data</span>
                                             )}
                                         </td>
                                     </tr>
                                 ))}
-                                {sortedMissions.length === 0 && (
+                                {sortedMissions.length === 0 ? (
                                     <tr>
-                                        <td colSpan="5" className="px-6 py-12 text-center text-gray-400 font-medium">
+                                        <td colSpan={5} className="px-6 py-14 text-center">
                                             <div className="flex flex-col items-center gap-2">
-                                                <svg className="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                                No missions found for selected filter.
+                                                <EmptyIcon className="h-12 w-12 text-slate-300" weight="duotone" aria-hidden />
+                                                <p className="text-sm font-medium text-slate-500">No missions for this filter.</p>
                                             </div>
                                         </td>
                                     </tr>
-                                )}
+                                ) : null}
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </section>
             </div>
 
-            {/* Mission Detail Modal */}
-            <MissionDetailModal
-                mission={selectedMission}
-                onClose={() => setSelectedMission(null)}
-            />
+            <MissionDetailModal mission={selectedMission} onClose={() => setSelectedMission(null)} />
         </>
     );
 };
