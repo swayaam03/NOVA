@@ -22,8 +22,8 @@
   --color-signal-yellow: #FFCC00;
   --color-signal-green: #34C759;
 
-  --shadow-modern: 5px 5px 12px var(--shadow-color-1), -5px -5px 12px var(--shadow-color-2);
-  --shadow-modern-hover: 8px 8px 16px var(--shadow-color-1), -8px -8px 16px var(--shadow-color-2);
+  --shadow-modern: 0 4px 24px var(--shadow-color-1);
+  --shadow-modern-hover: 0 12px 32px var(--shadow-color-2);
 }
 
 :root {
@@ -38,8 +38,8 @@
   --accent-red: #FF3B3B;
   --border-base: #FFFFFF;
   
-  --shadow-color-1: #d9d9d9;
-  --shadow-color-2: #ffffff;
+  --shadow-color-1: rgba(0, 0, 0, 0.04);
+  --shadow-color-2: rgba(0, 0, 0, 0.08);
   
   color-scheme: light;
 }
@@ -56,8 +56,8 @@
   --accent-red: #FF3B3B;
   --border-base: #000000;
   
-  --shadow-color-1: #050505;
-  --shadow-color-2: #151515;
+  --shadow-color-1: rgba(0, 0, 0, 0.3);
+  --shadow-color-2: rgba(0, 0, 0, 0.5);
 
   color-scheme: dark;
 }
