@@ -20,7 +20,7 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
     const isEmergencyActive = hasAmbulance || isManualEmergency;
 
     return (
-        <div className={`rounded-3xl bg-card shadow-modern p-6 lg:p-7 flex flex-col relative group transition-all duration-500 hover:shadow-modern-hover border ${
+        <div className={`rounded-3xl bg-bg-secondary shadow-modern p-6 lg:p-7 flex flex-col relative group transition-all duration-500 hover:shadow-modern-hover border ${
             simulationStarted && isEmergencyActive 
                 ? 'border-red-400 shadow-[0_0_20px_rgba(255,59,48,0.3)] ring-2 ring-red-400/50' 
                 : simulationStarted && signalState === 'green' 
@@ -122,8 +122,8 @@ const CameraCard = ({ lane, density, vehicles, hasAmbulance, signalState, userRo
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                             </svg>
                             <span className="text-sm font-bold text-text-muted mb-4">Feed Offline</span>
-                            <button onClick={triggerUpload} className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black uppercase tracking-widest rounded-xl shadow-md shadow-blue-500/30 transition-all flex items-center gap-2">
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <button onClick={triggerUpload} className="px-5 py-2.5 bg-bg-secondary hover:bg-bg-elevated text-text-primary text-[11px] font-black uppercase tracking-widest rounded-xl shadow-sm border border-border-base/60 transition-all duration-300 flex items-center gap-2">
+                                <svg className="w-4 h-4 text-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                                 Upload Video
                             </button>
                             <input type="file" accept="video/*" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
