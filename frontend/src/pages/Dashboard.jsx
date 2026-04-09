@@ -84,21 +84,25 @@ const Dashboard = () => {
             }
         };
 
-        // Fetch the latest active dispatch (ACCEPTED/EN_ROUTE) to auto-load route on mount
-        const fetchActiveDispatch = async () => {
+        // Poll for active dispatches (ACCEPTED/EN_ROUTE) as a reliable fallback
+        const pollActiveDispatch = async () => {
+            // Don't auto-load if user just completed a mission or already has a dispatch loaded
+            if (missionJustCompletedRef.current || dispatchRequestRef.current) return;
             try {
                 const res = await fetch(apiUrl('/api/requests'), {
                     headers: authHeaders(token)
                 });
                 if (res.ok) {
                     const all = await res.json();
-                    // Find the most recent ACCEPTED or EN_ROUTE request
+                    const twoMinutesAgo = Date.now() - 2 * 60 * 1000;
+                    // Only pick up recent dispatches (updated in last 2 min) to avoid stale data
                     const active = all.find(r =>
                         ['ACCEPTED', 'EN_ROUTE'].includes(r.status) &&
-                        r.pickupLocation && r.hospital
+                        r.pickupLocation && r.hospital &&
+                        new Date(r.updatedAt).getTime() > twoMinutesAgo
                     );
                     if (active && !dispatchRequestRef.current && !missionJustCompletedRef.current) {
-                        console.log('[Dashboard] Auto-loading active dispatch on mount:', active.requestId);
+                        console.log('[Dashboard] Polling found active dispatch:', active.requestId);
                         setDispatchRequest({
                             _id: active._id,
                             pickupLocation: active.pickupLocation,
@@ -110,18 +114,20 @@ const Dashboard = () => {
                     }
                 }
             } catch (err) {
-                console.error('Failed to fetch active dispatch:', err);
+                console.error('Failed to poll active dispatch:', err);
             }
         };
 
         fetchPending();
-        fetchActiveDispatch();
+
+        // Poll every 5 seconds for new dispatches (reliable fallback for socket)
+        const pollInterval = setInterval(pollActiveDispatch, 5000);
 
         const handleNewRequest = (request) => {
             setIncomingRequests(prev => [request, ...prev]);
         };
 
-        // Listen for dispatch assignments (from Smart Dispatch Center)
+        // Listen for dispatch assignments (from Smart Dispatch Center) — instant via socket
         const handleDispatchAssigned = (data) => {
             console.log('[Dashboard] Dispatch assigned event received:', data);
             // Remove from incoming requests list
@@ -165,6 +171,7 @@ const Dashboard = () => {
         socket.on('request:accepted', handleRequestAccepted);
 
         return () => {
+            clearInterval(pollInterval);
             socket.off('request:new', handleNewRequest);
             socket.off('dispatch:assigned', handleDispatchAssigned);
             socket.off('request:accepted', handleRequestAccepted);
