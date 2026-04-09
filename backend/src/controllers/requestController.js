@@ -201,25 +201,3 @@ exports.updateRequestStatus = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
-
-// @desc    Get the most recent active (ACCEPTED/EN_ROUTE) request
-// @route   GET /api/requests/active
-// @access  ambulance
-exports.getActiveMission = async (req, res) => {
-    try {
-        const activeRequest = await AmbulanceRequest.findOne({
-            status: { $in: ['ACCEPTED', 'EN_ROUTE'] }
-        })
-            .sort({ updatedAt: -1 })
-            .populate('requestedBy', 'name email');
-
-        if (!activeRequest) {
-            return res.json(null);
-        }
-
-        res.json(activeRequest);
-    } catch (error) {
-        console.error('Error fetching active mission:', error);
-        res.status(500).json({ message: error.message });
-    }
-};

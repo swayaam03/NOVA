@@ -162,6 +162,12 @@ exports.assignAmbulance = async (req, res) => {
             io.emit('dispatch:assigned', {
                 requestId: request.requestId,
                 ambulanceId,
+                // Include full request data so ambulance Dashboard can auto-route
+                _id: request._id,
+                pickupLocation: request.pickupLocation,
+                hospital: request.hospital,
+                patientName: request.patientName,
+                illness: request.illness,
             });
         }
 

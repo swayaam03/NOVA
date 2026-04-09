@@ -54,12 +54,22 @@ const Dashboard = () => {
     const [incomingRequests, setIncomingRequests] = useState([]);
     const [acceptingId, setAcceptingId] = useState(null);
     const [dispatchRequest, setDispatchRequest] = useState(null);
+    const missionJustCompletedRef = useRef(false);
+
+    // Called when AmbulanceMap finishes a dispatched mission
+    const handleDispatchComplete = () => {
+        setDispatchRequest(null);
+        missionJustCompletedRef.current = true;
+    };
 
     // Listen for new requests if ambulance
+    const dispatchRequestRef = useRef(dispatchRequest);
+    useEffect(() => { dispatchRequestRef.current = dispatchRequest; }, [dispatchRequest]);
+
     useEffect(() => {
         if (role !== 'ambulance') return;
 
-        // Fetch existing pending requests
+        // Fetch existing pending requests for the popup
         const fetchPending = async () => {
             try {
                 const res = await fetch(apiUrl('/api/requests/pending'), {
@@ -74,66 +84,60 @@ const Dashboard = () => {
             }
         };
 
-        // Fetch the currently active mission (ACCEPTED/EN_ROUTE)
-        // This handles the case where the ambulance user logs in AFTER
-        // the Admin has already dispatched a request
-        const fetchActiveMission = async () => {
+        // Fetch the latest active dispatch (ACCEPTED/EN_ROUTE) to auto-load route on mount
+        const fetchActiveDispatch = async () => {
             try {
-                const res = await fetch(apiUrl('/api/requests/active'), {
+                const res = await fetch(apiUrl('/api/requests'), {
                     headers: authHeaders(token)
                 });
                 if (res.ok) {
-                    const activeReq = await res.json();
-                    if (activeReq && activeReq.pickupLocation && activeReq.hospital) {
-                        console.log('[Dashboard] Active mission found on load:', activeReq.requestId);
+                    const all = await res.json();
+                    // Find the most recent ACCEPTED or EN_ROUTE request
+                    const active = all.find(r =>
+                        ['ACCEPTED', 'EN_ROUTE'].includes(r.status) &&
+                        r.pickupLocation && r.hospital
+                    );
+                    if (active && !dispatchRequestRef.current && !missionJustCompletedRef.current) {
+                        console.log('[Dashboard] Auto-loading active dispatch on mount:', active.requestId);
                         setDispatchRequest({
-                            _id: activeReq._id,
-                            pickupLocation: activeReq.pickupLocation,
-                            hospital: activeReq.hospital,
-                            patientName: activeReq.patientName,
-                            illness: activeReq.illness,
-                            requestId: activeReq.requestId
+                            _id: active._id,
+                            pickupLocation: active.pickupLocation,
+                            hospital: active.hospital,
+                            patientName: active.patientName,
+                            illness: active.illness,
+                            requestId: active.requestId
                         });
                     }
                 }
             } catch (err) {
-                console.error('Failed to fetch active mission:', err);
+                console.error('Failed to fetch active dispatch:', err);
             }
         };
 
         fetchPending();
-        fetchActiveMission();
+        fetchActiveDispatch();
 
         const handleNewRequest = (request) => {
             setIncomingRequests(prev => [request, ...prev]);
         };
 
         // Listen for dispatch assignments (from Smart Dispatch Center)
-        const handleDispatchAssigned = async (data) => {
+        const handleDispatchAssigned = (data) => {
             console.log('[Dashboard] Dispatch assigned event received:', data);
             // Remove from incoming requests list
             setIncomingRequests(prev => prev.filter(r => r.requestId !== data.requestId));
 
-            // Fetch the full request data to auto-load route on map
-            try {
-                const res = await fetch(apiUrl('/api/requests/active'), {
-                    headers: authHeaders(token)
+            // Directly use the enriched data from the socket event to auto-load route
+            if (data.pickupLocation && data.hospital) {
+                missionJustCompletedRef.current = false; // Reset flag for new dispatch
+                setDispatchRequest({
+                    _id: data._id,
+                    pickupLocation: data.pickupLocation,
+                    hospital: data.hospital,
+                    patientName: data.patientName,
+                    illness: data.illness,
+                    requestId: data.requestId
                 });
-                if (res.ok) {
-                    const activeReq = await res.json();
-                    if (activeReq && activeReq.requestId === data.requestId) {
-                        setDispatchRequest({
-                            _id: activeReq._id,
-                            pickupLocation: activeReq.pickupLocation,
-                            hospital: activeReq.hospital,
-                            patientName: activeReq.patientName,
-                            illness: activeReq.illness,
-                            requestId: activeReq.requestId
-                        });
-                    }
-                }
-            } catch (err) {
-                console.error('Failed to fetch dispatch request details:', err);
             }
         };
 
@@ -144,7 +148,7 @@ const Dashboard = () => {
             setIncomingRequests(prev => prev.filter(r => r._id !== request._id));
 
             // If we don't already have a dispatch loaded, auto-load this one
-            if (!dispatchRequest && request.pickupLocation && request.hospital) {
+            if (!dispatchRequestRef.current && request.pickupLocation && request.hospital) {
                 setDispatchRequest({
                     _id: request._id,
                     pickupLocation: request.pickupLocation,
@@ -165,7 +169,7 @@ const Dashboard = () => {
             socket.off('dispatch:assigned', handleDispatchAssigned);
             socket.off('request:accepted', handleRequestAccepted);
         };
-    }, [role, token, dispatchRequest]);
+    }, [role, token]);
 
 
     const handleAcceptRequest = async (id) => {
@@ -476,7 +480,7 @@ const Dashboard = () => {
             {/* View changes based on Role */}
             {role === 'ambulance' ? (
                 <div className="flex-1 w-full bg-bg-secondary rounded-2xl shadow-sm border border-border-base overflow-hidden relative min-h-[500px]">
-                    <AmbulanceMap isEmbedded={true} onTelemetryUpdate={setAmbulanceTelemetry} dispatchRequest={dispatchRequest} />
+                    <AmbulanceMap isEmbedded={true} onTelemetryUpdate={setAmbulanceTelemetry} dispatchRequest={dispatchRequest} onDispatchComplete={handleDispatchComplete} />
                 </div>
             ) : (
                 <div className="flex-1 flex flex-col min-h-0 relative">

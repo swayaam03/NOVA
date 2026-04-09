@@ -138,7 +138,7 @@ import { LOCATIONS } from '../data/locations';
 
 // ─── Main Component ─────────────────────────────────────────────
 
-const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }) => {
+const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest, onDispatchComplete }) => {
     const { token } = useAuth();
     const { theme } = useTheme();
     const [startLoc, setStartLoc] = useState('');
@@ -520,7 +520,9 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest }
                         headers: authHeaders(token),
                         body: JSON.stringify({ status: 'COMPLETED' })
                     }).then(() => {
-                        setActiveDispatchRequestId(null); // Clear after completion
+                        setActiveDispatchRequestId(null);
+                        // Notify parent to clear the dispatch and reset the map
+                        if (onDispatchComplete) onDispatchComplete();
                     }).catch(err => console.error('Failed to update request to COMPLETED:', err));
                 }
             }
