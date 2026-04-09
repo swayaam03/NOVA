@@ -1,5 +1,6 @@
 /**
- * Frontend Analytics Service to consume Backend Aggregation APIs
+ * Frontend Analytics Service — Simulation-Driven
+ * Consumes backend aggregation APIs backed by SimulationRun data.
  */
 import { apiUrl } from './api';
 
@@ -25,13 +26,13 @@ export const fetchLaneDistribution = async (token) => {
     return response.json();
 };
 
-export const fetchOverrideByRole = async (token) => {
-    const response = await fetch(`${API_URL}/override-by-role`, {
+export const fetchEmergencyDistribution = async (token) => {
+    const response = await fetch(`${API_URL}/emergency-distribution`, {
         headers: {
             'Authorization': `Bearer ${token}`
         }
     });
-    if (!response.ok) throw new Error('Failed to fetch override by role data');
+    if (!response.ok) throw new Error('Failed to fetch emergency distribution');
     return response.json();
 };
 

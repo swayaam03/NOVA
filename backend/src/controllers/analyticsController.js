@@ -1,47 +1,38 @@
-const ManualOverrideLog = require('../models/ManualOverrideLog');
-const EmergencyEvent = require('../models/EmergencyEvent');
 const TrafficSnapshot = require('../models/TrafficSnapshot');
+const SimulationRun = require('../models/SimulationRun');
 
 /**
  * @route   GET /api/analytics/overview
- * @desc    Get high-level overview metrics
+ * @desc    Get high-level overview metrics (simulation-driven)
  * @access  Private/Admin
  */
 exports.getOverview = async (req, res) => {
     try {
-        const totalOverrides = await ManualOverrideLog.countDocuments();
+        // ── Simulation-Driven Metrics ──
+        const totalSimulations = await SimulationRun.countDocuments();
+        const ambulancesDetected = await SimulationRun.countDocuments({ emergencyDetected: true });
 
-        // Match only cleared emergencies so we can calculate proper averages
-        const emergencies = await EmergencyEvent.find({ clearedAt: { $exists: true } });
-        const totalEmergencies = emergencies.length;
+        // Sum total vehicles across all simulation runs
+        const vehicleAgg = await SimulationRun.aggregate([
+            { $group: { _id: null, totalVehicles: { $sum: '$totalVehicles' } } }
+        ]);
+        const totalVehicles = vehicleAgg.length > 0 ? vehicleAgg[0].totalVehicles : 0;
 
-        let totalDurationMs = 0;
-        emergencies.forEach(e => {
-            const duration = e.clearedAt.getTime() - e.detectedAt.getTime();
-            if (duration > 0) totalDurationMs += duration;
-        });
-
-        const avgEmergencyDuration = totalEmergencies > 0
-            ? Math.round(totalDurationMs / totalEmergencies / 1000) // in seconds
-            : 0;
-
-        // Find most congested lane aggregately from traffic snapshots
-        const laneDist = await TrafficSnapshot.aggregate([
-            { $unwind: "$lanes" },
-            { $group: { _id: "$lanes.id", avgCount: { $avg: "$lanes.count" } } },
-            { $sort: { avgCount: -1 } },
+        // Find peak congestion lane (most frequent maxCongestionLane across runs)
+        const peakLaneAgg = await SimulationRun.aggregate([
+            { $group: { _id: '$maxCongestionLane', freq: { $sum: 1 } } },
+            { $sort: { freq: -1 } },
             { $limit: 1 }
         ]);
+        const peakLane = peakLaneAgg.length > 0 ? peakLaneAgg[0]._id : 'N/A';
 
-        const peakLane = laneDist.length > 0 ? laneDist[0]._id : "N/A";
-
-        // Metric 5: Average ML Inference time, Frame Processed (Sum)
+        // ── ML / Traffic Snapshot Metrics (preserved from existing logic) ──
         const mlMetricsAgg = await TrafficSnapshot.aggregate([
             {
                 $group: {
                     _id: null,
-                    avgInferenceTime: { $avg: { $cond: [{ $gt: ["$mlInferenceTime", 0] }, "$mlInferenceTime", null] } },
-                    totalFramesProcessed: { $sum: "$framesProcessed" }
+                    avgInferenceTime: { $avg: { $cond: [{ $gt: ['$mlInferenceTime', 0] }, '$mlInferenceTime', null] } },
+                    totalFramesProcessed: { $sum: '$framesProcessed' }
                 }
             }
         ]);
@@ -53,9 +44,9 @@ exports.getOverview = async (req, res) => {
         const totalFramesProcessed = mlMetricsAgg.length > 0 ? mlMetricsAgg[0].totalFramesProcessed : 0;
 
         res.json({
-            totalOverrides,
-            totalEmergencies,
-            avgEmergencyDuration,
+            totalSimulations,
+            totalVehicles,
+            ambulancesDetected,
             peakLane,
             avgInferenceTime,
             totalFramesProcessed
@@ -69,17 +60,17 @@ exports.getOverview = async (req, res) => {
 
 /**
  * @route   GET /api/analytics/lane-distribution
- * @desc    Get average vehicle counts per lane
+ * @desc    Get vehicle counts per lane from simulation runs
  * @access  Private/Admin
  */
 exports.getLaneDistribution = async (req, res) => {
     try {
-        const distribution = await TrafficSnapshot.aggregate([
-            { $unwind: "$lanes" },
+        const distribution = await SimulationRun.aggregate([
+            { $unwind: '$lanes' },
             {
                 $group: {
-                    _id: "$lanes.id",
-                    count: { $avg: "$lanes.count" } // average over all historical 4s blocks logged
+                    _id: '$lanes.laneId',
+                    count: { $avg: '$lanes.vehicleCount' }
                 }
             },
             { $sort: { _id: 1 } }
@@ -98,59 +89,68 @@ exports.getLaneDistribution = async (req, res) => {
 };
 
 /**
- * @route   GET /api/analytics/override-by-role
- * @desc    Get counts of manual overrides segmented by role
+ * @route   GET /api/analytics/emergency-distribution
+ * @desc    Get emergency vs normal vehicle detection distribution for pie chart
  * @access  Private/Admin
  */
-exports.getOverrideByRole = async (req, res) => {
+exports.getEmergencyDistribution = async (req, res) => {
     try {
-        const roleData = await ManualOverrideLog.aggregate([
-            {
-                $group: {
-                    _id: "$role",
-                    count: { $sum: 1 }
-                }
-            }
+        const totalRuns = await SimulationRun.countDocuments();
+        const emergencyRuns = await SimulationRun.countDocuments({ emergencyDetected: true });
+        const normalRuns = totalRuns - emergencyRuns;
+
+        // Also calculate total vehicles in emergency vs normal runs
+        const emergencyVehicleAgg = await SimulationRun.aggregate([
+            { $match: { emergencyDetected: true } },
+            { $group: { _id: null, total: { $sum: '$totalVehicles' } } }
+        ]);
+        const normalVehicleAgg = await SimulationRun.aggregate([
+            { $match: { emergencyDetected: false } },
+            { $group: { _id: null, total: { $sum: '$totalVehicles' } } }
         ]);
 
-        const formattedRoles = roleData.map(r => ({
-            role: r._id,
-            count: r.count
-        }));
+        const emergencyVehicles = emergencyVehicleAgg.length > 0 ? emergencyVehicleAgg[0].total : 0;
+        const normalVehicles = normalVehicleAgg.length > 0 ? normalVehicleAgg[0].total : 0;
 
-        res.json(formattedRoles);
+        res.json({
+            byRuns: [
+                { name: 'Emergency Runs', value: emergencyRuns },
+                { name: 'Normal Runs', value: normalRuns }
+            ],
+            byVehicles: [
+                { name: 'Emergency Vehicles', value: emergencyVehicles },
+                { name: 'Normal Vehicles', value: normalVehicles }
+            ]
+        });
     } catch (err) {
         console.error(err.message);
-        res.status(500).send('Server error computing override by role');
+        res.status(500).send('Server error computing emergency distribution');
     }
 };
 
 /**
  * @route   GET /api/analytics/traffic-trend
- * @desc    Get chronological traffic trend based on total vehicles across all 4 lanes
+ * @desc    Get chronological traffic trend from simulation runs
  * @access  Private/Admin
  */
 exports.getTrafficTrend = async (req, res) => {
     try {
-        // Get the most recent 20 explicit snapshots
-        const snapshots = await TrafficSnapshot.find()
+        // Pull from SimulationRun history (most recent 20)
+        const runs = await SimulationRun.find()
             .sort({ timestamp: -1 })
             .limit(20);
 
-        // Reverse to chronological
-        snapshots.reverse();
+        // Reverse to chronological order
+        runs.reverse();
 
-        const trendData = snapshots.map(s => {
-            const totalLoad = s.lanes.reduce((acc, lane) => acc + lane.count, 0);
-            return {
-                time: new Date(s.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-                load: totalLoad
-            }
-        });
+        const trendData = runs.map(run => ({
+            time: new Date(run.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            load: run.totalVehicles
+        }));
 
         res.json(trendData);
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server error fetching traffic trend');
     }
-}
+};

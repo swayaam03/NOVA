@@ -12,7 +12,7 @@ router.use(authorize('Admin'));
 
 router.get('/overview', analyticsController.getOverview);
 router.get('/lane-distribution', analyticsController.getLaneDistribution);
-router.get('/override-by-role', analyticsController.getOverrideByRole);
+router.get('/emergency-distribution', analyticsController.getEmergencyDistribution);
 router.get('/traffic-trend', analyticsController.getTrafficTrend);
 
 module.exports = router;
