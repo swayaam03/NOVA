@@ -73,7 +73,36 @@ const Dashboard = () => {
                 console.error('Failed to fetch pending requests:', err);
             }
         };
+
+        // Fetch the currently active mission (ACCEPTED/EN_ROUTE)
+        // This handles the case where the ambulance user logs in AFTER
+        // the Admin has already dispatched a request
+        const fetchActiveMission = async () => {
+            try {
+                const res = await fetch(apiUrl('/api/requests/active'), {
+                    headers: authHeaders(token)
+                });
+                if (res.ok) {
+                    const activeReq = await res.json();
+                    if (activeReq && activeReq.pickupLocation && activeReq.hospital) {
+                        console.log('[Dashboard] Active mission found on load:', activeReq.requestId);
+                        setDispatchRequest({
+                            _id: activeReq._id,
+                            pickupLocation: activeReq.pickupLocation,
+                            hospital: activeReq.hospital,
+                            patientName: activeReq.patientName,
+                            illness: activeReq.illness,
+                            requestId: activeReq.requestId
+                        });
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to fetch active mission:', err);
+            }
+        };
+
         fetchPending();
+        fetchActiveMission();
 
         const handleNewRequest = (request) => {
             setIncomingRequests(prev => [request, ...prev]);
@@ -87,28 +116,20 @@ const Dashboard = () => {
 
             // Fetch the full request data to auto-load route on map
             try {
-                const res = await fetch(apiUrl('/api/requests/pending'), {
+                const res = await fetch(apiUrl('/api/requests/active'), {
                     headers: authHeaders(token)
                 });
                 if (res.ok) {
-                    const allRequests = await res.json();
-                    // Also check accepted requests
-                    const allRes = await fetch(apiUrl('/api/requests'), {
-                        headers: authHeaders(token)
-                    });
-                    if (allRes.ok) {
-                        const all = await allRes.json();
-                        const assigned = all.find(r => r.requestId === data.requestId);
-                        if (assigned) {
-                            setDispatchRequest({
-                                _id: assigned._id,
-                                pickupLocation: assigned.pickupLocation,
-                                hospital: assigned.hospital,
-                                patientName: assigned.patientName,
-                                illness: assigned.illness,
-                                requestId: assigned.requestId
-                            });
-                        }
+                    const activeReq = await res.json();
+                    if (activeReq && activeReq.requestId === data.requestId) {
+                        setDispatchRequest({
+                            _id: activeReq._id,
+                            pickupLocation: activeReq.pickupLocation,
+                            hospital: activeReq.hospital,
+                            patientName: activeReq.patientName,
+                            illness: activeReq.illness,
+                            requestId: activeReq.requestId
+                        });
                     }
                 }
             } catch (err) {
