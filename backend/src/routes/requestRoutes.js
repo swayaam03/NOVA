@@ -19,7 +19,7 @@ router.get('/my', protect, authorize('People'), getMyRequests);
 router.get('/user/:userId', protect, authorize('People', 'Admin'), getRequestsByUser);
 
 // Ambulance: view pending and accept/reject/update status
-router.get('/pending', protect, authorize('ambulance'), getPendingRequests);
+router.get('/pending', protect, authorize('Admin', 'ambulance', 'Traffic Police'), getPendingRequests);
 router.post('/:id/accept', protect, authorize('ambulance'), acceptRequest);
 router.post('/:id/reject', protect, authorize('ambulance'), rejectRequest);
 router.post('/:id/status', protect, authorize('ambulance'), updateRequestStatus);
