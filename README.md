@@ -96,4 +96,13 @@ python app.py
 ## Contributing
 Contributors are welcome to help enhance the simulation, refine algorithms, or add new UI capabilities to the dashboard.
 
+## Images
+<img width="1911" height="899" alt="image" src="https://github.com/user-attachments/assets/173a7145-b09f-47e4-8de1-eb390e50ca19" />
+<img width="1830" height="889" alt="image" src="https://github.com/user-attachments/assets/5df2b3d8-97cc-44f0-922c-e7eec00f993d" />
+<img width="1885" height="890" alt="image" src="https://github.com/user-attachments/assets/9bd61593-83ba-42bf-83ac-b5b4ae2f14a1" />
+
+Ambulance Dashboard:
+<img width="1874" height="904" alt="image" src="https://github.com/user-attachments/assets/adbf4d81-1663-4d73-bf83-a2e4503e1c2c" />
+<img width="1843" height="890" alt="image" src="https://github.com/user-attachments/assets/fd008c90-ff60-4ec0-a3b0-cb06030e7f24" />
+
 
