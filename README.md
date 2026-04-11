@@ -96,5 +96,4 @@ python app.py
 ## Contributing
 Contributors are welcome to help enhance the simulation, refine algorithms, or add new UI capabilities to the dashboard.
 
-## License
-[ISC License](LICENSE)
+
