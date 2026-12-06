@@ -39,6 +39,58 @@ def get_gemini_client():
     return gemini_client
 
 
+def deduplicate_violations(violations):
+    """
+    Deduplicates per-frame violation detections so a single vehicle crossing
+    multiple sampled frames is charged once per distinct violation type.
+    """
+    best_by_plate = {}
+    undetected = []
+
+    for item in violations:
+        raw_plate = (item.get("vehicleNumber") or "").strip().upper()
+        if not raw_plate or raw_plate in {"NULL", "NONE", "N/A", "UNKNOWN", "NOT DETECTED"}:
+            plate = "NOT DETECTED"
+        else:
+            plate = raw_plate
+
+        normalized = {**item, "vehicleNumber": plate}
+
+        if plate == "NOT DETECTED":
+            undetected.append(normalized)
+            continue
+
+        key = (plate, normalized.get("violationType", "Traffic Violation"))
+        existing = best_by_plate.get(key)
+        if existing is None or normalized.get("confidence", 0) > existing.get("confidence", 0):
+            best_by_plate[key] = normalized
+
+    deduped = list(best_by_plate.values())
+
+    # Keep "NOT DETECTED" entries only when not already covered by a named-plate detection nearby
+    best_undetected = {}
+    for item in undetected:
+        v_type = item.get("violationType", "Traffic Violation")
+        veh_type = item.get("vehicleType", "Unknown")
+        t_sec = item.get("timestampSec", 0)
+        covered = any(
+            d.get("violationType") == v_type
+            and d.get("vehicleType") == veh_type
+            and abs((d.get("timestampSec", 0) or 0) - (t_sec or 0)) <= 6.0
+            for d in deduped
+        )
+        if covered:
+            continue
+        key = (veh_type, v_type)
+        existing = best_undetected.get(key)
+        if existing is None or item.get("confidence", 0) > existing.get("confidence", 0):
+            best_undetected[key] = item
+
+    deduped.extend(best_undetected.values())
+    deduped.sort(key=lambda x: x.get("timestampSec", 0))
+    return deduped
+
+
 def _strip_json_fences(text: str) -> str:
     cleaned = text.strip()
     if cleaned.startswith("```"):
@@ -589,6 +641,8 @@ IMPORTANT: Return ONLY the JSON object, no other text."""
 
         else:
             print(f"[Violation] Gemini analysis complete: {frames_analyzed} frames analyzed, {len(violations)} violations found")
+
+        violations = deduplicate_violations(violations)
 
         return {
             "violations": violations,

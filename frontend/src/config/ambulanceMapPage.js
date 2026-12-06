@@ -12,3 +12,60 @@ export const leafletMarkerHtml = {
     destination: wrap(pinInner, 36, '#ef4444', '3px solid white', '0 4px 10px rgba(0,0,0,0.15)'),
     ambulance: `<div style="background-color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #22c55e;box-shadow:0 8px 20px rgba(34,197,94,0.3);">${ambulanceInner}</div>`,
 };
+
+export const formatEta = (mins) => {
+    if (mins >= 60) {
+        const hrs = Math.floor(mins / 60);
+        const rem = mins % 60;
+        return rem > 0 ? `${hrs} hr ${rem} min` : `${hrs} hr`;
+    }
+    return `${mins} min`;
+};
+
+/**
+ * Computes realistic Mumbai road traffic ETAs and Green Corridor savings from OSRM distance/duration.
+ * OSRM returns free-flow durations without urban congestion (~12 min for Andheri–Bandra);
+ * scaling to ~15 km/h normal traffic and ~36 km/h cleared-corridor speed yields ~40 min normal / ~17 min corridor.
+ */
+export const computeRealisticRouteMetrics = (rawDistanceMs, rawDurationSecs) => {
+    const distanceKm = Math.max(0.5, rawDistanceMs / 1000);
+    const freeFlowMins = Math.max(1, Math.ceil(rawDurationSecs / 60));
+
+    const normalETA = Math.max(
+        Math.ceil(freeFlowMins * 3.2),
+        Math.ceil((distanceKm / 15) * 60)
+    );
+    const optimizedETA = Math.max(
+        1,
+        Math.min(
+            normalETA - 1,
+            Math.max(Math.ceil(freeFlowMins * 1.35), Math.ceil((distanceKm / 36) * 60))
+        )
+    );
+    const timeSaved = Math.max(1, normalETA - optimizedETA);
+
+    return {
+        distanceKm: parseFloat(distanceKm.toFixed(1)),
+        distanceStr: `${distanceKm.toFixed(1)} km`,
+        normalETA,
+        optimizedETA,
+        timeSaved,
+        normalEtaStr: formatEta(normalETA),
+        optimizedEtaStr: formatEta(optimizedETA),
+        normalAvgSpeed: `${Math.max(10, Math.round(distanceKm / (normalETA / 60)))} km/h`,
+        corridorAvgSpeed: `${Math.max(20, Math.round(distanceKm / (optimizedETA / 60)))} km/h`,
+        totalSignals: Math.floor(rawDistanceMs / 800) + 3,
+    };
+};
+
+export const estimateHaversineMeters = ([lat1, lon1], [lat2, lon2]) => {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371000;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    const straightMeters = 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return straightMeters * 1.35; // urban road winding factor
+};

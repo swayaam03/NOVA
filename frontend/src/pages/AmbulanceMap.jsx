@@ -12,7 +12,12 @@ import {
     RocketLaunch,
 } from '@phosphor-icons/react';
 import TopBar from '../components/TopBar';
-import { leafletMarkerHtml } from '../config/ambulanceMapPage';
+import {
+    computeRealisticRouteMetrics,
+    estimateHaversineMeters,
+    formatEta,
+    leafletMarkerHtml,
+} from '../config/ambulanceMapPage';
 import { getBasemapConfig } from '../config/mapTiles';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -259,23 +264,13 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest, 
             if (data.routes && data.routes.length > 0) {
                 const r = data.routes[0];
                 const coordinates = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-                const rawDistanceMs = r.distance;
-                const rawDurationSecs = r.duration;
-                const distanceStr = (rawDistanceMs / 1000).toFixed(1) + " km";
-                const durationMins = Math.ceil(rawDurationSecs / 60);
-                const currentOptimizedETA = durationMins;
-                const currentNormalETA = Math.ceil(durationMins * 1.5);
-                const etaStr = durationMins > 60
-                    ? Math.floor(durationMins / 60) + " hr " + (durationMins % 60) + " min"
-                    : durationMins + " min";
-                const mockTotalSignals = Math.floor(rawDistanceMs / 800) + 3;
-                const avgSpeedStr = Math.round((rawDistanceMs / 1000) / (rawDurationSecs / 3600)) + " km/h";
+                const metrics = computeRealisticRouteMetrics(r.distance, r.duration);
 
                 setRoute(coordinates);
                 setIsGreenCorridor(false);
                 setShowTimeSaved(false);
-                setNormalETA(currentNormalETA);
-                setOptimizedETA(currentOptimizedETA);
+                setNormalETA(metrics.normalETA);
+                setOptimizedETA(metrics.optimizedETA);
                 setAmbulancePos(coordinates[0]);
                 setIsSimulating(false);
                 setRouteGenerated(true);
@@ -286,11 +281,11 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest, 
 
                 updateTelemetry(prev => ({
                     ...prev,
-                    distance: distanceStr,
-                    eta: etaStr,
+                    distance: metrics.distanceStr,
+                    eta: metrics.normalEtaStr,
                     signalsCleared: 0,
-                    totalSignals: mockTotalSignals,
-                    avgSpeed: avgSpeedStr,
+                    totalSignals: metrics.totalSignals,
+                    avgSpeed: metrics.normalAvgSpeed,
                     status: 'Dispatch Route Ready',
                     location: srcName,
                     trafficDensity: 'MEDIUM',
@@ -302,12 +297,14 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest, 
                 setTempMissionData({
                     source: srcName,
                     destination: destName,
-                    distance: parseFloat(distanceStr),
-                    timeTaken: durationMins,
-                    signalsCleared: mockTotalSignals,
-                    normalETA: currentNormalETA,
-                    optimizedETA: currentOptimizedETA,
-                    timeSaved: Math.ceil(durationMins * 0.5),
+                    distance: metrics.distanceKm,
+                    timeTaken: metrics.optimizedETA,
+                    signalsCleared: metrics.totalSignals,
+                    normalETA: metrics.normalETA,
+                    optimizedETA: metrics.optimizedETA,
+                    timeSaved: metrics.timeSaved,
+                    optimizedEtaStr: metrics.optimizedEtaStr,
+                    corridorAvgSpeed: metrics.corridorAvgSpeed,
                     coordinates
                 });
             }
@@ -337,27 +334,16 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest, 
 
             if (data.routes && data.routes.length > 0) {
                 const r = data.routes[0];
-
                 const coordinates = r.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-
-                const rawDistanceMs = r.distance;
-                const rawDurationSecs = r.duration;
-                const distanceStr = (rawDistanceMs / 1000).toFixed(1) + " km";
-                const durationMins = Math.ceil(rawDurationSecs / 60);
-
-                const currentOptimizedETA = durationMins;
-                const currentNormalETA = Math.ceil(durationMins * 1.5);
-                const etaStr = durationMins > 60
-                    ? Math.floor(durationMins / 60) + " hr " + (durationMins % 60) + " min"
-                    : durationMins + " min";
-                const mockTotalSignals = Math.floor(rawDistanceMs / 800) + 3;
-                const avgSpeedStr = Math.round((rawDistanceMs / 1000) / (rawDurationSecs / 3600)) + " km/h";
+                const metrics = computeRealisticRouteMetrics(r.distance, r.duration);
+                const srcName = (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, '');
+                const destName = LOCATIONS.find(l => l.id === endLoc)?.name || "Destination";
 
                 setRoute(coordinates);
                 setIsGreenCorridor(false);
                 setShowTimeSaved(false);
-                setNormalETA(currentNormalETA);
-                setOptimizedETA(currentOptimizedETA);
+                setNormalETA(metrics.normalETA);
+                setOptimizedETA(metrics.optimizedETA);
                 setAmbulancePos(coordinates[0]);
                 setIsSimulating(false);
                 setRouteGenerated(true);
@@ -365,64 +351,75 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest, 
 
                 updateTelemetry(prev => ({
                     ...prev,
-                    distance: distanceStr,
-                    eta: etaStr,
+                    distance: metrics.distanceStr,
+                    eta: metrics.normalEtaStr,
                     signalsCleared: 0,
-                    totalSignals: mockTotalSignals,
-                    avgSpeed: avgSpeedStr,
+                    totalSignals: metrics.totalSignals,
+                    avgSpeed: metrics.normalAvgSpeed,
                     status: 'Preparing Route...',
-                    location: (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
+                    location: srcName,
                     trafficDensity: 'MEDIUM',
                     progress: 0,
-                    startLocName: (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
-                    endLocName: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination"
+                    startLocName: srcName,
+                    endLocName: destName
                 }));
 
                 setTempMissionData({
-                    source: (LOCATIONS.find(l => l.id === startLoc)?.name || 'Hospital').replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
-                    destination: LOCATIONS.find(l => l.id === endLoc)?.name || 'Destination',
-                    distance: parseFloat(distanceStr),
-                    timeTaken: durationMins,
-                    signalsCleared: mockTotalSignals,
-                    normalETA: currentNormalETA,
-                    optimizedETA: currentOptimizedETA,
-                    timeSaved: Math.ceil(durationMins * 0.5),
+                    source: srcName,
+                    destination: destName,
+                    distance: metrics.distanceKm,
+                    timeTaken: metrics.optimizedETA,
+                    signalsCleared: metrics.totalSignals,
+                    normalETA: metrics.normalETA,
+                    optimizedETA: metrics.optimizedETA,
+                    timeSaved: metrics.timeSaved,
+                    optimizedEtaStr: metrics.optimizedEtaStr,
+                    corridorAvgSpeed: metrics.corridorAvgSpeed,
                     coordinates
                 });
             }
         } catch (error) {
             console.error("Error fetching route:", error);
             const straightLine = [start, end];
+            const estMeters = estimateHaversineMeters(start, end);
+            const estFreeFlowSecs = (estMeters / 1000 / 42) * 3600;
+            const metrics = computeRealisticRouteMetrics(estMeters, estFreeFlowSecs);
+            const srcName = (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, '');
+            const destName = LOCATIONS.find(l => l.id === endLoc)?.name || "Destination";
+
             setRoute(straightLine);
             setAmbulancePos(start);
-            setNormalETA(15);
-            setOptimizedETA(10);
+            setNormalETA(metrics.normalETA);
+            setOptimizedETA(metrics.optimizedETA);
             setShowTimeSaved(false);
             setRouteGenerated(true);
             
             updateTelemetry(prev => ({
                 ...prev,
-                distance: "4.5 km",
-                eta: "10 min",
+                distance: metrics.distanceStr,
+                eta: metrics.normalEtaStr,
                 signalsCleared: 0,
-                totalSignals: 8,
-                avgSpeed: "40 km/h",
+                totalSignals: metrics.totalSignals,
+                avgSpeed: metrics.normalAvgSpeed,
                 status: 'Preparing Route...',
-                location: (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
+                location: srcName,
+                trafficDensity: 'MEDIUM',
                 progress: 0,
-                startLocName: (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
-                endLocName: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination"
+                startLocName: srcName,
+                endLocName: destName
             }));
 
             setTempMissionData({
-                source: (LOCATIONS.find(l => l.id === startLoc)?.name || "Hospital").replace(/ Hospital| Clinic| General| Emergency| Medical Hub/gi, ''),
-                destination: LOCATIONS.find(l => l.id === endLoc)?.name || "Destination",
-                distance: 4.5,
-                timeTaken: 10,
-                signalsCleared: 8,
-                normalETA: 15,
-                optimizedETA: 10,
-                timeSaved: 5,
+                source: srcName,
+                destination: destName,
+                distance: metrics.distanceKm,
+                timeTaken: metrics.optimizedETA,
+                signalsCleared: metrics.totalSignals,
+                normalETA: metrics.normalETA,
+                optimizedETA: metrics.optimizedETA,
+                timeSaved: metrics.timeSaved,
+                optimizedEtaStr: metrics.optimizedEtaStr,
+                corridorAvgSpeed: metrics.corridorAvgSpeed,
                 coordinates: straightLine
             });
         } finally {
@@ -438,7 +435,13 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest, 
         setIsGreenCorridor(true);
         setShowTimeSaved(true);
 
-        updateTelemetry(prev => ({ ...prev, status: 'Green Corridor Active', trafficDensity: 'LOW' }));
+        updateTelemetry(prev => ({
+            ...prev,
+            status: 'Green Corridor Active',
+            trafficDensity: 'LOW',
+            eta: tempMissionData.optimizedEtaStr || formatEta(tempMissionData.optimizedETA),
+            avgSpeed: tempMissionData.corridorAvgSpeed || prev.avgSpeed
+        }));
 
         // Update request status to EN_ROUTE if this was a dispatched request
         if (activeDispatchRequestId) {
@@ -694,11 +697,11 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest, 
                         <div className="bg-green-500/10 border border-green-500/20 rounded-2xl p-5 flex flex-col gap-2 mt-auto animate-[slideUp_0.3s_ease-out]">
                             <div className="flex justify-between items-center text-sm">
                                 <span className="font-semibold text-text-secondary">Normal ETA</span>
-                                <span className="font-bold text-text-muted line-through decoration-slate-500/50">{normalETA} min</span>
+                                <span className="font-bold text-text-muted line-through decoration-slate-500/50">{formatEta(normalETA)}</span>
                             </div>
                             <div className="flex justify-between items-center">
                                 <span className="text-sm font-bold text-text-primary">Green Corridor ETA</span>
-                                <span className="text-xl font-black text-green-500">{optimizedETA} min</span>
+                                <span className="text-xl font-black text-green-500">{formatEta(optimizedETA)}</span>
                             </div>
                             
                             <div className="mt-3 bg-bg-secondary rounded-xl border border-green-500/20 p-3 flex flex-col items-center gap-2">
