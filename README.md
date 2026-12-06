@@ -1,6 +1,6 @@
 # NOVA - Intelligent Traffic Management & Ambulance Dashboard
 
-NOVA is a comprehensive system designed to revolutionize urban traffic management and emergency vehicle routing. It features a realistic 3D traffic simulation, real-time dashboard analytics, machine learning integration for traffic analysis, and a dedicated emergency dispatch platform connecting civilians with rapid ambulance deployment.
+NOVA is a comprehensive system designed to revolutionize urban traffic management and emergency vehicle routing. It features a real-time dashboard analytics, machine learning integration for traffic analysis, and a dedicated emergency dispatch platform connecting civilians with rapid ambulance deployment.
 
 ## Key Features
 
