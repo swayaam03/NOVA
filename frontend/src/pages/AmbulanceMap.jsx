@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import TopBar from '../components/TopBar';
 import { leafletMarkerHtml } from '../config/ambulanceMapPage';
+import { getBasemapConfig } from '../config/mapTiles';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { apiUrl, authHeaders } from '../services/api';
@@ -727,11 +728,8 @@ const AmbulanceMap = ({ isEmbedded = false, onTelemetryUpdate, dispatchRequest, 
                         <MapResize />
                         <MapControls />
 
-                        {/* Light/Dark Mapbox Tiles */}
-                        <TileLayer
-                            attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-                            url={theme === 'dark' ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"}
-                        />
+                        {/* Light/Dark Basemap Tiles */}
+                        <TileLayer {...getBasemapConfig(theme)} />
 
                         {/* Heatmap */}
                         {showTrafficHeatmap && trafficPoints.length > 0 && (

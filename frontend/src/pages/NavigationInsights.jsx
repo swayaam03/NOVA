@@ -18,6 +18,7 @@ import {
     pageIcons,
     inferZoneFromDestination,
 } from '../config/navigationInsightsPage';
+import { getBasemapConfig } from '../config/mapTiles';
 
 const TrafficHeatmapLayer = () => {
     const map = useMap();
@@ -491,7 +492,7 @@ const NavigationInsights = () => {
                                 scrollWheelZoom={false}
                                 aria-label="Simulated Mumbai traffic heatmap"
                             >
-                                <TileLayer url={theme === 'dark' ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"} />
+                                <TileLayer {...getBasemapConfig(theme)} />
                                 <TrafficHeatmapLayer />
                             </MapContainer>
                             <div
