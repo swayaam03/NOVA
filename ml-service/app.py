@@ -22,7 +22,7 @@ VEHICLE_CLASSES = [2, 3, 5, 7]
 
 # ─── Gemini API Setup ────────────────────────────────────────────
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 gemini_client = None
 
 def get_gemini_client():
@@ -39,35 +39,151 @@ def get_gemini_client():
     return gemini_client
 
 
+def _strip_json_fences(text: str) -> str:
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r'^```(?:json)?\s*', '', cleaned)
+        cleaned = re.sub(r'\s*```$', '', cleaned)
+    return cleaned
+
+
+def detect_emergency_lightbar_cv(frame, box) -> float:
+    """
+    Heuristic fallback: checks the upper/roof region of a detected vehicle box
+    for co-located bright saturated red and blue pixels (emergency lightbar).
+    """
+    try:
+        import numpy as np
+
+        h, w = frame.shape[:2]
+        x1, y1, x2, y2 = [int(v) for v in box.xyxy[0].tolist()]
+        bh = max(y2 - y1, 1)
+        bw = max(x2 - x1, 1)
+        if bh < 16 or bw < 16:
+            return 0.0
+
+        roi_y1 = max(0, int(y1 - 0.15 * bh))
+        roi_y2 = min(h, int(y1 + 0.45 * bh))
+        roi_x1 = max(0, x1)
+        roi_x2 = min(w, x2)
+        if roi_y2 <= roi_y1 or roi_x2 <= roi_x1:
+            return 0.0
+
+        roi = frame[roi_y1:roi_y2, roi_x1:roi_x2]
+        hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+
+        red_mask1 = cv2.inRange(hsv, np.array([0, 140, 150]), np.array([10, 255, 255]))
+        red_mask2 = cv2.inRange(hsv, np.array([170, 140, 150]), np.array([180, 255, 255]))
+        red_pixels = int(cv2.countNonZero(red_mask1) + cv2.countNonZero(red_mask2))
+
+        blue_mask = cv2.inRange(hsv, np.array([100, 140, 150]), np.array([135, 255, 255]))
+        blue_pixels = int(cv2.countNonZero(blue_mask))
+
+        roi_area = max(roi.shape[0] * roi.shape[1], 1)
+        if red_pixels >= 6 and blue_pixels >= 6 and (red_pixels / roi_area) > 0.005 and (blue_pixels / roi_area) > 0.005:
+            return 0.75
+    except Exception:
+        pass
+    return 0.0
+
+
 def analyze_ambulance_features(frame, box, filename: str, cls_id: int):
     """
-    Analyzes a detected vehicle for emergency features.
+    Local ambulance detector fallback.
     Strategy:
-      1. Filename hack (highest confidence for demos)
-      2. YOLO class heuristic: large truck/bus detections get moderate confidence
+      1. Filename override for explicit demo clips
+      2. Roof emergency red+blue lightbar detection on any vehicle box
+      3. Large truck/bus bounding-box heuristic
     """
-    confidence = 0.0
-    is_ambulance = False
-    
     # Priority 1: Filename-based mock for reliable demo testing
     if "ambulance" in filename.lower():
-        is_ambulance = True
-        confidence = 0.95
-        return is_ambulance, confidence
-    
-    # Priority 2: YOLO class heuristic — large truck (7) or bus (5) could be ambulance
+        return True, 0.95
+
+    # Priority 2: Visual red+blue emergency lightbar check on vehicle roof
+    lightbar_conf = detect_emergency_lightbar_cv(frame, box)
+    if lightbar_conf >= 0.70:
+        return True, lightbar_conf
+
+    # Priority 3: YOLO class heuristic — large truck (7) or bus (5) could be ambulance
     if cls_id in [5, 7]:
         x1, y1, x2, y2 = box.xyxy[0].tolist()
         box_area = (x2 - x1) * (y2 - y1)
         frame_area = frame.shape[0] * frame.shape[1]
         area_ratio = box_area / frame_area if frame_area > 0 else 0
-        
-        # Large vehicles occupying >15% of frame are suspicious
+
         if area_ratio > 0.15:
-            is_ambulance = True
-            confidence = 0.60
-    
-    return is_ambulance, confidence
+            return True, 0.60
+
+    return False, 0.0
+
+
+def detect_ambulance_with_gemini(frames_bgr, lane_id_hint=None):
+    """
+    Uses Gemini Vision on up to 3 sampled frames to visually detect an ambulance
+    or emergency medical vehicle. Returns (detected, confidence, lane) or None on error.
+    """
+    if not GEMINI_API_KEY or not frames_bgr:
+        return None
+
+    try:
+        from PIL import Image
+
+        # Pick up to 3 evenly spaced frames
+        n = len(frames_bgr)
+        if n <= 3:
+            chosen = frames_bgr
+        else:
+            indices = sorted({0, n // 2, n - 1})
+            chosen = [frames_bgr[i] for i in indices]
+
+        pil_images = []
+        for bgr in chosen:
+            h, w = bgr.shape[:2]
+            if w > 960:
+                scale = 960 / w
+                bgr = cv2.resize(bgr, (960, int(h * scale)))
+            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+            pil_images.append(Image.fromarray(rgb))
+
+        lane_instruction = (
+            ""
+            if lane_id_hint is not None
+            else ' Also set "lane" to 1, 2, 3, or 4 (left-to-right horizontal quarter of the frame where the ambulance appears, or null if none).'
+        )
+        prompt = (
+            "Inspect these traffic camera frames carefully. Is there an ambulance or emergency medical vehicle "
+            "(e.g., white/marked medical van, red/blue roof emergency lightbars, siren lights, medical cross, or AMBULANCE text) "
+            "visible in ANY frame? Do NOT treat regular buses, passenger cars, auto-rickshaws, trucks, or normal headlights/brake lights as ambulances."
+            f"{lane_instruction} "
+            'Return ONLY valid JSON: {"ambulanceDetected": true or false, "confidence": 0.0 to 1.0, "lane": 1 or null, "reason": "short"}'
+        )
+
+        client = get_gemini_client()
+        response = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=[prompt, *pil_images],
+        )
+        parsed = json.loads(_strip_json_fences(response.text))
+        detected = bool(parsed.get("ambulanceDetected", False))
+        conf = float(parsed.get("confidence", 0.9 if detected else 0.0))
+        conf = max(0.0, min(1.0, conf))
+
+        if detected and conf >= 0.6:
+            resolved_lane = lane_id_hint
+            if resolved_lane is None:
+                raw_lane = parsed.get("lane")
+                try:
+                    resolved_lane = max(1, min(4, int(raw_lane))) if raw_lane is not None else 1
+                except (TypeError, ValueError):
+                    resolved_lane = 1
+            print(f"[Ambulance] Gemini detected ambulance in Lane {resolved_lane} (conf={conf:.2f}): {parsed.get('reason', '')}")
+            return True, conf, resolved_lane
+
+        print(f"[Ambulance] Gemini: no ambulance detected (conf={conf:.2f}): {parsed.get('reason', '')}")
+        return False, 0.0, None
+    except Exception as e:
+        print(f"[Ambulance] Gemini detection failed, falling back to OpenCV/YOLO: {str(e)[:160]}")
+        return None
 
 @app.post("/analyze-video")
 async def analyze_video(
@@ -93,10 +209,18 @@ async def analyze_video(
             fps = 30.0 # fallback
 
         frame_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         zone_width = frame_width / 4.0 if frame_width > 0 else 1.0
 
-        # Extract 1 frame every 4 seconds
-        frame_interval = int(fps * 4)
+        parsed_lane_id = None
+        if lane_id is not None:
+            try:
+                parsed_lane_id = int(lane_id)
+            except ValueError:
+                parsed_lane_id = None
+
+        # Sample every ~2s (and at least ~3 frames on short clips)
+        frame_interval = max(min(int(fps * 2), max(total_frames // 3, 1) if total_frames > 0 else int(fps * 2)), 1)
         
         frames_processed = 0
         total_inference_time_ms = 0.0
@@ -104,9 +228,10 @@ async def analyze_video(
         # Track counts per lane across all processed frames to average them later
         lane_counts_sum = {1: 0, 2: 0, 3: 0, 4: 0}
         
-        ambulance_detected_global = False
-        highest_ambulance_confidence = 0.0
-        active_ambulance_lane = None
+        sampled_frames = []
+        cv_ambulance_detected = False
+        cv_highest_confidence = 0.0
+        cv_active_lane = None
 
         frame_count = 0
         while cap.isOpened():
@@ -114,9 +239,9 @@ async def analyze_video(
             if not ret:
                 break
             
-            # Process one frame every 4 seconds
             if frame_count % frame_interval == 0:
                 start_time = time.time()
+                sampled_frames.append(frame.copy())
                 
                 # Run YOLO inference
                 results = model(frame, classes=VEHICLE_CLASSES, verbose=False)
@@ -130,14 +255,7 @@ async def analyze_video(
                 
                 # Analyze detections
                 for box in results[0].boxes:
-                    # Multi-Lane Zone Mapping
-                    lane_id_computed = None
-                    if lane_id is not None:
-                        try:
-                            lane_id_computed = int(lane_id)
-                        except ValueError:
-                            pass
-                            
+                    lane_id_computed = parsed_lane_id
                     if lane_id_computed is None:
                         x1, y1, x2, y2 = box.xyxy[0].tolist()
                         center_x = (x1 + x2) / 2.0
@@ -146,15 +264,13 @@ async def analyze_video(
                     
                     current_frame_lanes[lane_id_computed] += 1
                     
-                    # Secondary Classifier Hook for Ambulance
+                    # Local ambulance fallback check (filename / lightbar / size)
                     cls_id = int(box.cls[0].item())
-                    # Check all vehicles for ambulance features  
                     is_amb, conf = analyze_ambulance_features(frame, box, file.filename, cls_id)
-                    if is_amb and conf > highest_ambulance_confidence:
-                        ambulance_detected_global = True
-                        highest_ambulance_confidence = conf
-                        active_ambulance_lane = lane_id_computed
-                        print(f"Ambulance Detected! Confidence: {conf:.2f} in Lane {lane_id_computed}")
+                    if is_amb and conf > cv_highest_confidence:
+                        cv_ambulance_detected = True
+                        cv_highest_confidence = conf
+                        cv_active_lane = lane_id_computed
                 
                 # Aggregate to global
                 for i in range(1, 5):
@@ -163,6 +279,27 @@ async def analyze_video(
             frame_count += 1
             
         cap.release()
+
+        # Primary ambulance check: filename override or Gemini Vision across sampled frames
+        ambulance_detected_global = False
+        highest_ambulance_confidence = 0.0
+        active_ambulance_lane = None
+
+        if "ambulance" in file.filename.lower():
+            ambulance_detected_global = True
+            highest_ambulance_confidence = 0.95
+            active_ambulance_lane = parsed_lane_id if parsed_lane_id is not None else (cv_active_lane or 1)
+        else:
+            gemini_result = detect_ambulance_with_gemini(sampled_frames, parsed_lane_id)
+            if gemini_result is not None:
+                ambulance_detected_global, highest_ambulance_confidence, active_ambulance_lane = gemini_result
+            else:
+                ambulance_detected_global = cv_ambulance_detected
+                highest_ambulance_confidence = cv_highest_confidence
+                active_ambulance_lane = cv_active_lane
+
+        if ambulance_detected_global:
+            print(f"Ambulance Detected! Confidence: {highest_ambulance_confidence:.2f} in Lane {active_ambulance_lane}")
         
         # Calculate averages
         avg_lanes = []
